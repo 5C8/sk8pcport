@@ -1,0 +1,66 @@
+// (c) Electronic Arts. All Rights Reserved.
+
+/// \file
+/// Apt-xenon-BulkBuild: the Apt 2.03.00 library compiled as one translation unit (Apt.lib's only
+/// object, Apt\vcproj\Apt-xenon-BulkBuild.obj).
+
+// Apt.lib shipped without debug info, so no PDB file list names the sources. The list is the
+// library's .cpp files (Skate 2's Apt 2.07.01 bulk unit lists the same ones, plus its newer files);
+// the include order is the one the binary's emission runs show: file-name order, the files directly
+// in source\Apt first, then the subdirectories (Rewrite\_tests\strip98_aptruns.py: every one of the
+// 28 runs follows it). The binary's relative __FILE__ names ("AptObject\AptMath.cpp") show the
+// original included the files relative to source\Apt.
+#include "packages/Apt/2.03.00/source/Apt/Apt.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptActionInterpreter.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptAnimation.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptAnimationTarget.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptBCRender.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptCharacter.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptCharacterInst.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptDecoupledRender.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptDisplayList.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptGC.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptLoad.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptMovie.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptNativeHash.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptProf.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptPubDebugCallStack.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptRand.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptRenderingContext.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptRenderItem.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptRenderTree.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptTarget.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValueFactory.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValueGCAllocator.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValueHelper.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptVersion.cpp"
+#include "packages/Apt/2.03.00/source/Apt/DogmaAllocator.cpp"
+#include "packages/Apt/2.03.00/source/Apt/TextFormat.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptCXForm.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptGlobalExtensionObject.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptGlobalObject.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptMath.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptMiscObjects.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptObject.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptScriptColour.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptScriptFunction.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptSound.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptSpriteMembers.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/aptstagemembers.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptTextFormat.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptXml.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptXmlAttributes.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptObject/AptXmlNode.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptArray.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptBoolean.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptCIH.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptFloat.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptInteger.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptLookup.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptRegister.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptString.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptValue.cpp"
+#include "packages/Apt/2.03.00/source/Apt/AptValue/AptValueVector.cpp"
+#include "packages/Apt/2.03.00/source/Apt/SDK/AptExtObject.cpp"
+#include "packages/Apt/2.03.00/source/Apt/string/EAString.cpp"
+#include "packages/Apt/2.03.00/source/Apt/string/StringPool.cpp"

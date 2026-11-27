@@ -1,0 +1,55 @@
+--- a/inc/state/motiongraph_e2.h
++++ b/inc/state/motiongraph_e2.h
+@@ -34,6 +34,11 @@
+ #include "state/statebehaviour.h"
+ #include "scaffold/util/FastString.h"
+ #include "glue/skipped_header.h"  // port_copy: was generated/attribsys/classes/anim_motion.h
++#if !defined(SK3_GUEST)
++// mod: anim_motion's sk83-only fields (antic_length_to_hippy_height) live in offboard.vlt's ext class, same
++// collection keys (mods/offboard/generated).
++#include "generated/attribsys/classes/offboard_ext_anim_motion.h"
++#endif
+ 
+ namespace Sk8 { namespace OB {
+ 
+@@ -95,11 +100,11 @@
+ 
+ /// Comparison (op / value attributes of ComparisonCondition) on PhysOut_OffBoard::mTimeToLand (+0x20).
+ /// Creator 0x82E24988, vtable 0x8235AEC4, size 0x28. Slot 13 is the shared "return 0.0f" 0x82C97218.
+-class OBTimeToLand : public StateGraph::ComparisonCondition
++class OBTimeToLand : public StateGraph::CompareCondition   // mod: sk83 ComparisonCondition (0x82EC3C20: greater=/less=/... + EvalCompare) = Skate 1 CompareCondition
+ {
+ public:
+     // 0x82EC3C20 (base ctor)
+-    OBTimeToLand(StateGraph::ExpressionOperator *parent, IAttributeMap &attr) : StateGraph::ComparisonCondition(parent, attr) {}
++    OBTimeToLand(StateGraph::ExpressionOperator *parent, IAttributeMap &attr) : StateGraph::CompareCondition(parent, attr) {}
+     SK3_VIRTUAL(12) bool ActivationFunc(const StateGraph::Context &context) const;   // 0x82E2C3C0
+ };
+ SK3_CHECK_SIZE(OBTimeToLand, 0x28);
+@@ -149,6 +154,13 @@
+         SK3_SET_VPTR(0x8235C5A8);
+     }
+     SK3_VIRTUAL(12) void Begin(StateGraph::Context &context) const;                      // 0x82E369E8
++#if !defined(SK3_GUEST)
++    // mod: sk83's shared "no instance" CreateInstance 0x82816DF0 (Skate 1's Behaviour declares it pure)
++    virtual eastl::intrusive_ptr<StateGraph::Instance> CreateInstance() const
++    {
++        return NULL;
++    }
++#endif
+ };
+ SK3_CHECK_SIZE(LandOnBoard, 0x1C);
+ 
+@@ -193,7 +205,11 @@
+     };
+ 
+     SK3_F(Util::FastString<30>) mHippyHeightName;            // +0x1C "TrickHeight" (Skate 2 PDB names)
+-    SK3_F(Attrib::Gen::anim_motion) mAttribs;                // +0x30 row 0x3D79DAB33E8BD2BE (hippy_flip)
++#if defined(SK3_GUEST)
++    SK3_F(Attrib::Gen::anim_motion) mAttribs;
++#else
++    Attrib::Gen::offboard_ext_anim_motion mAttribs;           // mod: the ext class (same collection key)
++#endif                // +0x30 row 0x3D79DAB33E8BD2BE (hippy_flip)
+ 
+     HippyJumpAntic(StateGraph::State *parent, IAttributeMap &attr);                      // 0x82E45100
+     SK3_VIRTUAL(11) eastl::intrusive_ptr<StateGraph::Instance> CreateInstance() const;   // 0x82816D28 (shared)

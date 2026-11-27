@@ -1,0 +1,49 @@
+#include "demo_shadow.hlsl"
+#include "textures.hlsl"
+
+#include "common_defines.h"
+float4	vLightPos;// : register(c12);
+
+struct PS_IN
+{
+	float4 vAmbient		:	COLOR;
+	float3 vNormal		:	TEXCOORD0; 
+	float3 vLight		:	TEXCOORD1;
+	float2 UV			:	TEXCOORD2;
+	float4 vTexShadow	:	TEXCOORD3;
+};
+  
+                                             
+float4 main( PS_IN In ) : COLOR
+{                                             
+//	half shadow = 1.0f;
+//	ShadowHard_PS(	In.vTexShadow,
+//					half3( 0.0f, 0.0f, 0.0f ),
+//					-vLightPos,
+//					shadow );
+//	return In.Color*saturate(shadow+0.5);
+
+	half	fTextureScale = 2.0f;
+	half4	vTexDiffuse  = tex2D( diffuseTexture,  In.UV ),
+			vTexNormal   = tex2D( normalTexture,   In.UV ),
+			vTexSpecular = tex2D( specularTexture, In.UV ),
+			vTexLightMap = tex2D( lightMapTexture,  In.UV );
+			
+	half3	vNorm = normalize(vTexNormal.xyz - 0.5);
+	
+	half4	vDiff     = (In.vAmbient*(1-vTexDiffuse.w)) + (vTexDiffuse*fTextureScale*vTexDiffuse.w),
+			vAmbient  = ambient_color * In.vAmbient,
+//			vDiffuse  = fNDotL * vDiff * vTexLightMap,
+			vDiffuse  = vDiff,
+			vSpecular = vTexSpecular;
+			
+	return vAmbient + vDiffuse + vSpecular;
+
+//	return fNDotL*4;
+
+//	return half4( vNorm, 1 );
+//	return vTexSpecular;
+//	return vTexNormal;
+//	return vTexLightMap;
+//	return half4( In.vLight, 1 );
+}

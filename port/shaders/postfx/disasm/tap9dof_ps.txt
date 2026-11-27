@@ -1,0 +1,94 @@
+// tap9dof_PS: pixel shader, 153 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sampleOffsets4x4_1                 f0   count 4  matrix_rows float 4x4
+//   sampleOffsets4x4_2                 f4   count 4  matrix_rows float 4x4
+//   sampleOffsets4_1                   f8   count 1  vector float 1x4
+//   scene_texture                      s0   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (0, 0, 0, 0)
+//   c253 = (0, 0, 0, 0)
+//   c254 = (0, 0, 0, 0)
+//   c255 = (0.300000012, 0, 0, 0)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 10, vfetch: 0, samplers used: [0], constants read: [0, 1, 2, 3, 4, 5, 6, 7, 8, 255]
+
+exec  // addr 5 count 6
+     5: add r0.__zw = r0.yyyx, c4.yyyx
+     6: tfetch2D r15.xyzw = r0.wz, tf0
+     7: max r0.__z_ = r15.wwww, c255.xxxx
+     8: mul r1.xy__ = r0.zzzz, c8.xyyy
+     9: mul r4.xy__ = r0.zzzz, c6.xyyy
+    10: mul r3.xy__ = r0.zzzz, c3.xyyy
+        mulsc r1.__z_ = c7.x, r0.z
+exec  // addr 11 count 6
+    11: mul r2.xy__ = r0.zzzz, c1.xyyy
+        mulsc r4.__z_ = c5.x, r0.z
+    12: mul r2.__zw = r0.zzzz, c0.xxxy
+        mulsc r3.__z_ = c2.x, r0.z
+    13: add r2.xyzw = r2.yxwz, r0.yxyx
+        mulsc r3.___w = c2.y, r0.z
+    14: add r3.xyzw = r3.yxwz, r0.yxyx
+        mulsc r4.___w = c5.y, r0.z
+    15: add r5.xyzw = r4.yxwz, r0.yxyx
+        mulsc r1.___w = c7.y, r0.z
+    16: add r4.xyzw = r1.yxwz, r0.yxyx
+exec  // addr 17 count 6
+    17: tfetch2D r1.___w = r0.xy, tf0, FetchValidOnly
+    18: tfetch2D r18.xyzw = r4.yx, tf0, FetchValidOnly
+    19: tfetch2D r4.xyzw = r4.wz, tf0, FetchValidOnly
+    20: tfetch2D r17.xyzw = r5.yx, tf0, FetchValidOnly
+    21: tfetch2D r16.xyzw = r5.wz, tf0, FetchValidOnly
+    22: tfetch2D r9.xyzw = r3.yx, tf0, FetchValidOnly
+exec  // addr 23 count 3
+    23: tfetch2D r14.xyzw = r3.wz, tf0, FetchValidOnly
+    24: tfetch2D r13.xyzw = r2.wz, tf0, FetchValidOnly
+    25: tfetch2D r12.xyzw = r2.yx, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 26 count 6
+    26: mulsc r10.___w = c1.z, r12.w
+    27: mul r8.x___ = r14.wwww, c2.zzzz
+        maxs r0.x___ = r13.ww
+    28: mul r6.x___ = r15.wwww, c4.zzzz
+        mulsc r11.___w = c0.z, r0.x
+    29: mul r5.___w = r16.wwww, c5.zzzz
+        maxs r0.x___ = r9.ww
+    30: mul r3.x___ = r17.wwww, c6.zzzz
+        mulsc r7.___w = c3.z, r0.x
+    31: mul r2.x___ = r18.wwww, c8.zzzz
+        maxs r0.x___ = r4.ww
+exec  // addr 32 count 6
+    32: mul r2._yzw = r2.xxxx, r18.xxyz
+        mulsc r0.___w = c7.z, r0.x
+    33: mul r3._yzw = r3.xxxx, r17.xxyz
+        maxs r0.____ = r0.ww
+    34: mul r5.xyz_ = r5.wwww, r16.xyzz
+        muls_prev r0.x___ = r4.x
+    35: mul r6._yzw = r6.xxxx, r15.xxyz
+        maxs r0.____ = r7.ww
+    36: mul r8._yzw = r8.xxxx, r14.xxyz
+        muls_prev r7.x___ = r9.x
+    37: mul r11.xyz_ = r11.wwww, r13.xyzz
+        maxs r0.____ = r7.ww
+exec  // addr 38 count 6
+    38: mul r10.xyz_ = r10.wwww, r12.xyzz
+        muls_prev r7._y__ = r9.y
+    39: add r10.xyzw = r11.xyzw, r10.xyzw
+        maxs r0.____ = r7.ww
+    40: add r8.xyzw = r10.wxyz, r8.xyzw
+        muls_prev r7.__z_ = r9.z
+    41: add r7.xyzw = r8.yzwx, r7.xyzw
+        maxs r0.____ = r0.ww
+    42: add r6.xyzw = r7.wxyz, r6.xyzw
+        muls_prev r0._y__ = r4.y
+    43: add r5.xyzw = r6.yzwx, r5.xyzw
+        maxs r0.____ = r0.ww
+exece  // addr 44 count 6
+    44: add r3.xyzw = r5.wxyz, r3.xyzw
+        muls_prev r0.__z_ = r4.z
+    45: add r0.xyzw = r3.yzwx, r0.xyzw
+    46: add r2.xyzw = r0.wxyz, r2.xyzw
+    47: rcp r0.x___ = r2.x
+    48: mul r1.xyz_ = r2.yzww, r0.xxxx
+    49: max oC0.xyzw = r1.xyzw, r1.xyzw
+cnop

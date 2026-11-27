@@ -1,0 +1,38 @@
+#include "common_defines.h"
+
+sampler textureSampler;
+float4 adjust_h_ratio;
+float4 adjust_v_ratio;
+float4 warp_power;
+float4 warp_multiplier;
+float4 h_upscaler;
+float4 v_upscaler;
+float4 vignette_power;
+float4 vignette_multiplier;
+float4 h_warp_multiplier;
+float4 v_warp_multiplier;
+
+
+struct PS_IN                                 
+{                                            
+    float2 UV		: TEXCOORD0;
+    float4 temp		: TEXCOORD1;
+};
+  
+                                     
+float4 main( PS_IN In ) : COLOR               
+{                                       
+	half2 rescaled = (In.UV - 0.5) * 2.0f;
+	rescaled.x = rescaled.x * adjust_h_ratio.x;
+	rescaled.y = rescaled.y * adjust_v_ratio.x;
+	half dist =  sqrt(rescaled.x * rescaled.x + rescaled.y * rescaled.y);
+	half2 new_uvs;
+	half warp = pow(dist, warp_power.x) * warp_multiplier.x;
+	new_uvs.x = rescaled.x * (warp*h_warp_multiplier + 1) * h_upscaler.x;
+	new_uvs.y = rescaled.y * (warp*v_warp_multiplier + 1) * v_upscaler.x;
+	new_uvs = (new_uvs + 1) / 2.0;
+	half4	ret = tex2D(textureSampler, new_uvs) * (1 - pow(dist, vignette_power.x) * vignette_multiplier.x);
+	ret.a = 1.0;
+	return  ret;
+
+}                                             

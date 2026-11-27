@@ -1,0 +1,224 @@
+--- a/src/game/entity/actiongraphinputlistener.cpp
++++ b/src/game/entity/actiongraphinputlistener.cpp
+@@ -24,7 +24,7 @@
+ ///   LT to full / RT to full -> OB_DropBoard / OB_ThrowBoard, either -> OB_RetrieveBoard
+ ///   left stick angle curves + right stick X -> OB_ObjectMvZ/X/Rot (pushing objects)     (0x82708B80)
+ 
+-#include "entity/actiongraphinputlistener.h"
++#include "obshared/entity/actiongraphinputlistener.h"   // mod: the sk83-shape listener (Skate 1's differs)
+ 
+ #include "sk3_config.h"
+ #include "sk3_fpu.h"
+@@ -43,6 +43,14 @@
+ #include "rw/math/vpu/vector3_operation.h"
+ #include "rw/math/vpu.h"   // 1.18: ATan2 in vpu/trig.h (1.04: detail/xbox2/trig_operation_inline.h)
+ 
++#if !defined(SK3_GUEST)
++// mod: sk8math's Matrix33FromLookAt, defined by the port's packages/engine/core/sk8math/1.00.00/source/math.cpp
++// (Skate 1's scaffold math has only Matrix33FromLookAtRoll).
++namespace Math {
++rw::math::vpu::Matrix33 Matrix33FromLookAt(const rw::math::vpu::Vector3 &lookAt);
++}
++#endif
++
+ namespace Sk8 { namespace OB {
+ 
+ // The controller tuning lives in the GlobalAttributeCollection singleton (0x8336CFBC; the inline
+@@ -58,11 +66,18 @@
+ /// (0x82D77458 then 0x824E0088 when missing). Floats in the vault layout: read through SK3_F.
+ static inline const SK3_F(float) *GetControllerTuning(unsigned long long key, unsigned int defaultBytes)
+ {
++#if defined(SK3_GUEST)
+     const void *p = SingletonHolder<GlobalAttributeCollection>::Get().controller_tuning->GetAttributePointer(key, 0);
+     if (p == NULL)
+     {
+         p = Attrib::DefaultDataArea(defaultBytes);
+     }
++#else
++    // mod: Skate 1's GlobalAttributeCollection has no controller_tuning: the default data area, as sk83 when the
++    // field is missing (StickMagnitudeMinToCountHeld 0; the pushing curves 0 - pushing is phase 2).
++    (void)key;
++    const void *p = Attrib::DefaultDataArea(defaultBytes);
++#endif
+     return static_cast<const SK3_F(float) *>(p);
+ }
+ 
+@@ -119,9 +134,16 @@
+ {
+ }
+ #else
+-void DebugPrintf(int x, int y, const rw::math::vpu::Vector4 &colour, int flags, const char *format, ...);
++// mod: the overlay print is compiled out in sk83_na_m too (0x831F4B98 is a blr)
++static inline void DebugPrintf(int, int, const rw::math::vpu::Vector4 &, int, const char *, ...)
++{
++}
+ #endif
++#if defined(SK3_GUEST)
+ SK3_EXTERN(const rw::math::vpu::Vector4) kDebugTextColour;  // 0x8337E150 (runtime-initialised; zero in the image)
++#else
++static const rw::math::vpu::Vector4 kDebugTextColour(0.0f, 0.0f, 0.0f, 0.0f);   // mod: only passed to DebugPrintf
++#endif
+ 
+ typedef DerivedControllerInput::RawControllerInput Raw;
+ 
+@@ -337,6 +359,7 @@
+   Argument order from the call in Fill (0x82709290: lbz r4,96(r1); mr r5,r17; fmr f1,f20; mr r7,r30) and the
+   callee (clrlwi r11,r4,24; mr r29,r5 = currInput; mr r28,r7 = intents; fmr f25,f1).
+ */
++#if defined(SK3_GUEST)   // mod: pushing objects is phase 2 (DECISIONS default 6); the native mod does not call it
+ // 0x82708B80 (sk83_na_m)
+ // sk82: none (sk83 only)
+ // STATUS: verified 33 calls (r16_all, r16_dismount, r16_jump_many, r16_offboard_misc, r16_pushing, r16_run_turn, r16_walk, 2026-11-22)
+@@ -410,6 +433,8 @@
+     intents.Insert(OB_ObjectMvRotIntent, (float)SK3_FSEL(1.0f - rotLow, rotLow, 1.0f));
+ }
+ 
++#endif
++
+ /**
+   \brief The OffBoard block of Fill: Y toggles (mount / dismount), A sprint, and the left stick turned into
+          OffBoard steering (OB_Steer) and speed (OB_Mag, OB_MagHeld).
+@@ -454,84 +479,58 @@
+     const bool sprint = !(dci.mTimeBHeld > 0.0f) && kUseSprintButtonInput && dci.mTimeAHeld > 0.0f;
+ 
+     // ---- left stick: steering and speed ------------------------------------------------------------------
++    // RETAIL (Skate 3 TU default.xex Fill 0x825999F0): the stick arrives in world space (PlayerUI turns it from the
++    // camera frame only, see playerui.cpp) and Fill inserts it raw as OB_BipedWorldX / Z; the Biped's speed and turn
++    // come from it in PhysState_Biped_Ground::PreUpdate (stick mapper 0x82D310F8). sk83's steering math (1.75
++    // multiplier, squared start response, 0.3 / 0.9 forward ramp, centred-stick memory) is gone. OB_Mag (the motion
++    // graph's OB_SteerMagnitude: stand <-> walk) = the stick's component along the skater's facing (PhysOut skeleton
++    // +0, normalised); while the Biped is against a wall (PhysOut_OffBoard +333 / +288) the into-wall part of the stick
++    // is removed first, and a stick pushing into the wall (> 0.9 aligned) gives 0.
++    // The mod's graph is sk83's: it still reads OB_Steer (dismount branch, mount abort), so OB_Steer keeps sk83's
++    // formula, fed with the world stick seen from the skater's frame.
+     const rw::math::vpu::Vector3 stick(currInput.LStickX, 0.0f, currInput.LStickY);
+-
+-    // The skater's look-at frame: rows (x, y, z) with z = PhysOut_Skeleton+0 (forward).
+-    const rw::math::vpu::Matrix33 lookAt = Math::Matrix33FromLookAt(::Sk8::OB::Physics::ViewOf(mActor->GetPhysOut())->mSkeleton->mEffectiveAnimZ);
+-
+-    // A centred stick (|stick|^2 < 0.0001) after a significant steer keeps steering towards the last
+-    // significant stick direction, seen from the skater's current frame.
+-    rw::math::vpu::Vector3 direction;
+-    if ((float)rw::math::vpu::Dot(stick, stick) < 0.0001f && mOffBoardSteerSignificant)
+-    {
+-        const rw::math::vpu::Vector3 last = mOffBoardLastStickDirection;
+-        direction = rw::math::vpu::Transform(last, rw::math::vpu::Inverse(lookAt));
+-    }
+-    else
+-    {
+-        direction = stick;
+-    }
+-
+-    // Steering is the stick's -x; a stick pointing backwards (z < 0) turns fully (sign of -x, -1 at 0).
++    const rw::math::vpu::Vector3 animZ = ::Sk8::OB::Physics::ViewOf(mActor->GetPhysOut())->mSkeleton->mEffectiveAnimZ;
++    const float animZSq = (float)rw::math::vpu::Dot(animZ, animZ);
++    const rw::math::vpu::Vector3 facing = (animZSq > 1.0e-6f)
++        ? animZ * rw::math::vpu::VecFloat(1.0f / sqrtf(animZSq)) : rw::math::vpu::Vector3(0.0f, 0.0f, 0.0f);
++    float forward = (float)rw::math::vpu::Dot(facing, stick);
++    const ::Sk8::OB::Physics::PhysOut_OffBoard *ob = ::Sk8::OB::Physics::ViewOf(mActor->GetPhysOut())->mOffBoard;
++    if (ob->mBipedCollided)
++    {
++        const rw::math::vpu::Vector3 n = ob->mBipedCollisionNormal;
++        const float into = -(float)rw::math::vpu::Dot(stick, n);                       // dot(stick, -n)
++        const float t = (into > 0.0f) ? ((into < 1.0f) ? into : 1.0f) : 0.0f;
++        const float stickSq = (float)rw::math::vpu::Dot(stick, stick);
++        const rw::math::vpu::Vector3 dir = (stickSq > 1.0e-6f)
++            ? stick * rw::math::vpu::VecFloat(1.0f / sqrtf(stickSq)) : rw::math::vpu::Vector3(0.0f, 0.0f, 0.0f);
++        if (-(float)rw::math::vpu::Dot(dir, n) > 0.9f)
++        {
++            forward = 0.0f;
++        }
++        else
++        {
++            forward = (float)rw::math::vpu::Dot(facing, n * rw::math::vpu::VecFloat(t) + stick);
++        }
++    }
++
++    // OB_Steer (sk83 formula, kept for the sk83 graph): the stick in the skater's look-at frame.
++    const rw::math::vpu::Matrix33 lookAt = Math::Matrix33FromLookAt(animZ);
++    const rw::math::vpu::Vector3 direction = rw::math::vpu::Transform(stick, rw::math::vpu::Inverse(lookAt));
+     float steer = -(float)direction.GetX();
+     if ((float)direction.GetZ() < 0.0f)
+     {
+         steer = (steer > 0.0f) ? 1.0f : -1.0f;
+     }
+     steer = (float)kfOffboardSteerMultiplier * steer;
+-
+-    if (kbDrawOffboardInputDebug && mOffBoardSteerSignificant)
+-    {
+-        // Debug drawing compiled out; only the GetPhysOut call and the singleton assert remain.
+-        (void)::Sk8::OB::Physics::ViewOf(mActor->GetPhysOut());
+-    }
+-
+-    // Starting to steer: squared response (sign(steer) * steer * steer); while steering: linear.
+-    if (!mOffBoardSteerSignificant)
+-    {
+-        const float sign = (steer > 0.0f) ? 1.0f : ((steer >= 0.0f) ? 0.0f : -1.0f);
+-        steer = (sign * steer) * steer;
+-    }
+     if (kAGInputListener_TurnWithRightStick)
+     {
+         steer = SK3_FMADDS((float)kfOffboardRightStickSteerMultiplier, currInput.RStickX, steer);
+     }
+     const float steerLow = (float)SK3_FSEL(-1.0f - steer, -1.0f, steer);
+     const float obSteer = (float)SK3_FSEL(1.0f - steerLow, steerLow, 1.0f);
+-
+-    // Speed multiplier from the forward component: 0 up to the walk threshold (0.3), linear to 1 at the
+-    // run threshold (0.9).
+-    float magMultiplier = 0.0f;
+-    const float forward = (float)direction.GetZ();
+-    const float walk = (float)kfOffboardSteerDeltaWalkThreshold;
+-    if (forward > walk)
+-    {
+-        const float run = (float)kfOffboardSteerDeltaRunThreshold;
+-        if (forward > run)
+-        {
+-            magMultiplier = 1.0f;
+-        }
+-        else
+-        {
+-            const float scale = 1.0f / (run - walk);                    // fdivs
+-            magMultiplier = scale * (forward - (float)kfOffboardSteerDeltaWalkThreshold);
+-        }
+-    }
+-
++    const float magMultiplier = 1.0f;
++    const float obMag = forward;
+     mOffBoardSteerSignificant = false;
+-    const float stickMag = (float)rw::math::vpu::Sqrt(
+-        rw::math::vpu::VecFloat(SK3_FMADDS(currInput.LStickX, currInput.LStickX, currInput.LStickY * currInput.LStickY)));
+-    const float obMag = stickMag * magMultiplier;
+-    if (fabsf(obSteer) >= (float)kfOffboardSteerInsignificant)
+-    {
+-        mOffBoardSteerSignificant = true;
+-        // The raw stick (not `direction`) in the look-at frame: x*row0 + y*row1 + z*row2.
+-        mOffBoardLastStickDirection = rw::math::vpu::Transform(stick, lookAt);
+-    }
+-    else
+-    {
+-        mOffBoardSteerSignificant = false;
+-    }
+     const bool magHeld = obMag > 0.0f;
+ 
+     if (kbDrawOffboardInputDebug)
+@@ -558,12 +557,15 @@
+     {
+         intents.Insert(OB_SprintIntent, 1.0f);
+     }
+-    intents.Insert(OB_SteerIntent, obSteer);
++    // RETAIL (Fill 0x825999F0, Phase C: the mod runs the retail graph): Insert(OB_Mag, fwd), OB_BipedWorldZ / X (the
++    // world stick) and OB_BipedStickMag (|stick|). OB_Steer and OB_MagHeld are no longer inserted (retail's graph only
++    // attaches OB_Steer to the ob_Turn attribute, which is then 0, and has no OB_MagHeld reader).
++    (void)obSteer;
++    (void)magHeld;
+     intents.Insert(OB_MagIntent, obMag);
+-    if (magHeld)
+-    {
+-        intents.Insert(OB_MagHeldIntent, 1.0f);
+-    }
++    intents.Insert(OB_BipedWorldZIntent, currInput.LStickY);
++    intents.Insert(OB_BipedWorldXIntent, currInput.LStickX);
++    intents.Insert(OB_BipedStickMagIntent, (float)rw::math::vpu::Magnitude(stick));
+ }
+ 
+ } // namespace Skater

@@ -1,0 +1,25 @@
+--- a/src/skater/state/ActionGraphConditions.cpp
++++ b/src/skater/state/ActionGraphConditions.cpp
+@@ -112,12 +112,16 @@
+ 
+ // Registration with the condition factory (sk83 initializers, census/sk83_state_factory.tsv).
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredPhysicsRequestsDismount =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<PhysicsRequestsDismount>("PhysicsRequestsDismount");
+-static bool RegisteredIsLandingOnBoard =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<IsLandingOnBoard>("IsLandingOnBoard");
+-static bool RegisteredIsInLocomotion =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<IsInLocomotion>("IsInLocomotion");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_ActionGraphConditions()
++{
++    int n = 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<PhysicsRequestsDismount>("PhysicsRequestsDismount") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsLandingOnBoard>("IsLandingOnBoard") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsInLocomotion>("IsInLocomotion") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Conditions

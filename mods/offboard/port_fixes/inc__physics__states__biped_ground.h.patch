@@ -1,0 +1,34 @@
+--- a/inc/physics/states/biped_ground.h
++++ b/inc/physics/states/biped_ground.h
+@@ -74,6 +74,21 @@
+     SK3_F(BipedInput) mBipedInput;                                  // +0x140
+     SK3_F(BipedOutput) mBipedOutput;                                // +0x2A0
+     SK3_F(EA::Jobs::JobInstanceHandle) mJobHandle;                  // +0x350
++    // RETAIL (Skate 3 TU default.xex): frames since entering the state (retail PPI +2584, counted in ProcessInput
++    // 0x82DB4048 and reset on a state change); PreUpdate 0x82D30D30 sets BipedInput +318 while it is < 20.
++    SK3_F(unsigned int) mFramesInState;
++    // RETAIL (default.xex TU, Phase B): the runout-dismount heading offset (Enter 0x82D30808 seeds it, PostUpdate
++    // 0x82D31DC0 eases the root through it, UpdatePostPhysics 0x82D32AA0 wipes out past 90 deg) and the sustained
++    // push-out wipeout timer. Retail state offsets in brackets.
++    SK3_F(bool) mRunoutHeadingActive;                               // [+150]
++    SK3_F(float) mPushOutTime;                                      // [+168] s with the skeleton pushed out vertically
++    SK3_F(float) mRunoutHeadingOffset;                              // [+172] rad, x0.9 per tick
++    SK3_F(float) mRunoutHeadingRate;                                // [+176] rad/s over the anim time
++    SK3_F(float) mRunoutHeadingTime;                                // [+180] s left (AnimTime at Enter)
++    // RETAIL (default.xex TU, Phase C): [+164] time since the last frame on ordinary ground (a ground result with one
++    // diagonal probe missing, not on an edge, no ground below); FillPhysOut 0x82D32D38 reports thin ground while it is
++    // < 1/12 s (IsBipedGroundThin).
++    SK3_F(float) mThinTime;                                         // [+164]
+ 
+ public:
+     PhysState_Biped_Ground(ProcessedPhysIn *input, Skateboard *skateboard, Skeleton *skeleton, const PhysicsSystems &physicsSystems);
+@@ -113,7 +128,8 @@
+ 
+     void ProcessBipedOutput(const OBGroundResult &groundResult, const BipedOutput &output);
+ 
+-    bool FindGrindPrimitive(const rw::math::vpu::Matrix44Affine &transform, rw::math::vpu::Vector3 &closestPoint,
++    // RETAIL 0x82D32808: nearMode (IsAnimInterpToEdge || slow) = box 0.75 ahead + skip primitives behind
++    bool FindGrindPrimitive(const rw::math::vpu::Matrix44Affine &transform, bool nearMode, rw::math::vpu::Vector3 &closestPoint,
+                             rw::math::vpu::Vector3 &p0, rw::math::vpu::Vector3 &p1);
+ 
+     void CheckForGrabbableObject();

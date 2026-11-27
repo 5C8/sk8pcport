@@ -1,0 +1,78 @@
+// (c) Electronic Arts. All Rights Reserved.
+/// \file
+/// MassiveAdClient3 SDK media types: the formats a creative (ad asset) can have.
+/// Named by the game's PDB file list (net_lib); its contents were rebuilt from the PDB types (the enum moved here
+/// from massiveadobjectsubscriber.h, which includes this header).
+
+#ifndef MASSIVEMEDIATYPES_H
+#define MASSIVEMEDIATYPES_H
+
+#if defined _MSC_VER
+    #pragma once
+#endif
+
+namespace MassiveAdClient3 {
+
+/// Format of a creative (ad asset): image, video, audio, 3D model or other file types.
+enum __MAD_MEDIATYPE
+{
+    MAD_MEDIA_INVALID = 0,
+    MAD_MEDIA_IMAGE_JPG = 1,
+    MAD_MEDIA_IMAGE_GIF = 2,
+    MAD_MEDIA_IMAGE_PNG = 3,
+    MAD_MEDIA_IMAGE_BMP_24 = 4,
+    MAD_MEDIA_IMAGE_TGA = 5,
+    MAD_MEDIA_IMAGE_DXT1 = 6,
+    MAD_MEDIA_IMAGE_DXT5 = 7,
+    MAD_MEDIA_IMAGE_CUSTOM = 8,
+    MAD_MEDIA_IMAGE_LEGACY_JPG_SUB = 9,
+    MAD_MEDIA_IMAGE_DXT1_M = 10,
+    MAD_MEDIA_IMAGE_DXT3_M = 11,
+    MAD_MEDIA_IMAGE_DXT5_M = 12,
+    MAD_MEDIA_IMAGE_DXT1_A = 13,
+    MAD_MEDIA_IMAGE_DXT5_A = 14,
+    MAD_MEDIA_IMAGE_DXT1_AM = 15,
+    MAD_MEDIA_IMAGE_LEGACY_WAV = 16,
+    MAD_MEDIA_IMAGE_LEGACY_BIK = 17,
+    MAD_MEDIA_IMAGE_LEGACY_3D_MODEL = 18,
+    MAD_MEDIA_IMAGE_MASSIVE_JPG = 19,
+    MAD_MEDIA_IMAGE_TX2 = 20,
+    MAD_MEDIA_IMAGE_BMP_8 = 21,
+    MAD_MEDIA_IMAGE_BMP_16 = 22,
+    MAD_MEDIA_IMAGE_BMP_32 = 23,
+    MAD_MEDIA_IMAGE_TGA_VC_COMPRESSED = 24,
+    MAD_MEDIA_IMAGE_TGA_32 = 25,
+    MAD_MEDIA_IMAGE_LEGACY_TGA_COMPRESSED = 26,
+    MAD_MEDIA_IMAGE_INTERACTIVE_AD_FC = 27,
+    MAD_MEDIA_IMAGE_CUSTOM_SC4 = 28,
+    MAD_MEDIA_IMAGE_CUSTOM_IFF = 29,
+    MAD_MEDIA_IMAGE_CUSTOM_Z = 30,
+    MAD_MEDIA_IMAGE_CUSTOM_IFF_2 = 31,
+    MAD_MEDIA_IMAGE_CUSTOM_SC4_2 = 32,
+    MAD_MEDIA_IMAGE_CUSTOM_NFS_DXT1 = 33,
+    MAD_MEDIA_IMAGE_CUSTOM_PNG_E_UI = 34,
+    MAD_MEDIA_IMAGE_DXT1_360 = 35,
+    MAD_MEDIA_IMAGE_DXT5_360 = 36,
+    MAD_MEDIA_IMAGE_CUSTOM_XPR = 37,
+    MAD_MEDIA_VIDEO_START = 1024,
+    MAD_MEDIA_VIDEO_BINK = 1025,
+    MAD_MEDIA_VIDEO_SWF = 1026,
+    MAD_MEDIA_VIDEO_ID = 1027,
+    MAD_MEDIA_VIDEO_CUSTOM_VP6 = 1028,
+    MAD_MEDIA_AUDIO_START = 2048,
+    MAD_MEDIA_AUDIO_WAV = 2049,
+    MAD_MEDIA_AUDIO_MP3 = 2050,
+    MAD_MEDIA_AUDIO_SND = 2051,
+    MAD_MEDIA_AUDIO_CUSTOM = 2052,
+    MAD_MEDIA_3DOBJ_START = 4096,
+    MAD_MEDIA_MODEL_GENERIC = 4097,
+    MAD_MEDIA_MODEL_3DS = 4098,
+    MAD_MEDIA_OTHER_START = 8192,
+    MAD_MEDIA_OTHER_TEXT_FILE = 8193,
+    MAD_MEDIA_OTHER_FLV = 8194,
+    MAD_MEDIA_TYPES_END = 8195,
+};
+
+} // namespace MassiveAdClient3
+
+#endif // MASSIVEMEDIATYPES_H

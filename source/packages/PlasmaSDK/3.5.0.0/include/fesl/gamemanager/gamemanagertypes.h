@@ -1,0 +1,233 @@
+// (c) Electronic Arts. All Rights Reserved.
+
+/// \file
+/// Types of the Fesl game manager and game browser: game, player and connection states, join modes and
+/// denial reasons, peer packet types, voice settings, host firewall and ping site kinds, Play Now options.
+
+#ifndef FESL_GAMEMANAGER_GAMEMANAGERTYPES_H
+#define FESL_GAMEMANAGER_GAMEMANAGERTYPES_H
+
+#if defined _MSC_VER
+    #pragma once
+#endif
+
+namespace Fesl {
+
+/// State of the peer connection to a game manager player.
+enum GameManagerConnectionState
+{
+    GAMEMANAGER_CONNECTION_STATE_NULL = 0,
+    GAMEMANAGER_CONNECTION_STATE_UKNOWN = 1,
+    GAMEMANAGER_CONNECTION_STATE_DISCONNECTED = 2,
+    GAMEMANAGER_CONNECTION_STATE_CONNECTED = 3,
+};
+
+/// Which address demangler (NAT traversal) the game manager uses.
+enum GameManagerDemanglerType
+{
+    GAMEMANAGER_DEMANGLER_TYPE_NONE = 0,
+    GAMEMANAGER_DEMANGLER_TYPE_SIMPLE = 1,
+};
+
+/// State of a game the local player joins, hosts or migrates.
+enum GameManagerGameState
+{
+    GAMEMANAGER_GAME_STATE_NULL = 0,
+    GAMEMANAGER_GAME_STATE_WAITING_FOR_ENTRY_RESPONSE = 1,
+    GAMEMANAGER_GAME_STATE_WAITING_FOR_ALLOW = 2,
+    GAMEMANAGER_GAME_STATE_QUEUED = 3,
+    GAMEMANAGER_GAME_STATE_CONNECTING = 4,
+    GAMEMANAGER_GAME_STATE_ACTIVE = 5,
+    GAMEMANAGER_GAME_STATE_CREATING = 6,
+    GAMEMANAGER_GAME_STATE_MIGRATING_INIT = 7,
+    GAMEMANAGER_GAME_STATE_MIGRATING = 8,
+};
+
+/// Order in which players are tried as the new host when the host leaves.
+enum GameManagerHostMigrationOrder
+{
+    GAMEMANAGER_HOST_MIGRATION_ORDER_ASCEND = 0,
+    GAMEMANAGER_HOST_MIGRATION_ORDER_DESCEND = 1,
+};
+
+/// Who may invite players into a game.
+enum GameManagerInviteStatus
+{
+    GAMEMANAGER_INVITE_STATUS_ENABLED = 0,
+    GAMEMANAGER_INVITE_STATUS_HOST_ONLY = 1,
+    GAMEMANAGER_INVITE_STATUS_DISABLED = 2,
+};
+
+/// Why a request to join a game was denied (values from FIRST_USER_REASON on are the title's own).
+enum GameManagerJoinDeniedReason
+{
+    GAMEMANAGER_ENTRY_FAILURE_FULL = 0,
+    GAMEMANAGER_ENTRY_FAILURE_RESERVED = 1,
+    GAMEMANAGER_ENTRY_FAILURE_CLOSED = 2,
+    GAMEMANAGER_ENTRY_FAILURE_WAIT = 3,
+    GAMEMANAGER_ENTRY_FAILURE_PRIVATE = 4,
+    GAMEMANAGER_ENTRY_FAILURE_TIMEOUT = 5,
+    GAMEMANAGER_ENTRY_FAILURE_OBSERVERS_DISABLED = 6,
+    GAMEMANAGER_ENTRY_FAILURE_OBSERVERS_FULL = 7,
+    GAMEMANAGER_ENTRY_FAILURE_OBSERVER_IN_PLAYGROUP = 8,
+    GAMEMANAGER_ENTRY_FAILURE_QUEUE_FULL = 9,
+    GAMEMANAGER_ENTRY_FAILURE_QUEUE_HOST_DENIED = 10,
+    GAMEMANAGER_ENTRY_FAILURE_FIRST_USER_REASON = 11,
+};
+
+/// How a hosted game admits joining players.
+enum GameManagerJoinMode
+{
+    GAMEMANAGER_JOIN_MODE_CLOSED = 0,
+    GAMEMANAGER_JOIN_MODE_OPEN = 1,
+    GAMEMANAGER_JOIN_MODE_WAIT = 2,
+    GAMEMANAGER_JOIN_MODE_AUTO = 3,
+    GAMEMANAGER_JOIN_MODE_CUSTOM = 4,
+};
+
+/// Bit flags naming who may join a game in the restricted join modes.
+enum GameManagerJoinModeFlags
+{
+    GAMEMANAGER_JOIN_FLAG_FRIENDS = 1,
+    GAMEMANAGER_JOIN_FLAG_RECENT_PLAYERS = 2,
+    GAMEMANAGER_JOIN_FLAG_CLUB = 4,
+    GAMEMANAGER_JOIN_FLAG_EXTENDED_FRIENDS = 8,
+    GAMEMANAGER_JOIN_FLAG_EXTENDED_RECENT_PLAYERS = 16,
+    GAMEMANAGER_JOIN_FLAG_EXTENDED_CLUB = 32,
+    GAMEMANAGER_JOIN_FLAG_OBSERVERS = 64,
+};
+
+/// Network topology of a game (client/server, or peer to peer with a partial or full mesh).
+enum GameManagerNetworkType
+{
+    GAMEMANAGER_CLIENT_SERVER = 0,
+    GAMEMANAGER_PEER_PEER_PARTIAL = 1,
+    GAMEMANAGER_PEER_PEER_REQUIRED = 2,
+};
+
+/// Kinds of packet the game manager and play groups exchange between peers.
+enum GameManagerPacketType
+{
+    GAMEMANAGER_PACKET_TYPE_HELLO = 0,
+    GAMEMANAGER_PACKET_TYPE_GOODBYE = 1,
+    GAMEMANAGER_PACKET_TYPE_HOST_HELLO = 2,
+    GAMEMANAGER_PACKET_TYPE_HOST_ROSTER_ELEM = 3,
+    GAMEMANAGER_PACKET_TYPE_ROSTER_ACK = 4,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_JOIN = 5,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_JOIN_QUERY = 6,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_JOIN_QUERY_RESULT = 7,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_JOIN_MESH_ESTABLISHED = 8,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_JOIN_COMPLETE = 9,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_LEFT = 10,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_CONNECTION_ESTABLISHED = 11,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_CONNECTION_LOST = 12,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_RELAY_REQUEST = 13,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_RELAY_MESSAGE = 14,
+    GAMEMANAGER_PACKET_TYPE_HOST_PROPERTY_CHANGE = 15,
+    GAMEMANAGER_PACKET_TYPE_START_GAME_REQUEST = 16,
+    GAMEMANAGER_PACKET_TYPE_START_GAME_READY = 17,
+    GAMEMANAGER_PACKET_TYPE_START_GAME = 18,
+    GAMEMANAGER_PACKET_TYPE_END_GAME = 19,
+    GAMEMANAGER_PACKET_TYPE_VOIP_ENABLED_CHANGE = 20,
+    GAMEMANAGER_PACKET_TYPE_VOIP_RECEIVER_CHANGE = 21,
+    GAMEMANAGER_PACKET_TYPE_HOST_MIGRATION_FINISH = 22,
+    GAMEMANAGER_PACKET_TYPE_PLAYER_PLAYGROUP_CHANGE = 23,
+    PLAYGROUP_PACKET_TYPE_GAME_CHANGE = 24,
+    PLAYGROUP_PACKET_TYPE_ATTRIBUTE_CHANGE = 25,
+    PLAYGROUP_PACKET_TYPE_CHAT = 26,
+    PLAYGROUP_PACKET_TYPE_XB360_PRESENCE_SESSION_CHANGE = 27,
+    PLAYGROUP_PACKET_TYPE_CREATE_PROXY = 28,
+    GAMEMANAGER_PACKET_TYPE_COUNT = 29,
+};
+
+/// Progress of a player through the join handshake (approval, roster exchange, joined).
+enum GameManagerPlayerState
+{
+    GAMEMANAGER_PLAYER_STATE_REQUESTING_APPROVAL = 0,
+    GAMEMANAGER_PLAYER_STATE_APPROVED = 1,
+    GAMEMANAGER_PLAYER_STATE_PENDING_ACTIVE = 2,
+    GAMEMANAGER_PLAYER_STATE_PREROSTER = 3,
+    GAMEMANAGER_PLAYER_STATE_ROSTERSENT = 4,
+    GAMEMANAGER_PLAYER_STATE_JOINING = 5,
+    GAMEMANAGER_PLAYER_STATE_JOINED = 6,
+};
+
+/// Why a player left a game (values from FIRST_USER_REASON on are the title's own).
+enum GameManagerRemoveReason
+{
+    GAMEMANAGER_REMOVE_DISCONNECTED = 0,
+    GAMEMANAGER_REMOVE_KICKED = 1,
+    GAMEMANAGER_REMOVE_CONNECTION_LOST = 2,
+    GAMEMANAGER_REMOVE_ARBITRATION_FAILED = 3,
+    GAMEMANAGER_REMOVE_FIRST_USER_REASON = 4,
+};
+
+/// The voice status of a player (GameManagerPlayer::GetSpeakingStatus,
+/// GameManagerListener::OnSpeakingStatusChanged).
+enum GameManagerSpeakerStatus
+{
+    GAMEMANAGER_SPEAKER_STATUS_SPEAKING = 0,    ///< Talking right now.
+    GAMEMANAGER_SPEAKER_STATUS_ENABLED  = 1,    ///< Voice available, not talking.
+    GAMEMANAGER_SPEAKER_STATUS_DISABLED = 2,    ///< No voice hardware enabled.
+    GAMEMANAGER_SPEAKER_STATUS_MUTED    = 3     ///< Muted (Mute(true)).
+};
+
+/// Voice chat topology of a game (off, peer mesh, through the host).
+enum GameManagerVoipType
+{
+    GAMEMANAGER_VOIP_TYPE_DISABLED = 0,
+    GAMEMANAGER_VOIP_TYPE_MESH = 1,
+    GAMEMANAGER_VOIP_TYPE_CLIENT_SERVER = 2,
+};
+
+/// Firewall (NAT) type of a host as the game browser reports it.
+enum GameBrowserFirewallType
+{
+    FIREWALL_TYPE_UNKNOWN = 0,
+    FIREWALL_TYPE_OPEN = 1,
+    FIREWALL_TYPE_SIMPLE = 2,
+    FIREWALL_TYPE_STRICT = 3,
+};
+
+/// How the game browser pings a site: by IP address, Xbox LIVE service id or LSP server.
+enum GameBrowserPingSiteType
+{
+    PINGSITE_NONE = -1,
+    PINGSITE_TYPE_IP = 0,
+    PINGSITE_TYPE_XBLSID = 1,
+    PINGSITE_TYPE_XBLLSP = 2,
+};
+
+/// Why a Play Now (automatic matchmaking) session was cancelled.
+enum PlayNowCancelReason
+{
+    PLAYNOW_CANCEL_USER = 0,
+    PLAYNOW_CANCEL_NO_MATCH = 1,
+    PLAYNOW_CANCEL_NO_SERVER = 2,
+    PLAYNOW_CANCEL_INTERNAL_ERROR = 3,
+    PLAYNOW_CANCEL_PLAYGROUP_MEMBERSHIP_CHANGE = 4,
+    PLAYNOW_CANCEL_NULL = 5,
+};
+
+/// Whether a Play Now preference only ranks games or must match.
+enum PlayNowPreferenceMatchingOption
+{
+    PNOWPREF_MATCHING_OPTION_NORMAL = 0,
+    PNOWPREF_MATCHING_OPTION_MATCH_ONLY = 1,
+};
+
+/// State of a Play Now session on the server.
+enum PlayNowSessionState
+{
+    PLAYNOW_SESSION_STATE_NEW = 0,
+    PLAYNOW_SESSION_STATE_ACTIVE = 1,
+    PLAYNOW_SESSION_STATE_COMPLETE = 2,
+    PLAYNOW_SESSION_STATE_ERROR = 3,
+    PLAYNOW_SESSION_STATE_CANCELLED = 4,
+    PLAYNOW_SESSION_STATE_DELETED = 5,
+    PLAYNOW_SESSION_STATE_NULL = 6,
+};
+
+} // namespace Fesl
+
+#endif // FESL_GAMEMANAGER_GAMEMANAGERTYPES_H

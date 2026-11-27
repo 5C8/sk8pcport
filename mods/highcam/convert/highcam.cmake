@@ -1,0 +1,22 @@
+# mods/highcam/convert/highcam.cmake - the High Cam mod's data step in sk8convert (highcam_data.cpp, C++ port of
+# mods/highcam/tools/build_highcam_data.py). The vault name table it reads (tools/highcam_names.txt: identifiers
+# only, no game data) is embedded at configure time as raw string literals. Uses only mods/sk8mods/convert.
+set(_hc_gen ${CMAKE_CURRENT_BINARY_DIR}/highcam_convert_gen)
+set(_hc_src ${SK8MODS_FRAG_DIR}/../tools/highcam_names.txt)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_hc_src})
+file(READ ${_hc_src} _hc_txt)
+string(LENGTH "${_hc_txt}" _hc_len)
+set(_hc_out "")
+set(_hc_pos 0)
+while(_hc_pos LESS _hc_len)   # one raw string literal per 8 KB piece (adjacent literals concatenate)
+  string(SUBSTRING "${_hc_txt}" ${_hc_pos} 8192 _hc_piece)
+  string(APPEND _hc_out "R\"sk8tbl(${_hc_piece})sk8tbl\"\n")
+  math(EXPR _hc_pos "${_hc_pos} + 8192")
+endwhile()
+if(_hc_out STREQUAL "")
+  set(_hc_out "\"\"\n")
+endif()
+file(WRITE ${_hc_gen}/highcam_names.inc.tmp "${_hc_out}")
+configure_file(${_hc_gen}/highcam_names.inc.tmp ${_hc_gen}/highcam_names.inc COPYONLY)
+target_sources(sk8convert PRIVATE ${SK8MODS_FRAG_DIR}/highcam_data.cpp)
+target_include_directories(sk8convert PRIVATE ${_hc_gen})

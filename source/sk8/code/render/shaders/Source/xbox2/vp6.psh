@@ -1,0 +1,52 @@
+#include "common_defines.h"
+
+sampler textureSampler;
+sampler textureSampler1;
+sampler textureSampler2;
+
+
+// This decodes a YUV stream to RGB for display.
+// There are 3 input textures. 
+// textureSampler contains the luminance channel
+// textureSampler1 contains the blue channel
+// textureSampler2 contains the red channel
+// We do the conversion here because its much faster and easier than on the CPU where you need SSE or VMX optimized code for it to run at a 
+// decent rate                   
+// The source code was taken from the rwmovie package                           
+float4 main( VS_OUT_UV_NOPOS In ) : COLOR               
+{                      
+	half3x3 yuvToRgbMatrix =
+	{
+		1.164383,         0, +1.596027, 
+		1.164383, -0.391762, -0.812968,
+        1.164383, +2.017232,         0,               
+    };
+                       
+    half3  yuv;                    
+    yuv.r = tex2D(textureSampler, In.UV).g-(16./256);
+    yuv.g = tex2D(textureSampler1, In.UV).g-0.5;
+    yuv.b = tex2D(textureSampler2, In.UV).g-0.5;
+                       
+	half3 result = mul(yuvToRgbMatrix, yuv);                                    
+  
+    return half4(result,1);
+}                                             
+
+/*  This is the source code taken from rwmovie 
+
+	 text += sprintf(text, "                               \n");
+    text += sprintf(text, "{                                                       \n");
+    text += sprintf(text, "    1.164383,         0, +1.596027,                     \n");
+    text += sprintf(text, "    1.164383, -0.391762, -0.812968,                     \n");
+    text += sprintf(text, "    1.164383, +2.017232,         0,                     \n");
+    text += sprintf(text, "};                                                      \n");
+ 
+    text += sprintf(text, "half3  yuv;                                            \n");
+ 
+    text += sprintf(text, "yuv.r = tex2D(Sampler0, In.texcoord0)-(16./256);        \n");    // -  16/256
+    text += sprintf(text, "yuv.g = tex2D(Sampler1, In.texcoord0)-0.5;              \n");    // - 128/256
+    text += sprintf(text, "yuv.b = tex2D(Sampler2, In.texcoord0)-0.5;              \n");    // - 128/256
+
+    text += sprintf(text, "Current.color.rgb = mul(yuvToRgbMatrix, yuv);           \n");
+    text += sprintf(text, "Current.color.a = 0;                                    \n");
+*/

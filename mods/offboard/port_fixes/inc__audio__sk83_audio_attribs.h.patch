@@ -1,0 +1,74 @@
+--- a/inc/audio/sk83_audio_attribs.h
++++ b/inc/audio/sk83_audio_attribs.h
+@@ -52,12 +52,8 @@
+ 
+ /// The generated ctors' default layout (inlined, e.g. GetWalkCollision 0x825F6FA0: after the Instance
+ /// ctor, a NULL layout pointer (+0x04) becomes DefaultDataArea(sizeof(_LayoutStruct))).
+-#define SK3_AUDIO_ATTRIB_SET_DEFAULT_LAYOUT                                                 \
+-    void SetDefaultLayout(unsigned int bytes)                                               \
+-    {                                                                                       \
+-        if (mLayoutPtr == NULL)                                                             \
+-            mLayoutPtr = Attrib::DefaultDataArea(bytes);                                    \
+-    }
++// PORT-FIX: Skate 1's Attrib::Instance has the same (protected, const) SetDefaultLayout; its mLayoutPtr is private.
++#define SK3_AUDIO_ATTRIB_SET_DEFAULT_LAYOUT using Attrib::Instance::SetDefaultLayout;
+ 
+ #define SK3_AUDIO_ATTRIB_ARRAY_ACCESSOR(TYPE, NAME, KEY)                                    \
+     const SK3_F(TYPE) &NAME(unsigned int index) const                                       \
+@@ -103,6 +99,9 @@
+ {
+ public:
+     static unsigned __int64 ClassKey() { return 0xC1831BDB6CB1B1EAull; }
++
++    // PORT-FIX: the mod makes its own instance (sk83 GlobalAttributeCollection +0x5C, Skate 1 has no slot).
++    explicit aud_general(const Attrib::Collection *collection, unsigned int msgPort = 0) : Attrib::Instance(collection, msgPort) {}
+ 
+     using Attrib::Instance::Get;
+ 
+@@ -191,6 +190,11 @@
+ public:
+     static unsigned __int64 ClassKey() { return 0xA867FBE3454326FFull; }
+ 
++    // PORT-FIX: the mod makes its own instance of Skate 1's aud_clothing "default" (lane F added the sk83 fields
++    // below to that row by key); Skate 1's generated aud_clothing class (same name, same Instance-only layout) is
++    // never included next to this view.
++    explicit aud_clothing(const Attrib::Collection *collection, unsigned int msgPort = 0) : Attrib::Instance(collection, msgPort) {}
++
+     // aud_clothing::FootStepClothSpeeds[] (Float): player speeds of the fast / medium cloth step
+     SK3_AUDIO_ATTRIB_ARRAY_ACCESSOR(float, FootStepClothSpeeds, 0xE12AF885D3C3A168ull)
+     // names unknown (inline accessors):
+@@ -211,6 +215,9 @@
+ {
+ public:
+     static unsigned __int64 ClassKey() { return 0x42AFE160E647167Cull; }
++
++    // PORT-FIX: the mod makes its own instance (sk83 GlobalAttributeCollection +0x88).
++    explicit aud_randomeqtuning(const Attrib::Collection *collection, unsigned int msgPort = 0) : Attrib::Instance(collection, msgPort) {}
+     // aud_randomeqtuning::Foot_Step (Sk8::Audio::eEQChain) = 0
+     SK3_AUDIO_ATTRIB_ACCESSOR(int, Foot_Step, 0xC014A21D0FF6EDBAull)
+ };
+@@ -333,5 +340,24 @@
+ // aud_randomeqtuning "default") is declared in util/globalattributecollection.h.
+ 
+ 
++// PORT-FIX: Skate 1's GlobalAttributeCollection has none of the sk83 audio slots (and no Get()). The audio code
++// names `GlobalAttributeCollection::Get()` inside Sk8::OB::Audio, where this view (the sk83 audio slots only)
++// shadows Skate 1's class; the mod's audio glue makes the instances from offboard.vlt / skater.vlt on first use
++// (src/audio/offboard_audio.cpp).
++namespace Sk8 { namespace OB {
++namespace Audio {
++
++struct GlobalAttributeCollection
++{
++    const Attrib::Gen::aud_general *aud_general_footstep;                // sk83 +0x5C
++    const Attrib::Gen::aud_clothing *aud_clothing_default;               // sk83 +0x84
++    const Attrib::Gen::aud_randomeqtuning *aud_randomeqtuning_default;   // sk83 +0x88
++
++    static GlobalAttributeCollection &Get();
++};
++
++} // namespace Audio
++} } // namespace Sk8
++
+ #endif // AUDIO_SK83_AUDIO_ATTRIBS_H
+ 

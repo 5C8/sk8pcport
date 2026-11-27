@@ -1,0 +1,6 @@
+#include "character_defines.h"
+                                  
+float4 main( float4 In : POSITION) : COLOR               
+{                                             
+    return half4(0, 0, 0, 1);
+}                                             

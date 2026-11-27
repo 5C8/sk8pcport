@@ -1,0 +1,44 @@
+--- a/inc/audio/SFXObj/SFXObj_OffBoard.h
++++ b/inc/audio/SFXObj/SFXObj_OffBoard.h
+@@ -56,6 +56,11 @@
+ #if !defined(SK3_GUEST)
+ protected:
+     static SndBase::TypeInfo s_TypeInfo;   // 0x832BA2B4 (guest build: gSFXObj_OffBoard_s_TypeInfo)
++
++public:
++    // PORT-FIX: Skate 1's registration takes the static type info (CSTATEMGR_Base::RegisterSFX, done by the mod's
++    // audio glue the first time H19 PlayerSFXFlags() is asked).
++    static SndBase::TypeInfo *GetStaticTypeInfo() { return &s_TypeInfo; }
+ #endif
+ 
+ public:
+@@ -88,6 +93,9 @@
+     SK3_F(bool) mbWaterSplashPlayed;                             // +0x1DE
+     SK3_F(float) mTimeInWater;                                   // +0x1E0
+     SK3_F(SpliceVoice *) mpWaterSplash;                          // +0x1E4
++    // PORT-FIX: the record mpPhysicsCtrl points at (sk83: the state's SFXCTL_PlayerPhysics controller; Skate 1's
++    // controller lacks the off-board fields). Filled by the mod's audio glue at the top of UpdateParams.
++    SFXCTL_PlayerPhysics mPhysicsView;
+ 
+ public:
+     SK3_VIRTUAL(1) SndBase::TypeInfo *GetTypeInfo() const;
+@@ -108,6 +116,19 @@
+     SK3_VIRTUAL(9) void UpdateParams(float t);
+     SK3_VIRTUAL(10) void ProcessUpdate();
+     SK3_VIRTUAL(11) void Detach();
++
++protected:
++    // PORT-FIX: sk83's SFXObjBase has two more mixer lookups (vtable 16 / 17) than Skate 1's.
++    int GetFrequencyFromMixer(int enumval) { return MixerOutput(enumval, Nicotine::DMixIO::DMX_FREQ); }
++    int GetDepthFromMixer(int enumval) { return MixerOutput(enumval, Nicotine::DMixIO::DMX_DEPTH); }
++    // PORT-FIX: Skate 1's mixer data (MixMapSTREET.mxb) has no preset for player object 9, so this object has no
++    // DMixIO and every lookup would read 0 (silence). MixerOutput uses the DMixIO when one is connected, else the
++    // fallback values of the sk83 preset's outputs (src/audio/offboard_audio.cpp: full volume, unity pitch, open
++    // filters, no wet send, the azimuth of the skater's SFXObj_Clothing).
++    virtual int GetAzimuthFromMixer(int enumval) { return MixerOutput(enumval, Nicotine::DMixIO::DMX_AZIM); }
++    virtual int GetPitchFromMixer(int enumval) { return MixerOutput(enumval, Nicotine::DMixIO::DMX_PITCH); }
++    virtual int GetVolumeFromMixer(int enumval) { return MixerOutput(enumval, Nicotine::DMixIO::DMX_VOL); }
++    int MixerOutput(int enumval, Nicotine::DMixIO::DMX_PRESET_TYPE type);
+ 
+ private:
+     void CheckForJumps(float t, bool isOffBoard, bool footPlantJump);

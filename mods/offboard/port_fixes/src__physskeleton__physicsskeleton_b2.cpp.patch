@@ -1,0 +1,31 @@
+--- a/src/physskeleton/physicsskeleton_b2.cpp
++++ b/src/physskeleton/physicsskeleton_b2.cpp
+@@ -148,7 +148,7 @@
+ // 0x82E750C8 (sk83_na_m)
+ // sk82: none (sk83 proxy volumes; name by behaviour, lane C)
+ // STATUS: verified 38 calls (r16_all, r16_dismount, r16_jump_many, r16_mount, r16_offboard_misc, r16_pushing, r16_run_turn, r16_walk, r16t_lod, 2026-11-22)
+-void Skeleton::UpdateProxyTransform(const Vector3 &proxyCentre)
++void Skeleton::UpdateProxyTransform(const Vector3 &proxyCentre, float proxyHeight)
+ {
+     SK3_NESTED_FRAME(0x82E750C8);
+     Matrix44Affine proxy;
+@@ -173,6 +173,19 @@
+ 
+     mProxyTransform = Math::OrthoNormalizeRotation(proxy);
+ 
++    // RETAIL (default.xex TU 0x82BDE310): the proxy height (+0x401C) moves towards the caller's height by at most 0.04
++    // per update (UpdateOffBoard passes 0.24, the other skeleton updates 0), and a second copy of the proxy transform
++    // (+0x3E10) is raised along its up by height + 0.3: the inner proxy part's (24) drive target (retail
++    // 0x82BE18B8 hooks part 24 to the copy, part 25 to the proxy transform; sk83 hooked both to the proxy transform).
++    // The kBiped_testUseFixedAngle debug path is gone in retail (the cvar defaults off: same result).
++    const float height = mProxyHeight;
++    const float lower = height - 0.04f, upper = height + 0.04f;
++    const float atLeast = (float)SK3_FSEL(lower - proxyHeight, lower, proxyHeight);   // max(height - 0.04, target)
++    mProxyHeight = (float)SK3_FSEL(upper - atLeast, atLeast, upper);                  // min(height + 0.04, ...)
++    Matrix44Affine inner = mProxyTransform;
++    inner.wAxis = rw::math::vpu::MultAdd(inner.yAxis, Vector3(VecFloat(mProxyHeight + 0.3f)), inner.wAxis);
++    mProxyTransformInner = inner;
++
+     if (kBiped_ProxyDraw)
+     {
+         // debug draw of the proxy: compiled out of sk83_na_m (only TheDebugOverlay::Get()'s assert is left)

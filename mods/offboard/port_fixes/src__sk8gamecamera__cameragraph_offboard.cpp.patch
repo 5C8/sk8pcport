@@ -1,0 +1,42 @@
+--- a/src/sk8gamecamera/cameragraph_offboard.cpp
++++ b/src/sk8gamecamera/cameragraph_offboard.cpp
+@@ -54,7 +54,11 @@
+ /// each getter call (IsOffboard reloads context +0x0C and +0x26C before the second call).
+ static inline const Iris::Subject *GetSubject(const StateGraph::Context &context)
+ {
++#if defined(SK3_GUEST)
+     return context.GetGameCameraController()->GetSubject();
++#else
++    return SubjectOf(context.GetGameCameraController());   // mod: graph/camera_subject.cpp
++#endif
+ }
+ 
+ #define SK83_CAMERA_FLAG_CONDITION(NAME, CREATOR, VTABLE, FUNC, GETTER)                          \
+@@ -107,13 +111,20 @@
+ #undef SK83_CAMERA_FLAG_CONDITION
+ 
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredIsOffboard = tConditionFactorySingleton::Instance().RegisterNewClass<IsOffboard>("IsOffboard");
+-static bool RegisteredIsAirOffboard = tConditionFactorySingleton::Instance().RegisterNewClass<IsAirOffboard>("IsAirOffboard");
+-static bool RegisteredSkaterIsMovingObject = tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsMovingObject>("SkaterIsMovingObject");
+-static bool RegisteredSkaterIsPerformingHippyJump = tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsPerformingHippyJump>("SkaterIsPerformingHippyJump");
+-static bool RegisteredSkaterIsPerformingHippyHurdle = tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsPerformingHippyHurdle>("SkaterIsPerformingHippyHurdle");
+-static bool RegisteredSkaterIsRunningOut = tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsRunningOut>("SkaterIsRunningOut");
+-static bool RegisteredSkaterIsDroppingIn = tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsDroppingIn>("SkaterIsDroppingIn");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_Camera()
++{
++    int n = 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsOffboard>("IsOffboard") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsAirOffboard>("IsAirOffboard") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsMovingObject>("SkaterIsMovingObject") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsPerformingHippyJump>("SkaterIsPerformingHippyJump") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsPerformingHippyHurdle>("SkaterIsPerformingHippyHurdle") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsRunningOut>("SkaterIsRunningOut") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<SkaterIsDroppingIn>("SkaterIsDroppingIn") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Camera

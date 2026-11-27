@@ -1,0 +1,11 @@
+--- a/inc/physics/skeleton/skeletonik.h
++++ b/inc/physics/skeleton/skeletonik.h
+@@ -14,7 +14,7 @@
+ 
+ #include "sk3_config.h"
+ #include "rw/math/vpu.h"
+-#include "glue/skipped_header.h"   // lane B2 add (SkateboardWobble::mAttribs)  // port_copy: was generated/attribsys/classes/physics_deck_wobble.h
++#include "glue/ob_deckwobble.h"   // lane B2 add (SkateboardWobble::mAttribs)  // PORT-FIX: was generated/attribsys/classes/physics_deck_wobble.h (Skate 1 has no such class: glue stub)
+ 
+ namespace Sk8 { namespace OB {
+ namespace Physics { using namespace ::Sk8::Physics;

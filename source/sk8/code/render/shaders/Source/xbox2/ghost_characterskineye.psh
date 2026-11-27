@@ -1,0 +1,101 @@
+#include "character_defines.h"
+
+sampler diffuse;
+sampler normal;
+sampler specular;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+//utility functions
+half4 remapTo01(half4 v, half4 low, half4 high)
+{
+	return saturate((v - low)/(high-low));
+}
+
+half4 remapFrom01(half4 v, half4 low, half4 high)
+{
+	return lerp(low, high, v);
+}
+
+float4 spec_limit;
+
+half4 blendSpecDif(half4 finalDiff, half4 finalSpec)
+{
+	if (spec_limit.x == 0.0) return finalDiff + finalSpec;
+	half4 specGauge = remapTo01(finalSpec, (half4)0, (half4)spec_limit.x);
+	half  specInt	 = (specGauge.r + specGauge.g + specGauge.b)/3;
+	return lerp(finalDiff, finalSpec, specInt);
+}
+
+
+	half4 luminance_color;// = half4(0.299f, 0.587f, 0.114f, 1.0);
+	half4 desaturate;
+	
+	half3 desaturateColor(half3 colour)
+	{
+		half intensity = min(pow((colour.r + colour.g + colour.b)/3, desaturate.y), 1.0);
+		half luminance = dot(colour, luminance_color.xyz);
+		
+		return lerp(colour, luminance, desaturate.x * intensity);
+	}
+			
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{
+	half4	cDiffuse  = tex2D( diffuse,  In.UV.xy);
+	half3	cNormal   = tex2D( normal,   In.UV.xy); 
+	half	cSpecularMask = tex2D(specular, In.UV.xy);
+	half spec_mult = GetEccentricityMap(In.UV.xy);			
+			
+	half3x3 matTBN_transpose = half3x3(In.vTangent, In.vBinormal, In.vNormal);
+	half3	vNormal		= normalize( 2.0f * cNormal.xyz - 1.0f );
+	half3 wNormal = normalize(mul(vNormal, matTBN_transpose));
+	half4 ir = CalculateIrradiance(half4(wNormal, 1.0), irradiance) * cDiffuse;
+	ir.w = 1;
+	half3  vViewDir = normalize(vViewPos - In.vPos);
+	
+		// Do bright sun lighitng
+	GetLightConstants(DoSunLighting(half4(In.vPos,1)));
+		
+	half4 cSpec1 = GetKeySpec1Mask(cSpecularMask);
+	half4 cSpec2 = GetKeySpec2Mask(cSpecularMask);
+	
+	half	fNdotKL = max(0, dot(wNormal, key_light_direction));
+	half	key_ks	= blinn_specular(wNormal, vViewDir, key_light_direction, spec_power.x*spec_mult);
+	half	key_ks2 = blinn_specular(wNormal, vViewDir, key_light_direction, spec_power.y*spec_mult);
+	half4	spec_KL = (key_ks * cSpec1 + key_ks2 * cSpec2) * key_light_spec_color * light_spec_intensities.x;
+	half4	d_key_light = fNdotKL * key_light_color * light_intensities.x;
+	
+	cSpec1 = GetSecSpec1Mask(cSpecularMask);
+	cSpec2 = GetSecSpec2Mask(cSpecularMask);
+	half	fNdotSL = max(0, dot(wNormal, sec_light_direction));
+	half	sec_ks  = blinn_specular(wNormal, vViewDir, sec_light_direction, spec_power.z*spec_mult);
+	half	sec_ks2 = blinn_specular(wNormal, vViewDir, sec_light_direction, spec_power.w*spec_mult);
+	half4	spec_SL = (sec_ks * cSpec1 + sec_ks2 * cSpec2) * sec_light_spec_color * light_spec_intensities.y;
+	half4	d_sec_light = fNdotSL * sec_light_color * light_intensities.y;
+	  
+	half4	fill_light = GetFillLight(wNormal);
+	half4	rim_light = cSpecularMask*GetRimLight(wNormal, vViewDir, vLightDir);
+	half4 finalDif =	ambient_color * light_channels.x + //ambient
+						ir *light_channels.z +  //irradiance
+						cDiffuse * (d_key_light+ d_sec_light + fill_light)*light_channels.y   * diffuse_tint * diffuse_tint.w; //diffuse
+	half4 finalSpec = 	(spec_KL + spec_SL)*light_channels.w;					
+								
+				
+#ifdef SHADOWMAP
+ 	half  shadow;
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+						
+	half4 outcol =   (finalDif + finalSpec + rim_light)*MakeShadowColor(shadow);
+#else
+	half4 outcol =   finalDif + finalSpec + rim_light;//blendSpecDif(finalDif, finalSpec);
+#endif	// SHADOWMAP
+	half4 rcolor = half4(lerp(desaturateColor(outcol.xyz), outcol.xyz, In.UV.z), outcol.w);
+#ifdef SHADERDEBUG
+	rcolor = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(spec_mult.xxx, 1), half4(0, 0, 0, 1), half4(cNormal, 1), half4(cSpecularMask.xxx, 1), rcolor);
+	rcolor = CheckAndReturnComponents(rcolor, In.vNormal, In.vTangent, In.vBinormal); 	
+#endif
+	rcolor.a = ghostfactor.x;
+    return PS_Fog_Tone(rcolor, In.Fog);
+}                                             

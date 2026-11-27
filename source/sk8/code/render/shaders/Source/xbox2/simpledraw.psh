@@ -1,0 +1,6 @@
+#include "common_defines.h"
+                                             
+float4 main( VS_OUT_COLOR In ) : COLOR               
+{                                             
+    return In.Color;
+}                                              

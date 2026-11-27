@@ -1,0 +1,2053 @@
+{
+"Anim::tAnimBranchInfo": [
+8,
+[
+[
+"0",
+"eBranchType Type"
+],
+[
+"4",
+"float BranchTime"
+]
+]
+],
+"Anim::tAnimClipBlock": [
+12,
+[
+[
+"0",
+"const char * IntoClip"
+],
+[
+"4",
+"const char * CycleClip"
+],
+[
+"8",
+"const char * OutClip"
+]
+]
+],
+"Anim::tAnimTransitionInfo": [
+16,
+[
+[
+"0",
+"const char * Clip"
+],
+[
+"4",
+"float BranchWindow"
+],
+[
+"8",
+"float TransitionBlendTime"
+],
+[
+"12",
+"float TargetOffsetTime"
+]
+]
+],
+"Attrib::Blob": [
+8,
+[
+[
+"0",
+"unsigned int mSize"
+],
+[
+"4",
+"const void * mData"
+]
+]
+],
+"Attrib::RefSpec": [
+24,
+[
+[
+"0",
+"unsigned long long mClassKey"
+],
+[
+"8",
+"unsigned long long mCollectionKey"
+],
+[
+"16",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Attrib::Types::FloatColour": [
+16,
+[
+[
+"0",
+"float a"
+],
+[
+"4",
+"float r"
+],
+[
+"8",
+"float g"
+],
+[
+"12",
+"float b"
+]
+]
+],
+"Attrib::Types::Matrix": [
+64,
+[
+[
+"0",
+"float[16] m"
+],
+[
+"0",
+"float x"
+],
+[
+"4",
+"float y"
+],
+[
+"8",
+"float z"
+],
+[
+"12",
+"float w"
+],
+[
+"16",
+"float x"
+],
+[
+"20",
+"float y"
+],
+[
+"24",
+"float z"
+],
+[
+"28",
+"float w"
+],
+[
+"32",
+"float x"
+],
+[
+"36",
+"float y"
+],
+[
+"40",
+"float z"
+],
+[
+"44",
+"float w"
+],
+[
+"48",
+"float x"
+],
+[
+"52",
+"float y"
+],
+[
+"56",
+"float z"
+],
+[
+"60",
+"float w"
+]
+]
+],
+"Attrib::Types::Vector4": [
+16,
+[
+[
+"0",
+"float x"
+],
+[
+"4",
+"float y"
+],
+[
+"8",
+"float z"
+],
+[
+"12",
+"float w"
+]
+]
+],
+"AudBoard::GrainParams": [
+20,
+[
+[
+"0",
+"float FadeInTime"
+],
+[
+"4",
+"float SustainTime"
+],
+[
+"8",
+"float FadeOutTime"
+],
+[
+"12",
+"float WindowSize"
+],
+[
+"16",
+"float PercentageDrift"
+]
+]
+],
+"ChallengePrereq::eChallengeLevel": null,
+"ChallengePrereq::eChallengePath": null,
+"SPCHLWType_CharType_Context": null,
+"SPCHLWType_Char_ID_Context": null,
+"SPCHLWType_Pro_ID_": null,
+"Sk8::AI::ProfileTrickEntry": [
+8,
+[
+[
+"0",
+"Sk8::Score::EScorableID ID"
+],
+[
+"4",
+"float Weight"
+]
+]
+],
+"Sk8::Audio::ANSpeechRefSpec": [
+32,
+[
+[
+"0",
+"SPCHType_3_EventID SpeechEvent"
+],
+[
+"8",
+"unsigned long long mClassKey"
+],
+[
+"16",
+"unsigned long long mCollectionKey"
+],
+[
+"24",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Sk8::Audio::CMSpeechRefSpec": [
+32,
+[
+[
+"0",
+"SPCHType_2_EventID SpeechEvent"
+],
+[
+"8",
+"unsigned long long mClassKey"
+],
+[
+"16",
+"unsigned long long mCollectionKey"
+],
+[
+"24",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Sk8::Audio::DJSongInfo": [
+12,
+[
+[
+"0",
+"ePart_env6chan song"
+],
+[
+"4",
+"float volume"
+],
+[
+"8",
+"float duration"
+]
+]
+],
+"Sk8::Audio::GarageBandSongInfo": [
+12,
+[
+[
+"0",
+"ePart_garage_band song"
+],
+[
+"4",
+"float volume"
+],
+[
+"8",
+"float duration"
+]
+]
+],
+"Sk8::Audio::IPodSongInfo": [
+16,
+[
+[
+"0",
+"ePart_ipod song"
+],
+[
+"4",
+"float volume"
+],
+[
+"8",
+"float duration"
+],
+[
+"12",
+"int replay_start_node"
+]
+]
+],
+"Sk8::Audio::LWSpeechMap": [
+20,
+[
+[
+"0",
+"eLWSpeechCharacter Character"
+],
+[
+"4",
+"SPCHLWType_CharType_Context Char_Type"
+],
+[
+"8",
+"SPCHLWType_Char_ID_Context Char_ID"
+],
+[
+"12",
+"int Char_ValueFromSED"
+],
+[
+"16",
+"int Char_SplicerGruntIndex"
+]
+]
+],
+"Sk8::Audio::LWSpeechRefSpec": [
+32,
+[
+[
+"0",
+"SPCHType_LW_EventID SpeechEvent"
+],
+[
+"8",
+"unsigned long long mClassKey"
+],
+[
+"16",
+"unsigned long long mCollectionKey"
+],
+[
+"24",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Sk8::Audio::LocationSongInfo": [
+12,
+[
+[
+"0",
+"ePart_env3chan song"
+],
+[
+"4",
+"float volume"
+],
+[
+"8",
+"float duration"
+]
+]
+],
+"Sk8::Audio::LocationalTweaks": [
+44,
+[
+[
+"0",
+"float rockstarTransitionDelay"
+],
+[
+"4",
+"float rockstarTransitionTime"
+],
+[
+"8",
+"float rockstarExitTime"
+],
+[
+"12",
+"float gainMonoChannel"
+],
+[
+"16",
+"float gainSurroundChannels"
+],
+[
+"20",
+"float gainRockStarChannels"
+],
+[
+"24",
+"eRockStarZone rockStarZone"
+],
+[
+"28",
+"eRampCurve monoRampType"
+],
+[
+"32",
+"eRampCurve surroundRampType"
+],
+[
+"36",
+"eRampCurve rockstarTransitionType"
+],
+[
+"40",
+"eRockStarZone panFocus"
+]
+]
+],
+"Sk8::Audio::MCSpeechMap": [
+20,
+[
+[
+"0",
+"eMCSpeechCharacter Character"
+],
+[
+"4",
+"SPCHSK8Type_Main_Cast_Context Char_Type"
+],
+[
+"8",
+"SPCHSK8Type_Char_ID_Context Char_ID"
+],
+[
+"12",
+"int Char_ValueFromSED"
+],
+[
+"16",
+"int Char_SplicerGruntIndex"
+]
+]
+],
+"Sk8::Audio::MCSpeechRefSpec": [
+32,
+[
+[
+"0",
+"SPCHType_SK8_EventID SpeechEvent"
+],
+[
+"8",
+"unsigned long long mClassKey"
+],
+[
+"16",
+"unsigned long long mCollectionKey"
+],
+[
+"24",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Sk8::Audio::MusicTweaks": [
+16,
+[
+[
+"0",
+"float chaseCoolDownTime"
+],
+[
+"4",
+"float raceIsClose"
+],
+[
+"8",
+"float lookAheadInteractive"
+],
+[
+"12",
+"float lookAheadLicensed"
+]
+]
+],
+"Sk8::Audio::QuadSongInfo": [
+12,
+[
+[
+"0",
+"ePart_quad song"
+],
+[
+"4",
+"float volume"
+],
+[
+"8",
+"float duration"
+]
+]
+],
+"Sk8::Audio::Utils::SlopeParams": [
+16,
+[
+[
+"0",
+"float MinInput"
+],
+[
+"4",
+"float MaxInput"
+],
+[
+"8",
+"float MinOutput"
+],
+[
+"12",
+"float MaxOutput"
+]
+]
+],
+"Sk8::Audio::eAudioMaterialTypes": null,
+"Sk8::Audio::eChannelMapPreset": null,
+"Sk8::Audio::eCrowdSFX": null,
+"Sk8::Audio::eCrowdType": null,
+"Sk8::Audio::eNotifyType": null,
+"Sk8::Audio::ePedestrianClothType": null,
+"Sk8::Audio::ePedestrianShoeType": null,
+"Sk8::Audio::ePlayListMode": null,
+"Sk8::Audio::eRendering": null,
+"Sk8::Audio::eSk8Characters": null,
+"Sk8::Audio::eSk8Spch_Announcer_ID": null,
+"Sk8::Audio::eSurfacePatternStyle": null,
+"Sk8::Audio::eVolumeColor": null,
+"Sk8::Audio::eVolumeFalloffType": null,
+"Sk8::Audio::eVolumeType": null,
+"Sk8::Audio::tANSpeechTuning": [
+40,
+[
+[
+"0",
+"float Delay"
+],
+[
+"4",
+"_Bool Interruptable"
+],
+[
+"5",
+"_Bool Interrupt"
+],
+[
+"8",
+"int Priority"
+],
+[
+"12",
+"_Bool Pan"
+],
+[
+"16",
+"float EnforceDeadAir"
+],
+[
+"20",
+"int Importance"
+],
+[
+"24",
+"float Frequency"
+],
+[
+"28",
+"SPCHType_3_EventID FollowUpEvent"
+],
+[
+"32",
+"float FollowUpEventDelay"
+],
+[
+"36",
+"SPCHType_3_EventID InterruptEvent"
+]
+]
+],
+"Sk8::Audio::tCMSpeechTuning": [
+40,
+[
+[
+"0",
+"float Delay"
+],
+[
+"4",
+"_Bool Interruptable"
+],
+[
+"5",
+"_Bool Interrupt"
+],
+[
+"8",
+"int Priority"
+],
+[
+"12",
+"_Bool Pan"
+],
+[
+"16",
+"float EnforceDeadAir"
+],
+[
+"20",
+"int Importance"
+],
+[
+"24",
+"float Frequency"
+],
+[
+"28",
+"SPCHType_2_EventID FollowUpEvent"
+],
+[
+"32",
+"float FollowUpEventDelay"
+],
+[
+"36",
+"SPCHType_2_EventID InterruptEvent"
+]
+]
+],
+"Sk8::Audio::tLWSpeechTuning": [
+40,
+[
+[
+"0",
+"float Delay"
+],
+[
+"4",
+"_Bool Interruptable"
+],
+[
+"5",
+"_Bool Interrupt"
+],
+[
+"8",
+"int Priority"
+],
+[
+"12",
+"_Bool Pan"
+],
+[
+"16",
+"float EnforceDeadAir"
+],
+[
+"20",
+"int Importance"
+],
+[
+"24",
+"float Frequency"
+],
+[
+"28",
+"SPCHType_LW_EventID FollowUpEvent"
+],
+[
+"32",
+"int FollowUpEventDelay"
+],
+[
+"36",
+"SPCHType_LW_EventID InterruptEvent"
+]
+]
+],
+"Sk8::Audio::tMCSpeechTuning": [
+40,
+[
+[
+"0",
+"float Delay"
+],
+[
+"4",
+"_Bool Interruptable"
+],
+[
+"5",
+"_Bool Interrupt"
+],
+[
+"8",
+"int Priority"
+],
+[
+"12",
+"_Bool Pan"
+],
+[
+"16",
+"float EnforceDeadAir"
+],
+[
+"20",
+"int Importance"
+],
+[
+"24",
+"float Frequency"
+],
+[
+"28",
+"SPCHType_SK8_EventID FollowUpEvent"
+],
+[
+"32",
+"int FollowUpEventDelay"
+],
+[
+"36",
+"SPCHType_SK8_EventID InterruptEvent"
+]
+]
+],
+"Sk8::Audio::tMaterialInfo": [
+64,
+[
+[
+"0",
+"int SoftL1Index"
+],
+[
+"4",
+"int SoftL1Rand"
+],
+[
+"8",
+"int SoftL3Rand"
+],
+[
+"12",
+"int MediumL1Rand"
+],
+[
+"16",
+"int MediumL3Rand"
+],
+[
+"20",
+"int HardL1Rand"
+],
+[
+"24",
+"int HardL3Rand"
+],
+[
+"28",
+"int L4Rand"
+],
+[
+"32",
+"int Volume"
+],
+[
+"36",
+"int Pitch"
+],
+[
+"40",
+"unsigned long long mClassKey"
+],
+[
+"48",
+"unsigned long long mCollectionKey"
+],
+[
+"56",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Sk8::AudioSurfaceMap": [
+40,
+[
+[
+"0",
+"Audio::eAudioMaterialTypes Surface"
+],
+[
+"4",
+"eSurfaceTypes vRollingMaterial"
+],
+[
+"8",
+"eOLMaterial vOllieAndLandMaterial"
+],
+[
+"12",
+"ePSMaterial vPowerSlideMaterial"
+],
+[
+"16",
+"eGrindMaterial vGrindMaterial"
+],
+[
+"20",
+"eFootDragSurface vStoppingMaterial"
+],
+[
+"24",
+"eFootStepSurface vFootStepMaterial"
+],
+[
+"28",
+"eMaterialHardness vMaterialHardness"
+],
+[
+"32",
+"eSeamType vSeamType"
+],
+[
+"36",
+"eTransitionType vTransitionType"
+]
+]
+],
+"Sk8::BE::MORPH_ZONES": null,
+"Sk8::BE::eMapIconType": null,
+"Sk8::BE::eSk8ControllerGesture": null,
+"Sk8::Challenge::eChallengeAssetLoadType": null,
+"Sk8::Challenge::eChallengeTypes": null,
+"Sk8::Challenge::eFilmChallengeType": null,
+"Sk8::Challenge::eGlobalType": null,
+"Sk8::Challenge::ePhotoChallengePhotoType": null,
+"Sk8::Challenge::eProChallengePros": null,
+"Sk8::Challenge::eProChallengeType": null,
+"Sk8::Challenge::eSk8ChallengeMusicPlaylist": null,
+"Sk8::Challenge::eSkateChallengeType": null,
+"Sk8::Challenge::tCameraPanInfo": [
+28,
+[
+[
+"0",
+"float X"
+],
+[
+"4",
+"float Y"
+],
+[
+"8",
+"float Z"
+],
+[
+"12",
+"float X"
+],
+[
+"16",
+"float Y"
+],
+[
+"20",
+"float Z"
+],
+[
+"24",
+"float FOV"
+]
+]
+],
+"Sk8::Challenge::tCompetitorInfo": [
+8,
+[
+[
+"0",
+"const char * ProfileName"
+],
+[
+"4",
+"int intRootCategory"
+]
+]
+],
+"Sk8::Challenge::tContextSpeechInfo": [
+12,
+[
+[
+"0",
+"Sk8::Audio::eSk8Characters speakingCharacter"
+],
+[
+"4",
+"short speechID"
+],
+[
+"8",
+"Sk8::Audio::eSk8Spch_CharID context"
+]
+]
+],
+"Sk8::Challenge::tFilmMeasurementObjective": [
+44,
+[
+[
+"0",
+"int intMeasurementNum"
+],
+[
+"4",
+"Sk8::Score::ETrickMetricType metricType"
+],
+[
+"8",
+"const char * TrickName1"
+],
+[
+"12",
+"const char * TrickName2"
+],
+[
+"16",
+"const char * TrickName3"
+],
+[
+"20",
+"const char * TrickName4"
+],
+[
+"24",
+"int intTrickNum"
+],
+[
+"28",
+"int intIsType1"
+],
+[
+"32",
+"int intIsType2"
+],
+[
+"36",
+"int intIsType3"
+],
+[
+"40",
+"int intIsType4"
+]
+]
+],
+"Sk8::Challenge::tFollowTheLeaderWarningInfo": [
+36,
+[
+[
+"0",
+"int minDistance"
+],
+[
+"4",
+"int maxDistance"
+],
+[
+"8",
+"Sk8::Audio::eSk8Characters speakingCharacter"
+],
+[
+"12",
+"short speechID"
+],
+[
+"16",
+"Sk8::Audio::eSk8Spch_Follow_ID followee"
+],
+[
+"20",
+"Sk8::Audio::eSk8Characters character"
+],
+[
+"24",
+"short speechID"
+],
+[
+"28",
+"int timeBeforeWarningPlayed"
+],
+[
+"32",
+"int repeatTime"
+]
+]
+],
+"Sk8::Challenge::tGlobalSpawnCharacterInfo": [
+40,
+[
+[
+"0",
+"unsigned long long mClassKey"
+],
+[
+"8",
+"unsigned long long mCollectionKey"
+],
+[
+"16",
+"const Collection * mCollectionPtr"
+],
+[
+"24",
+"const char * LocationName"
+],
+[
+"28",
+"eChallengeEntityOnStartType OnStartType"
+],
+[
+"32",
+"const char * LocationName"
+]
+]
+],
+"Sk8::Challenge::tLocationID": [
+4,
+[
+[
+"0",
+"const char * LocationName"
+]
+]
+],
+"Sk8::Challenge::tModelInfo": [
+4,
+[
+[
+"0",
+"const char * ModelName"
+]
+]
+],
+"Sk8::Challenge::tOwnSpotSpeechInfo": [
+12,
+[
+[
+"0",
+"Sk8::Audio::eSk8Characters speakingCharacter"
+],
+[
+"4",
+"short speechID"
+],
+[
+"8",
+"Sk8::Audio::eSk8Spch_Own_Spots spotOwned"
+]
+]
+],
+"Sk8::Challenge::tRoundPaths": [
+208,
+[
+[
+"0",
+"const char *[50] PathSubset"
+],
+[
+"200",
+"int intFilterDisabled"
+],
+[
+"204",
+"int intAllowDynamic"
+]
+]
+],
+"Sk8::Challenge::tSpawnLivingWorldOnWaypointInfo": [
+48,
+[
+[
+"0",
+"unsigned long long mClassKey"
+],
+[
+"8",
+"unsigned long long mCollectionKey"
+],
+[
+"16",
+"const Collection * mCollectionPtr"
+],
+[
+"24",
+"const char * WaypointName"
+],
+[
+"32",
+"unsigned long long WaypointID"
+],
+[
+"40",
+"eChallengeEntityOnStartType OnStartType"
+]
+]
+],
+"Sk8::Challenge::tSpectatorSpawnInfo": [
+48,
+[
+[
+"0",
+"const char * WaypointName"
+],
+[
+"8",
+"unsigned long long WaypointID"
+],
+[
+"16",
+"float ForceSpawnPercentage"
+],
+[
+"24",
+"unsigned long long mClassKey"
+],
+[
+"32",
+"unsigned long long mCollectionKey"
+],
+[
+"40",
+"const Collection * mCollectionPtr"
+]
+]
+],
+"Sk8::Challenge::tSpeechInfo": [
+8,
+[
+[
+"0",
+"Sk8::Audio::eSk8Characters character"
+],
+[
+"4",
+"short speechID"
+]
+]
+],
+"Sk8::Challenge::tTrickSequenceInfo": [
+36,
+[
+[
+"0",
+"const char * TrickName1"
+],
+[
+"4",
+"const char * TrickName2"
+],
+[
+"8",
+"const char * TrickName3"
+],
+[
+"12",
+"const char * TrickName4"
+],
+[
+"16",
+"int intTrickNum"
+],
+[
+"20",
+"int intIsType1"
+],
+[
+"24",
+"int intIsType2"
+],
+[
+"28",
+"int intIsType3"
+],
+[
+"32",
+"int intIsType4"
+]
+]
+],
+"Sk8::Challenge::tTrickTypeBonus": [
+8,
+[
+[
+"0",
+"const char * TrickTypeName"
+],
+[
+"4",
+"int intPointMultiplier"
+]
+]
+],
+"Sk8::Challenge::tTriggerVolumeInstanceID": [
+16,
+[
+[
+"0",
+"const char * VolumeName"
+],
+[
+"8",
+"unsigned long long VolumeID"
+]
+]
+],
+"Sk8::Challenge::tUnlockableInstanceID": [
+16,
+[
+[
+"0",
+"const char * Name"
+],
+[
+"8",
+"unsigned long long ID"
+]
+]
+],
+"Sk8::Challenge::tVisualEditorData": [
+32,
+[
+[
+"0",
+"_Bool isTrigger"
+],
+[
+"4",
+"const char * LocationName"
+],
+[
+"8",
+"const char * VolumeName"
+],
+[
+"16",
+"unsigned long long VolumeID"
+],
+[
+"24",
+"eSk8ChallengeIndicators Indicator"
+]
+]
+],
+"Sk8::FE::eCaCState": null,
+"Sk8::FE::eSk8HUDSkateShopType": null,
+"Sk8::FE::eSk8HUDTeleporterType": null,
+"Sk8::FE::eSk8HUDTrainStationType": null,
+"Sk8::FEMessageToSoundTrigger": [
+8,
+[
+[
+"0",
+"FE::eFESoundMessage FEMessage"
+],
+[
+"4",
+"Audio::eMenuSound SoundTrigger"
+]
+]
+],
+"Sk8::Input::tRumbleInfo": [
+12,
+[
+[
+"0",
+"float HighFreq"
+],
+[
+"4",
+"float LowFreq"
+],
+[
+"8",
+"float Decay"
+]
+]
+],
+"Sk8::LivingWorld::eLivingWorldModelCategory": null,
+"Sk8::LivingWorld::tLWCensusEntry": [
+32,
+[
+[
+"0",
+"unsigned long long mClassKey"
+],
+[
+"8",
+"unsigned long long mCollectionKey"
+],
+[
+"16",
+"const Collection * mCollectionPtr"
+],
+[
+"24",
+"unsigned int SpawnMinCount"
+]
+]
+],
+"Sk8::LivingWorld::tLWGroupEntry": [
+32,
+[
+[
+"0",
+"unsigned long long mClassKey"
+],
+[
+"8",
+"unsigned long long mCollectionKey"
+],
+[
+"16",
+"const Collection * mCollectionPtr"
+],
+[
+"24",
+"float SpawnProbability"
+]
+]
+],
+"Sk8::LivingWorld::tLocomotionSpeedIntentMapping": [
+28,
+[
+[
+"0",
+"float Velocity"
+],
+[
+"4",
+"const char * MajorIntent"
+],
+[
+"8",
+"const char *[5] AllowableTurnIntentValues"
+]
+]
+],
+"Sk8::LivingWorld::tPedestrianBoneAdjustMap": [
+8,
+[
+[
+"0",
+"ePedestrianBoneAdjust BoneIndex"
+],
+[
+"4",
+"float MaxAngle"
+]
+]
+],
+"Sk8::LivingWorld::tRecoveryCollisionIntervals": [
+8,
+[
+[
+"0",
+"float GroundCollisionEndTime"
+],
+[
+"4",
+"float CrouchCollisionEndTime"
+]
+]
+],
+"Sk8::Particle::eParticleDef": null,
+"Sk8::Physics::DeckForceTuning": [
+28,
+[
+[
+"0",
+"float a"
+],
+[
+"4",
+"float r"
+],
+[
+"8",
+"float g"
+],
+[
+"12",
+"float b"
+],
+[
+"16",
+"float mForceDisplayScale"
+],
+[
+"20",
+"unsigned char mLifeTime"
+],
+[
+"21",
+"_Bool mDisplay"
+],
+[
+"24",
+"const char * mForceType"
+]
+]
+],
+"Sk8::Physics::PhysicsControllerData": [
+16,
+[
+[
+"0",
+"float mPVal"
+],
+[
+"4",
+"float mIVal"
+],
+[
+"8",
+"float mDVal"
+],
+[
+"12",
+"float mIntegralVal"
+]
+]
+],
+"Sk8::Physics::SkeletonBoneData": [
+24,
+[
+[
+"0",
+"float MassFactor"
+],
+[
+"4",
+"float RagdollMassFactor"
+],
+[
+"8",
+"_Bool HasCollision"
+],
+[
+"9",
+"_Bool UseRootDrive"
+],
+[
+"12",
+"unsigned int VolumeType"
+],
+[
+"16",
+"float VolumeScalar"
+],
+[
+"20",
+"unsigned int NumParents"
+]
+]
+],
+"Sk8::Physics::SkeletonDriveData": [
+24,
+[
+[
+"0",
+"float RagdollDriveStrength"
+],
+[
+"4",
+"float RagdollDriveStrengthStart"
+],
+[
+"8",
+"float CollisionDriveStrength"
+],
+[
+"12",
+"float CollisionDriveStrengthRoot"
+],
+[
+"16",
+"_Bool CollisionCompliant"
+],
+[
+"20",
+"float CollisionPriority"
+]
+]
+],
+"Sk8::Physics::SkeletonJointData": [
+20,
+[
+[
+"0",
+"_Bool BallJoint"
+],
+[
+"4",
+"float SwingAngle"
+],
+[
+"8",
+"float TwistAngle"
+],
+[
+"12",
+"float SwingRagdoll"
+],
+[
+"16",
+"float TwistRagdoll"
+]
+]
+],
+"Sk8::PointGraphData16": [
+128,
+[
+[
+"0",
+"float[16] x"
+],
+[
+"64",
+"float[16] y"
+]
+]
+],
+"Sk8::PointGraphData4": [
+32,
+[
+[
+"0",
+"float[4] x"
+],
+[
+"16",
+"float[4] y"
+]
+]
+],
+"Sk8::PointGraphData8": [
+64,
+[
+[
+"0",
+"float[8] x"
+],
+[
+"32",
+"float[8] y"
+]
+]
+],
+"Sk8::PointNegGraphData16": [
+144,
+[
+[
+"0",
+"float min_x"
+],
+[
+"4",
+"float min_y"
+],
+[
+"8",
+"float max_x"
+],
+[
+"12",
+"float max_y"
+],
+[
+"16",
+"float[16] x"
+],
+[
+"80",
+"float[16] y"
+]
+]
+],
+"Sk8::PointNegGraphData4": [
+48,
+[
+[
+"0",
+"float min_x"
+],
+[
+"4",
+"float min_y"
+],
+[
+"8",
+"float max_x"
+],
+[
+"12",
+"float max_y"
+],
+[
+"16",
+"float[4] x"
+],
+[
+"32",
+"float[4] y"
+]
+]
+],
+"Sk8::PointNegGraphData8": [
+80,
+[
+[
+"0",
+"float min_x"
+],
+[
+"4",
+"float min_y"
+],
+[
+"8",
+"float max_x"
+],
+[
+"12",
+"float max_y"
+],
+[
+"16",
+"float[8] x"
+],
+[
+"48",
+"float[8] y"
+]
+]
+],
+"Sk8::Render::cDirectionalLightData": [
+132,
+[
+[
+"0",
+"float x"
+],
+[
+"4",
+"float y"
+],
+[
+"8",
+"float z"
+],
+[
+"12",
+"float w"
+],
+[
+"16",
+"float x"
+],
+[
+"20",
+"float y"
+],
+[
+"24",
+"float z"
+],
+[
+"28",
+"float w"
+],
+[
+"32",
+"float x"
+],
+[
+"36",
+"float y"
+],
+[
+"40",
+"float z"
+],
+[
+"44",
+"float w"
+],
+[
+"48",
+"float x"
+],
+[
+"52",
+"float y"
+],
+[
+"56",
+"float z"
+],
+[
+"60",
+"float w"
+],
+[
+"64",
+"float mDirection_x"
+],
+[
+"68",
+"float mDirection_y"
+],
+[
+"72",
+"float mDirection_z"
+],
+[
+"76",
+"float mIntensity"
+],
+[
+"80",
+"float mShadowIntensity"
+],
+[
+"84",
+"float mLightSpread_x"
+],
+[
+"88",
+"float mLightSpread_y"
+],
+[
+"92",
+"float mSpecDirection_x"
+],
+[
+"96",
+"float mSpecDirection_y"
+],
+[
+"100",
+"float mSpecDirection_z"
+],
+[
+"104",
+"float mSpecPower"
+],
+[
+"108",
+"float mSpecIntensity"
+],
+[
+"112",
+"float mShadowSpecIntensity"
+],
+[
+"116",
+"float mSpecSpread_x"
+],
+[
+"120",
+"float mSpecSpread_y"
+],
+[
+"124",
+"eLightControl mControl"
+],
+[
+"128",
+"_Bool mEnable"
+]
+]
+],
+"Sk8::Render::cSimpleLightData": [
+36,
+[
+[
+"0",
+"eLightSpace mSpace"
+],
+[
+"4",
+"float mAzimuth"
+],
+[
+"8",
+"float mAltitude"
+],
+[
+"12",
+"float mMagnitude"
+],
+[
+"16",
+"float x"
+],
+[
+"20",
+"float y"
+],
+[
+"24",
+"float z"
+],
+[
+"28",
+"float w"
+],
+[
+"32",
+"_Bool mEdit"
+]
+]
+],
+"Sk8::Render::tTechniqueData": [
+56,
+[
+[
+"0",
+"unsigned long long mClassKey"
+],
+[
+"8",
+"unsigned long long mCollectionKey"
+],
+[
+"16",
+"const Collection * mCollectionPtr"
+],
+[
+"24",
+"unsigned long long mClassKey"
+],
+[
+"32",
+"unsigned long long mCollectionKey"
+],
+[
+"40",
+"const Collection * mCollectionPtr"
+],
+[
+"48",
+"const char * effectName"
+]
+]
+],
+"Sk8::Render::tVTShaderData": [
+96,
+[
+[
+"0",
+"float x"
+],
+[
+"4",
+"float y"
+],
+[
+"8",
+"float z"
+],
+[
+"12",
+"float w"
+],
+[
+"16",
+"float x"
+],
+[
+"20",
+"float y"
+],
+[
+"24",
+"float z"
+],
+[
+"28",
+"float w"
+],
+[
+"32",
+"float x"
+],
+[
+"36",
+"float y"
+],
+[
+"40",
+"float z"
+],
+[
+"44",
+"float w"
+],
+[
+"48",
+"float x"
+],
+[
+"52",
+"float y"
+],
+[
+"56",
+"float z"
+],
+[
+"60",
+"float w"
+],
+[
+"64",
+"float x"
+],
+[
+"68",
+"float y"
+],
+[
+"72",
+"float z"
+],
+[
+"76",
+"float w"
+],
+[
+"80",
+"float x"
+],
+[
+"84",
+"float y"
+],
+[
+"88",
+"float z"
+],
+[
+"92",
+"float w"
+]
+]
+],
+"Sk8::Render::tViewportData": [
+16,
+[
+[
+"0",
+"float mNearPlane"
+],
+[
+"4",
+"float mFarPlane"
+],
+[
+"8",
+"float mMinZ"
+],
+[
+"12",
+"float mMaxZ"
+]
+]
+],
+"Sk8::Scene::eSceneType": null,
+"Sk8::Score::EScorableID": null,
+"Sk8::Score::EScorableIDCategory": null,
+"Sk8::Score::ETrickDifficulty": null,
+"Sk8::Score::ETrickInput": null,
+"Sk8::Score::ETrickType": null,
+"Sk8::Score::TrickMetricPoints": [
+28,
+[
+[
+"0",
+"float[7] mPointsPerUnit"
+]
+]
+],
+"Sk8::Score::TrickMetricTypes": [
+28,
+[
+[
+"0",
+"ETrickMetricType[7] mType"
+]
+]
+],
+"WorldPainter::eLayerID": null,
+"ePart_env6chan": null,
+"rw::math::Vector2": null,
+"rw::math::Vector3": null,
+"rw::math::Vector4": null,
+"tLuaScript": [
+4,
+[
+[
+"0",
+"const char * Script"
+]
+]
+]
+}

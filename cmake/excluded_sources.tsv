@@ -1,0 +1,31 @@
+# Sources kept OUT of the PC build.  Columns (TAB separated): glob (case-insensitive, relative
+# to source/, '*' also matches '/'), owning lane, reason.
+# lane "dead" = never part of the game; a dead bulk unit does not turn its includes into members.
+# Any other lane owns writing the PC twin (sibling directory per EA convention) and then
+# removing the row.  A file listed here that is still #included by a live bulk unit must be
+# guarded inside that unit with #if defined(EA_PLATFORM_XENON) (gen_sources.py warns).
+#
+# --- dead code -------------------------------------------------------------------------------
+packages/lua/5.1.rc4/etc/*	dead	Lua amalgamation / samples, not part of the game build
+packages/lua/5.1.rc4/src/lua.c	dead	standalone interpreter main()
+packages/lua/5.1.rc4/src/luac.c	dead	standalone compiler main()
+packages/lua/5.1.rc4/src/print.c	dead	luac helper
+packages/xceedzip/5.0.0-12/source/contrib/*	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/example.c	dead	zlib test program (its own main)
+packages/xceedzip/5.0.0-12/source/minigzip.c	dead	zlib gzip sample program (its own main)
+packages/xceedzip/5.0.0-12/source/maketree.c	dead	zlib generator of inffixed.h (its own main)
+# --- graphics lane ---------------------------------------------------------------------------
+# --- audio / video lanes: rwaudiocore dac.cpp / deceaxma.cpp have PC twins selected in their bulk unit ------
+packages/vp6/2.01.00/source/decode/xenon/criticalpath.c	xenon	PC twin: decode/pc/criticalpath_pc.cpp (VMX macroblock path; DSystemDependant.c / uoptsystemdependant.c are portable)
+# --- Xbox 360 files replaced by a PC twin (direct translation units; twins of bulk-unit members are
+#     selected inside the unit instead and need no row) ------------------------------------------
+packages/ppmalloc/1.11.03/source/xenon/*	xenon	PC twin: source/pc/eageneralallocatordebugpc.cpp
+packages/rwstdc/1.02.00/source/host/xenon/*	xenon	PC twin: source/host/generic/rwmemcpy.cpp
+packages/dirtysdk/5.4.1/core/source/dirtysock/xenon/*	xenon	PC twins: dirtysock/pc/netconnpc.c, dirtylsppc.c, dirtyerrpc.c
+packages/dirtysdk/5.4.1/core/source/dirtysock/xbox/*	xenon	PC twin: dirtysock/pc/dirtyaddrpc.c
+packages/dirtysdk/5.4.1/core/source/proto/xenon/*	xenon	PC twin: proto/pc/protopingpc.c (no QoS: pings time out)
+packages/dirtysdk/5.4.1/core/source/voip/xbox/*	xenon	PC twin: voip/pc/voippc.cpp (no voice chat yet)
+packages/dirtysdk/5.4.1/core/source/voip/xenon/*	xenon	PC twin: voip/pc/voippc.cpp (no voice chat yet)
+packages/PlasmaSDK/3.5.0.0/source/threadsxb360.cpp	xenon	PC twin: source/threadswin.cpp
+packages/massive/3.3.0.17/source/MassiveDNSX360Secure.cpp	xenon	PC twin: MassiveDNSPC.cpp (DNS instead of LSP)
+sk8/code/net/xbox2/*	xenon	PC twins: sk8/code/net/pc/NetUtil.cpp, NetPresence.cpp

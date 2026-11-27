@@ -1,0 +1,35 @@
+--- a/src/physsystems/physicswipeout.cpp
++++ b/src/physsystems/physicswipeout.cpp
+@@ -63,9 +63,11 @@
+ SK3_CVAR_BOOL(kWipeoutOffboardEnabled,     0x833CF414, "Physics_Wipeouts", "kWipeoutOffboardEnabled", "Offboard Enabled", true);
+ SK3_CVAR_BOOL(kWipeoutDisplayDebugInfo,    0x833D1368, "Physics_Wipeouts_Debug", "kWipeoutDisplayDebugInfo", "Display Debug Info ", false);
+ 
+-static inline const Attrib::Gen::physics_wipeout::_LayoutStruct &WipeoutAttribs()
+-{
+-    return TheGlobalAttributeCollection::Get().physics_wipeout_default->Layout();
++// PORT-FIX: the decomp reads the sk83 physics_wipeout layout (GlobalAttributeCollection +0x104); the OffBoard fields
++// are the mod's ext class in Skate 1 (glue/ob_wipeout.h WipeoutAttribsOB, same field names).
++static inline WipeoutAttribsOB WipeoutAttribs()
++{
++    return GetWipeoutAttribsOB();
+ }
+ 
+ /**
+@@ -136,7 +138,7 @@
+         RequestWipeout(kWipeoutSkeletonDisplacement, 0.0f);
+         return;
+     }
+-    const Attrib::Gen::physics_wipeout::_LayoutStruct &arms = WipeoutAttribs();
++    const WipeoutAttribsOB &arms = WipeoutAttribs();   // PORT-FIX: see WipeoutAttribs
+     if (mSkeleton->CheckForCollisionForceWipeout(WipeoutAttribs().Wipeout_OffBoardAirSkeletonMaxContact,
+                                                  arms.Wipeout_OffBoardSkeletonMaxContactArms))
+     {
+@@ -195,7 +197,7 @@
+         RequestWipeout(kWipeoutSkeletonDisplacement, 0.0f);
+         return;
+     }
+-    const Attrib::Gen::physics_wipeout::_LayoutStruct &arms = WipeoutAttribs();
++    const WipeoutAttribsOB &arms = WipeoutAttribs();   // PORT-FIX: see WipeoutAttribs
+     if (mSkeleton->CheckForCollisionForceWipeout(WipeoutAttribs().Wipeout_OffBoardSkeletonMaxContact * scale,
+                                                  arms.Wipeout_OffBoardSkeletonMaxContactArms * scale))
+     {

@@ -1,0 +1,38 @@
+#include "environment_defines.h"
+
+sampler textureSampler;
+sampler normal_texture;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+struct PS_IN0 
+{
+	float4 Pos		: POSITION;		// Projected space position 
+	float4 Color	: COLOR;		// Interpolated color from the vertex shader
+	float2 UV		: TEXCOORD0;		// Interpolated texture coordinate
+	float2 Fog		: TEXCOORD1;
+};
+float4 diffuse_tint;
+
+float4 main( PS_IN0 In ) : COLOR
+{
+	half4 vColor = tex2D(textureSampler, In.UV);// * In.Color;	// Fetch texture
+	vColor.rgb *= 2;	
+/*
+#if defined(SHADOWMAP)
+	half shadow;
+
+	ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	
+
+    half4 outcol = (vColor)*MakeShadowColor(shadow);
+#else	// SHADOWMAP
+    half4 outcol = (vColor);
+#endif	// SHADOWMAP
+*/
+	half4 outcol = vColor;
+	outcol.a = vColor.a * In.Color.a;
+	return outcol;//PS_Fog_Tone(outcol, In.Fog);	
+}

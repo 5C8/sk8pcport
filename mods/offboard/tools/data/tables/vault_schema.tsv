@@ -1,0 +1,1154 @@
+# vault_schema.tsv -- generated ONCE by tables/make_tables.py from sk83_na_m's db.big (skaterschema.vlt /
+# skatercollections.vlt, Dec 2009): LAYOUT METADATA ONLY (keys, names, type names, sizes, offsets, flags, row
+# keys / parents). No attribute values: vault_offboard.py takes every value from retail db.big.
+# class  name key layout_bytes hdr_u16_a hdr_u16_b             (class record: u32 +0x1C, u16 +0x20, u16 +0x22)
+# field  class key name type offset size max flags align         (Attrib::Definition, in the vault's order)
+# row    class key name parent_key                               (rows in scope, parents first; - = root)
+# type   name size                                               (attribute types the fields above use)
+class	physics_state_offboard	492026e0f096f283	464	0	30
+field	physics_state_offboard	00892cdc4bf7755b	TrajectoryHeightVsSpeed	Sk8::PointGraphData8	288	64	1	6	2
+field	physics_state_offboard	1b008fe09ded2eab	ObjectPushingSpeedVsInput	Sk8::PointNegGraphData8	208	80	1	6	2
+field	physics_state_offboard	1b8f17a8da7b75aa	GrabSplineBlendAdjustMaxSpeed	EA::Reflection::Float	448	4	1	6	2
+field	physics_state_offboard	24e76e2caf7a90f8	StepTurnVsDesiredTurn	Sk8::PointNegGraphData8	128	80	1	6	2
+field	physics_state_offboard	25236f554677f74f	GrabSplineEndExclusion	EA::Reflection::Float	444	4	1	6	2
+field	physics_state_offboard	5aca7c5d3094e026	GrabSplineAngleLimitGrabbing	EA::Reflection::Float	452	4	1	6	2
+field	physics_state_offboard	6b82e41e1da0db91	GrabSplineMaxAngleToHorizontalGrabbing	EA::Reflection::Float	436	4	1	6	2
+field	physics_state_offboard	93799ed5e27d7e4f	MovObj_DScalar	EA::Reflection::Float	420	4	1	6	2
+field	physics_state_offboard	971e130c27193d76	LocomotionBigAirMinTime	EA::Reflection::Float	424	4	1	6	2
+field	physics_state_offboard	9a266da3b97d0018	AnimSpeedVsStick	Sk8::PointGraphData8	352	64	1	6	2
+field	physics_state_offboard	9bf48a8551975cef	IdleMaxTurn	EA::Reflection::Float	432	4	1	6	2
+field	physics_state_offboard	a03ea2ac5576e738	GrabBoxSizeGrabbing	Math::Vector3	0	16	1	6	4
+field	physics_state_offboard	b0bd377b498277f3	InputAngularVelScalar	EA::Reflection::Float	428	4	1	6	2
+field	physics_state_offboard	b631f1a5ebc5470a	GrabSplineAngleLimit	EA::Reflection::Float	456	4	1	6	2
+field	physics_state_offboard	c719f1bc7794ebd6	MovObj_PScalar	EA::Reflection::Float	416	4	1	6	2
+field	physics_state_offboard	c8b6f949fdffeaae	GrabBoxSize	Math::Vector3	16	16	1	6	4
+field	physics_state_offboard	e5d0e7b2fbb4f684	GrabSplineMaxAngleToHorizontal	EA::Reflection::Float	440	4	1	6	2
+field	physics_state_offboard	e8c68cdbc3a35230	TurnAngleVsInput	Sk8::PointNegGraphData8	48	80	1	6	2
+field	physics_state_offboard	fe50188a8336fdf9	GrabBoxOffset	Math::Vector3	32	16	1	6	4
+row	physics_state_offboard	d7edbd362d7d2152	default	-
+class	physics_state_offboard_air	cdd926b35ef0f6c4	0	0	0
+field	physics_state_offboard_air	1b6e3ff7ec72cde1	TrajectoryStartIndex	EA::Reflection::UInt32	0	4	1	4	2
+field	physics_state_offboard_air	1e1f10ffaf84217e	LandingSpring	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	45c5a49d09a5a3e3	JumpHeight	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	56235c4fa1e0fc78	TrajectoryOffset	Math::Vector3	0	16	1	4	4
+field	physics_state_offboard_air	591b1daa44246a1f	MaxBodySpinSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	59330b3113f66b4d	LandingZXSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	620eea2e27a371a2	TrajectorySphereRadius	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	7a9267377ad5a725	LandingMaxYSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	8215bf19d6a74cd1	TrajBlendAmountVsTime	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_air	8e633ab5e20094a4	MaxBodySpinSpeedDelta	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	ab0d9eaebfc584e9	ab0d9eaebfc584e9	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_air	e69c9413adfad13b	LandingZXFade	EA::Reflection::Float	0	4	1	4	2
+row	physics_state_offboard_air	d7edbd362d7d2152	default	-
+class	physics_state_offboard_jump	118b9162e0262fbf	0	0	0
+field	physics_state_offboard_jump	0dbba2ea14abe028	ComDistVsJumpDistY	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_jump	ec7dd184f869b215	ApexHeightVsJumpHeight	Sk8::PointNegGraphData4	0	48	1	4	2
+row	physics_state_offboard_jump	d7edbd362d7d2152	default	-
+class	physics_state_offboard_pushing	3eda5b140604613d	0	0	0
+field	physics_state_offboard_pushing	023d73966b8669a5	AngleAlignFractionVsGrabTime	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	02f03da51050c8b3	WorldGrabY	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	096a4fa6489e5541	MaxStrafingSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	1348e9a1f213b42d	UseWorldVsTimeInState	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	1cece1cc07c5cd94	TorqueScalarVsTensorY	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	2258076b612569a9	MaxPushSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	42438d4c6b209c09	MaxSkeletonSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	456327819b750b4e	JitterBlendVsTimeWithoutUserForces	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	4e91b4a605e54cc2	PosBlendVsTimeInState	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	557fa142008fd7ce	StabilityAngleRange	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	57d37d696363167e	ForceScalarVsMass	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	5e35db02be697a58	WorldGrabZ	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	702f25ba3a5aaa56	UseHandsVsTimeInState	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	791421ddaf54c2d5	MaxForceMagnitude	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	96ecc98838eccc11	MOVOBJ_ApproximateSkeletonDist	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	ad327350d151b1e3	MaxTorqueMagnitude	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	b46764285ad1dc5f	AngularVelControlData	Sk8::Physics::PhysicsControllerData	0	16	1	4	2
+field	physics_state_offboard_pushing	b6730894f9dfe0b3	DelayUntilRepushable	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	bfb3bef0bb2661c0	MaxTurnVsXDist	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	c0cf9043c71904f2	MaxRotSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	d522c603ef3776f2	WorldGrabMinIKBlendTime	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	d9821c963b1af858	StabilityAngleForceScalar	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	df79539dbda006ee	VelControlData	Sk8::Physics::PhysicsControllerData	0	16	1	4	2
+field	physics_state_offboard_pushing	e4ff0185da44cdbd	TurnAsAFunctionOfXDist	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	eabfcc79873a2859	MaxRotSpeedVsTensorY	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_state_offboard_pushing	f081ca3ec9e51bfb	DelayUntilRepushableEmergencyExit	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	f1c038722ec7d0c6	MaxPullSpeed	EA::Reflection::Float	0	4	1	4	2
+field	physics_state_offboard_pushing	fde807d9b85a6ac2	ForcePosFractionComBase	EA::Reflection::Float	0	4	1	4	2
+row	physics_state_offboard_pushing	d7edbd362d7d2152	default	-
+class	physics_biped	02f3c65a5a6ac6d3	904	1	17
+field	physics_biped	2f41728ba4d5e506	TurnVsSpeed	Sk8::PointNegGraphData8	288	80	1	6	2
+field	physics_biped	31309236050a8f09	31309236050a8f09	Sk8::PointNegGraphData8	688	80	1	6	2
+field	physics_biped	3c99bc4ffaf04d2c	AutoTurnVsAngle	Sk8::PointNegGraphData8	768	80	1	6	2
+field	physics_biped	45c5a49d09a5a3e3	JumpHeight	EA::Reflection::Float	900	4	1	6	2
+field	physics_biped	5dc5a36c8caaa929	JumpSpeedScalar	EA::Reflection::Float	896	4	1	6	2
+field	physics_biped	6b93c51256a30fb4	6b93c51256a30fb4	Sk8::PointNegGraphData8	448	80	1	6	2
+field	physics_biped	6bda26a323071f53	SlideVsSpeed	Sk8::PointNegGraphData8	528	80	1	6	2
+field	physics_biped	6d2ff849db66765b	SpeedVsInput	Sk8::PointNegGraphData16	144	144	1	6	2
+field	physics_biped	7209dcfdf3015ebf	7209dcfdf3015ebf	Sk8::PointNegGraphData4	848	48	1	6	2
+field	physics_biped	75aacd52893c1eb3	TurnDeltaVsSpeed	Sk8::PointNegGraphData8	368	80	1	6	2
+field	physics_biped	ce8c0d4c6b92fd27	ce8c0d4c6b92fd27	Sk8::PointNegGraphData16	0	144	1	6	2
+field	physics_biped	f0263b108212fcd0	SlideVsSlope	Sk8::PointNegGraphData8	608	80	1	6	2
+row	physics_biped	d7edbd362d7d2152	default	-
+class	physics_landingondeck	2377cef0ff59c4d2	28	0	9
+field	physics_landingondeck	07292400dc2f83eb	BodySpinSpeed	EA::Reflection::Float	12	4	1	6	2
+field	physics_landingondeck	29d08b5221efb58f	BodySpinDeltaInput	EA::Reflection::Float	16	4	1	6	2
+field	physics_landingondeck	2b77be5c70b65127	MinAngleToAutoTurn	EA::Reflection::Float	0	4	1	6	2
+field	physics_landingondeck	6793fb9b11675beb	DeckMinUprightness	EA::Reflection::Float	4	4	1	6	2
+field	physics_landingondeck	a2cb5a7bd91dfbd6	ApproxCOMHeightOnLanding	EA::Reflection::Float	24	4	1	6	2
+field	physics_landingondeck	c91812c54db2e23b	BodySpinSpeedAuto	EA::Reflection::Float	8	4	1	6	2
+field	physics_landingondeck	ce82748b1a0a32c4	BodySpinDeltaAuto	EA::Reflection::Float	20	4	1	6	2
+row	physics_landingondeck	d7edbd362d7d2152	default	-
+class	physics_feetik	26cbb677e20a88e1	32	0	8
+field	physics_feetik	1058a172bc4eefc4	distToeSide	EA::Reflection::Float	28	4	1	6	2
+field	physics_feetik	121e67e2b4096a41	IKBoneOnDeckBBox	Math::Vector3	0	16	1	6	4
+field	physics_feetik	25bdf1629faffaed	distToeSole	EA::Reflection::Float	24	4	1	6	2
+field	physics_feetik	4b239bd9c3bf1f02	distToeTip	EA::Reflection::Float	20	4	1	6	2
+field	physics_feetik	6554426d1747eb20	distToeTop	EA::Reflection::Float	16	4	1	6	2
+row	physics_feetik	3d6f0c434383dca1	postphysicsik	-
+class	physics_skeletonik	c8be3349f2bd493e	96	2	10
+field	physics_skeletonik	094ace5de06851fc	FeetIKMaxBlendDeltaOut	EA::Reflection::Float	84	4	1	6	2
+field	physics_skeletonik	121e67e2b4096a41	IKBoneOnDeckBBox	Math::Vector3	48	16	1	6	4
+field	physics_skeletonik	39fa8c07e8356284	FeetIKMaxBlendDelta	EA::Reflection::Float	88	4	1	6	2
+field	physics_skeletonik	54c356704afa0a9a	WipeoutFeetOffset	EA::Reflection::Float	80	4	1	6	2
+field	physics_skeletonik	693453cdb831119b	PostIKPadding	Math::Vector3	0	16	1	6	4
+field	physics_skeletonik	77dd00c18946c6cf	FootOnDeckPadding	Math::Vector3	64	16	1	6	4
+field	physics_skeletonik	7ce328814f9309ae	IKOffPadding	Math::Vector3	32	16	1	6	4
+field	physics_skeletonik	aa378f2ebf7aa313	IKOnPadding	Math::Vector3	16	16	1	6	4
+row	physics_skeletonik	d7edbd362d7d2152	default	-
+class	physics_skatecontroller	7dea05dc70a1ed7d	0	0	0
+field	physics_skatecontroller	1e061522ab8ea5c6	ThrownSkateboardPitchScalar	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	3076cd606165bbec	DistanceForMountedReturn	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	34e2f89331f2eb83	RetrievalTimeVsDist	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_skatecontroller	3f8700945bad38fe	ThrownSkateboardRollScalar	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	4bf44e392c384895	MinTimeToRetrieveBoardWhileMounting	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	57007609f4d4f733	GripAngle	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	5dd7f2abbcfd9c78	ThrownSkateboardTurnScalar	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	6cff6f2c43f0ad41	DistanceToHideSkateboard	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	727c82baa1bad755	ThrownSkateboardYawScalar	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	87f66c6a6addcb53	ThrownSkateboardPitchTarget	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	893da1b966231d76	MaxDistance	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	9e6c8713483c4768	ThrownSkateboardLaunchPitch	EA::Reflection::Float	0	4	1	4	2
+field	physics_skatecontroller	bb14b9c29d2f6803	RetrievalSpeedCurve	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_skatecontroller	e2f10c8b6cab532b	ThrownSkateboardVelocity	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_skatecontroller	ea33d94184358327	DistanceForBoardReturn	EA::Reflection::Float	0	4	1	4	2
+row	physics_skatecontroller	d7edbd362d7d2152	default	-
+class	anim_moveobjects	97b0272a2a7e54f8	320	0	6
+field	anim_moveobjects	4053394ce953c0e3	ZSpeedCoefficient	Sk8::PointNegGraphData8	0	80	1	6	2
+field	anim_moveobjects	73d2d1f1cf9e0504	XSpeedCoefficient	Sk8::PointNegGraphData8	80	80	1	6	2
+field	anim_moveobjects	c34677bfebf71c7c	RotationCoefficient	Sk8::PointNegGraphData8	240	80	1	6	2
+field	anim_moveobjects	c3a15e5de438066f	StrengthCoefficient	Sk8::PointNegGraphData8	160	80	1	6	2
+row	anim_moveobjects	d7edbd362d7d2152	default	-
+class	inputlistener	5149ae9f16190257	0	0	0
+field	inputlistener	05ba8b52c23b3481	RST_PushScalarVsAngle	Sk8::PointNegGraphData8	0	80	1	4	2
+field	inputlistener	1a1a7ac37a72df87	RST_StrafeVsAngle	Sk8::PointNegGraphData8	0	80	1	4	2
+field	inputlistener	1f3c1c1c68af4c23	StickMagnitudeMinToCountHeld	EA::Reflection::Float	0	4	1	4	2
+field	inputlistener	2d55eb3b4b38e247	OB_MagVsAngleStick	Sk8::PointNegGraphData8	0	80	1	4	2
+field	inputlistener	2f41728ba4d5e506	TurnVsSpeed	Sk8::PointNegGraphData8	0	80	1	4	2
+field	inputlistener	3099c9cc4360a049	StickMagnitudeHeldMinTime	EA::Reflection::Float	0	4	1	4	2
+field	inputlistener	8bab9bef5c8daa02	OBL_TurnVSAngleRStick	Sk8::PointNegGraphData16	0	144	1	4	2
+field	inputlistener	9adfc2e222938c1e	RST_RotationVsAngle	Sk8::PointNegGraphData16	0	144	1	4	2
+field	inputlistener	9b941c683f390916	OBL_MagVsAngleStick	Sk8::PointNegGraphData16	0	144	1	4	2
+field	inputlistener	cac40ccb7d0e2c8c	OBL_TurnVSAngleLStick	Sk8::PointNegGraphData16	0	144	1	4	2
+field	inputlistener	cd28e026c7a45f98	OB_TurnVsAngleLStick	Sk8::PointNegGraphData8	0	80	1	4	2
+field	inputlistener	db0b25522a3aa884	db0b25522a3aa884	Sk8::PointNegGraphData8	0	80	1	4	2
+field	inputlistener	ebca2e67f2c3ac51	OB_TurnVsAngleRStick	Sk8::PointNegGraphData8	0	80	1	4	2
+row	inputlistener	d7edbd362d7d2152	default	-
+class	camera_shots	f27dd93e059ef6cb	240	1	101
+field	camera_shots	01e9c792045f38a4	ReferenceWeightBoard	EA::Reflection::Float	144	4	1	6	2
+field	camera_shots	19ea0e44e92befbb	SmoothingPitch	EA::Reflection::Float	92	4	1	6	2
+field	camera_shots	1a86bc9a541b12eb	PositionElevation	EA::Reflection::Float	160	4	1	6	2
+field	camera_shots	1f9e6acbfa4a6b24	SmoothingYaw	EA::Reflection::Float	88	4	1	6	2
+field	camera_shots	20e508d78f73ab4a	SmoothingBlendValue	EA::Reflection::Float	104	4	1	6	2
+field	camera_shots	2a313f5e856b9c7f	BlendShot2	Attrib::RefSpec	24	24	1	38	3
+field	camera_shots	3858d10904b7539c	OptionUseFreeCamStick	EA::Reflection::Bool	169	1	1	6	0
+field	camera_shots	42659f1372174add	42659f1372174add	EA::Reflection::Bool	0	1	1	4	0
+field	camera_shots	42a9fe4cd54befb8	PositionHeading	EA::Reflection::Float	156	4	1	6	2
+field	camera_shots	479c7c841dae4abe	ReferenceBoardOffset	EA::Reflection::Float	152	4	1	6	2
+field	camera_shots	4947ab9c389dede3	BlendPoint2	EA::Reflection::Float	228	4	1	6	2
+field	camera_shots	4a9614def1f58da0	ReferenceWeightTrajectory	EA::Reflection::Float	112	4	1	6	2
+field	camera_shots	4cb0d48a7426cefb	OptionCollisionType	Iris::CollisionHint	180	4	1	6	2
+field	camera_shots	4facbdc2c0a44bf3	FramingYaw	EA::Reflection::Float	200	4	1	6	2
+field	camera_shots	4ff1e8b7010266a6	FramingLensLength	EA::Reflection::Float	212	4	1	6	2
+field	camera_shots	51ba3a957e242fca	BlendType	Iris::BlendTypeID	220	4	1	6	2
+field	camera_shots	717a5cbb63fc27bc	FramingRoll	EA::Reflection::Float	204	4	1	6	2
+field	camera_shots	740ab7113d3f29e0	OptionCompassNorth	Iris::CompassNorthID	176	4	1	6	2
+field	camera_shots	75dde16be6a5a5f1	FXSubjectOpacity	EA::Reflection::Float	188	4	1	6	2
+field	camera_shots	7f34bf29b30bae3d	PositionDistance	EA::Reflection::Float	164	4	1	6	2
+field	camera_shots	80e751c1696f84da	ReferenceWeightDampedCOM	EA::Reflection::Float	136	4	1	6	2
+field	camera_shots	81ddfc8e6ca1b1cc	BlendPoint3	EA::Reflection::Float	224	4	1	6	2
+field	camera_shots	81ecd6416dcef222	SmoothingDirection	EA::Reflection::Float	100	4	1	6	2
+field	camera_shots	8bd5142fc81e686b	SmoothingElevation	EA::Reflection::Float	96	4	1	6	2
+field	camera_shots	91f002cd932482fe	ShotType	Iris::ShotTypeID	108	4	1	6	2
+field	camera_shots	947fd7699f0dbeba	FXBlurShot	EA::Reflection::Float	196	4	1	6	2
+field	camera_shots	994b6ee1ec4c5fe3	WorldHeading	EA::Reflection::Float	76	4	1	6	2
+field	camera_shots	9cebe137f5074fcf	BlendValue	EA::Reflection::Float	216	4	1	6	2
+field	camera_shots	9de8b4973ce335c2	OptionUseDropPredictor	EA::Reflection::Bool	170	1	1	6	0
+field	camera_shots	a0c996dc1b62d60a	ReferenceWeightGrind	EA::Reflection::Float	128	4	1	6	2
+field	camera_shots	a72c686db5b416f9	ReferenceWeightAnchor	EA::Reflection::Float	148	4	1	6	2
+field	camera_shots	a9f6df4bafc2543e	FXBlurTransition	EA::Reflection::Float	192	4	1	6	2
+field	camera_shots	b2a4ab0c55af5644	OptionUsePreviousShot	EA::Reflection::Bool	168	1	1	6	0
+field	camera_shots	b3165da1aa8e0326	BlendShot1	Attrib::RefSpec	48	24	1	38	3
+field	camera_shots	be2c134bb0cfb9d9	TransitionTimeUnits	Iris::TransitionTimeType	80	4	1	6	2
+field	camera_shots	c5616ca7144bf6b1	OptionSnapToReferencePoint	EA::Reflection::Bool	171	1	1	6	0
+field	camera_shots	c6d0afb95fc3a66d	ReferenceWeightHead	EA::Reflection::Float	124	4	1	6	2
+field	camera_shots	cc0e22f1bd3730d8	ReferenceWeightHips	EA::Reflection::Float	120	4	1	6	2
+field	camera_shots	cd54d2bae486beb9	OptionMirrorForStance	EA::Reflection::Bool	172	1	1	6	0
+field	camera_shots	d5ce943c1fb6b13c	OptionAnchor	Iris::AnchorID	184	4	1	6	2
+field	camera_shots	d70c95edc16a7dfc	d70c95edc16a7dfc	EA::Reflection::Float	116	4	1	6	2
+field	camera_shots	da5265542b0ac105	BlendPoint1	EA::Reflection::Float	232	4	1	6	2
+field	camera_shots	e2c4f6d9a0c85ce6	OptionFollowSubjectInAir	EA::Reflection::Bool	173	1	1	6	0
+field	camera_shots	e6ba701c512e5362	BlendShot3	Attrib::RefSpec	0	24	1	38	3
+field	camera_shots	e7a8d3f5dc644b2c	FramingPitch	EA::Reflection::Float	208	4	1	6	2
+field	camera_shots	eae305cf43624a95	CollectionName	EA::Reflection::Text	72	4	1	6	2
+field	camera_shots	eec6efc1ea719ba1	ReferenceWeightFeet	EA::Reflection::Float	132	4	1	6	2
+field	camera_shots	f28aff8ad0f5a1cb	ReferenceWeightCOM	EA::Reflection::Float	140	4	1	6	2
+field	camera_shots	f76ec45ae07a171b	TransitionTime	EA::Reflection::Float	84	4	1	6	2
+row	camera_shots	e383ce8377068353	low	-
+row	camera_shots	c38cb2ed8d4a4bbd	shots	e383ce8377068353
+row	camera_shots	c5cd4491ee6becb2	offboard	c38cb2ed8d4a4bbd
+row	camera_shots	ba92ed2381b92ef6	offboard_air	c5cd4491ee6becb2
+row	camera_shots	92f7e4e779d36f2f	offboard_ground	c5cd4491ee6becb2
+row	camera_shots	c77c046e7ef758dd	offboard_low_air	c5cd4491ee6becb2
+row	camera_shots	a019dcde5cb040e7	high	-
+row	camera_shots	a220dab1d2c1b11e	high_shots	a019dcde5cb040e7
+row	camera_shots	2a14342f483aa62d	high_offboard	a220dab1d2c1b11e
+row	camera_shots	8b39fee89539c1ce	high_offboard_ground	2a14342f483aa62d
+row	camera_shots	1fa8ac006cabef59	tricks	c38cb2ed8d4a4bbd
+row	camera_shots	5705f70c618ff4ba	hippyjump	1fa8ac006cabef59
+row	camera_shots	a8ac9da83e0e9c48	hippyhurdle	1fa8ac006cabef59
+row	camera_shots	8dc6ecc42a170e4a	runout	c5cd4491ee6becb2
+row	camera_shots	14f63b6264301add	drop_in	c5cd4491ee6becb2
+row	camera_shots	64f0d9e42561294e	moving_object	c38cb2ed8d4a4bbd
+class	aud_general	c1831bdb6cb1b1ea	0	0	0
+field	aud_general	02d39586635fb1a3	MaxValueY	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	031efdf991638985	031efdf991638985	CellPhone_Rings	0	4	1	4	2
+field	aud_general	0395642ca6fc543a	max_change_per_second	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	044fb3ecb9fcb35f	GrainFile_Wheels_In_Air	EA::Reflection::Text	0	4	1	4	2
+field	aud_general	04b91290fbdc9b0c	04b91290fbdc9b0c	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	0730458a198012bb	0730458a198012bb	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	07d77c3fb9ca800e	07d77c3fb9ca800e	Skate_Metal	0	4	1	4	2
+field	aud_general	08441ea8e8019665	Times_Two_Fun	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	0ae1d8b3b204ad4f	0ae1d8b3b204ad4f	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	0e3106d8f03e0230	0e3106d8f03e0230	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	11faa9aaddc78ec0	max_relative_velocity_vehicle	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	13c155a181a55ba4	BoardFlipsVolX	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	1494bb20854c155c	MaxValueX	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	1666a4a45ec309ae	Rockstar_Level_Max_Increase_Second	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	1a61f1ccf11dbc89	hom_foot_l3_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	1f11951c2af58cc7	volume_wind	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	204dcc9296dc9400	max_relative_velocity	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	236311604a3c1fb5	OffBoardAngularFootSpeedConversion	Sk8::PointNegGraphData16	0	144	1	4	2
+field	aud_general	23b41479f58eff7f	Shelf_Gain_Wheels_Toward	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	243117d2cd2edc70	GrainFile_Wheels_In_Manual	EA::Reflection::Text	0	4	1	4	2
+field	aud_general	25bb5ed14436f719	25bb5ed14436f719	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	26e85f5365dca946	26e85f5365dca946	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	28f57a87418a5cf3	Shelf_Gain_Wheels_Away	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	2a4857b6917a6da5	2a4857b6917a6da5	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	2d4ab518b123dfcc	2d4ab518b123dfcc	Skate_Metal	0	4	1	4	2
+field	aud_general	2da4be8fea601644	hom_torso_l3_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	2eab3b3bf179220e	2eab3b3bf179220e	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	2f15a57657f46419	2f15a57657f46419	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	32f9111cbf746f34	volume_prelandwhoosh	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	35b79df4be6ae58e	35b79df4be6ae58e	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	36f8d12486a929d1	Times_Three_Fun	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	39a46d66ecdcf93f	39a46d66ecdcf93f	Skate_Collisions	0	4	1	4	2
+field	aud_general	3a0c4d3d4e2e3a33	3a0c4d3d4e2e3a33	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	3acff1fa0dd42376	3acff1fa0dd42376	Skate_Collisions	0	4	1	4	2
+field	aud_general	3bbe87d4ad063373	3bbe87d4ad063373	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	3ec2f1716ef20a56	Notch_Gain	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	3f813df06ed7c14d	3f813df06ed7c14d	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	436fa9b255001df4	Foot	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	4890392c91829954	MaxSpeed	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	4bd3e0ccea90be26	HOM_MinGameSpeed	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	4c9ea044ebe2fdf1	4c9ea044ebe2fdf1	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	4ca607558b1cf440	sfx_map	Sk8::AudioSurfaceMap	0	72	95	5	2
+field	aud_general	50826a724457e49d	music_max_delay	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	50f6520e2dd3d54c	Times_Two_Rockstar_Level	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	51bad6e2db03b4ae	debug_ambience	Attrib::RefSpec	0	24	1	36	3
+field	aud_general	530a7efc33046e1e	530a7efc33046e1e	Skate_Collisions	0	4	1	4	2
+field	aud_general	56af65d1ae1d909b	hom_head_l3_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	56d931d202881c2d	WheelSlideMaxSpeed	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	5789355ed71a35f2	Max_Music_VU_Change_Per_Frame	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	57aed5fbc374d8f1	Fun_Max_Increase_Second	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	57fafa6b30072efd	hom_arm_l3_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	5c73cf6a0d50c8d8	MinInputX	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	5ddf8c07ac1d35c4	Notch_Frequency_Wheels_Toward	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	60b043cca6f211c3	Grass_Splice_Tuning	Sk8::Audio::Splices::tCollisionSpliceAttribute	0	32	65535	37	3
+field	aud_general	62a2e64238934734	LWFootStepVolumes	EA::Reflection::Int32	0	4	3	5	2
+field	aud_general	636464fbad0d71a3	OffBoardVolumes	EA::Reflection::Int32	0	4	6	5	2
+field	aud_general	64262dacfe5a8566	64262dacfe5a8566	Skate_Collisions	0	4	1	4	2
+field	aud_general	64c5d1568cc230c7	64c5d1568cc230c7	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	662cee73d2e3fe2f	BoardSlide_Top_Volume	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	67717e2388a836ed	67717e2388a836ed	Skate_Collisions	0	4	1	4	2
+field	aud_general	68756cfeb1ff3428	max_change_azim_rate_per_second	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	6b57bd44c0e0b267	Fun_Max_Decrease_Second	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	6b61c043e53c44cb	6b61c043e53c44cb	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	6cd2b3ab6acf77c4	GrainFile_Wheels_In_Manual_Seek_Table	EA::Reflection::Text	0	4	1	4	2
+field	aud_general	6d611ae4c85069ce	hom_leg_l4_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	6ee4718f1a7eb772	Times_OneFive_Rockstar_Level	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	729d6290fb6a8e3b	FootStepRunThreshold	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	72e9e3d5f10bc458	72e9e3d5f10bc458	Skate_Metal	0	4	1	4	2
+field	aud_general	7385078dd3c063ba	JumpLandedForces	EA::Reflection::Float	0	4	3	5	2
+field	aud_general	76d37b4d28beac96	hom_torso_l4_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	778205b5d178a261	Music_VU_Mult	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	780f5c816e00bdfc	max_rate_change	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	7c44ae016d99a9ee	Rockstar_Level_Max_Decrease_Second	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	82f1e6d5a0300576	GrainFile_Wheels_In_Air_Seek_Table	EA::Reflection::Text	0	4	1	4	2
+field	aud_general	834c9cf19dcdf2e9	834c9cf19dcdf2e9	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	84dc3a5ac20f8bab	84dc3a5ac20f8bab	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	8555ff5f7bbc9a91	8555ff5f7bbc9a91	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	867e209acd37725b	867e209acd37725b	Skate_Collisions	0	4	1	4	2
+field	aud_general	87826dd0c10ef899	87826dd0c10ef899	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	880c82e8ef647ec4	MaxRollingSpeed	EA::Reflection::Float	0	4	16	5	2
+field	aud_general	8b4d0dcd88c69351	8b4d0dcd88c69351	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	8c1fc659c9998c69	Temp_DynamicObject_Type	Attrib::RefSpec	0	24	1	36	3
+field	aud_general	8cc31309d10f1763	GrainFile_Wheels_In_Manual_Length	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	8ce42e5a9388a4c8	ExitVolume	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	8edbaccba6fe46ad	MaxValueZ	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	8efd80e6e75e6030	8efd80e6e75e6030	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	90b47430c4ed2ccc	PedestrianSpeedConversion	Sk8::PointNegGraphData16	0	144	1	4	2
+field	aud_general	912bc24a5b7f7046	hom_head_l4_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	9358382e1efeb068	Speech_VU_Mult	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	9635b780c7472a6e	BoardSlide_MaxSpeed	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	99e6ff024834e4c7	BoardFlipsVolZ	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	9a0316625b63cd99	MinInputZ	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	9b5cc5f718bb378c	9b5cc5f718bb378c	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	9d6d2863cfe908c4	9d6d2863cfe908c4	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	a12258eb71b6937a	a12258eb71b6937a	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	a1ef70eaf73e5ef7	a1ef70eaf73e5ef7	Skate_Collisions	0	4	1	4	2
+field	aud_general	a252ecf250abc01d	a252ecf250abc01d	Skate_Metal	0	4	1	4	2
+field	aud_general	a41c276785312bbc	a41c276785312bbc	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	a6aa0c534dea29e7	Times_Three_Rockstar_Level	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	a6f853b935e46e5f	Camera_Offset	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	a925081b59fd4279	a925081b59fd4279	Skate_Collisions	0	4	1	4	2
+field	aud_general	ab20e146838d7c78	ab20e146838d7c78	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	ab85397c101b0752	max_change_per_second_vehicle	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	ab87c3d1eddddcbc	BoardSlide_Side_Volume	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	aef5f45bc70388ff	HOM_TestBank	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	b17db39ab5d8e2a9	b17db39ab5d8e2a9	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	b4a6d4a2cc757376	hom_head_l1_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	b4b42d9375194f70	b4b42d9375194f70	Skate_Collisions	0	4	1	4	2
+field	aud_general	b565d4d763128252	TrickVol	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	b601dfab3af7de66	Times_OneFive_Fun	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	b7e93c9b41d3623e	b7e93c9b41d3623e	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	b99012740033005f	b99012740033005f	Skate_Collisions	0	4	1	4	2
+field	aud_general	baa1e01cc885ddb8	baa1e01cc885ddb8	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	bc3d3839e5183f2d	hom_leg_l3_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	bd7cc72eed7a1f8e	bd7cc72eed7a1f8e	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	c3cd069bb1b16b58	OffBoardPlayerSpeedConversion	Sk8::PointNegGraphData16	0	144	1	4	2
+field	aud_general	c5dd8c16c17e40af	max_delay	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	c6847e75a0578858	hom_leg_l1_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	c73b4b7c3e75036a	c73b4b7c3e75036a	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	c7474d8e4ff92cd3	c7474d8e4ff92cd3	Skate_Collisions	0	4	1	4	2
+field	aud_general	ca06a5910c60ab99	ca06a5910c60ab99	Skate_Collisions	0	4	1	4	2
+field	aud_general	ca945189654051d3	Metal_Splice_Tuning	Sk8::Audio::Splices::tMetalSpliceAttribute	0	32	65535	37	3
+field	aud_general	cb85086fa8b931a1	Notch_Frequency_Wheels_Away	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	ce7ae03e0ccc6177	ce7ae03e0ccc6177	Skate_Collisions	0	4	1	4	2
+field	aud_general	cf844597ab96eaf8	OffBoardFootSpeedConversion	Sk8::PointNegGraphData16	0	144	1	4	2
+field	aud_general	cf8f01b573765924	Notch_Q	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	cfdebedf121c9071	update_delay_rate	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	d1a8520741975dfd	d1a8520741975dfd	Skate_Metal	0	4	1	4	2
+field	aud_general	d2d0ebac43842f6d	BoardFlipsVolY	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	dd2661f85b3ff040	hom_foot_l4_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	e327e0fe1d34b2c9	e327e0fe1d34b2c9	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	e420f7dd48e01e0e	e420f7dd48e01e0e	Skate_Collisions	0	4	1	4	2
+field	aud_general	e4bc6fe030a553c4	volume_outofbound	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	e54d0a9085d6c27b	e54d0a9085d6c27b	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	e6c3ffe8aa70f944	WheelSlideSpeedThreshold	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	e7759e1a690900f2	Shelf_Frequency	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	e82237e2d18b5c5f	e82237e2d18b5c5f	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	e939bd390e23b51d	e939bd390e23b51d	Skate_Metal	0	4	1	4	2
+field	aud_general	eaa1e0298b6ac1b8	Max_Speech_VU_Change_Per_Frame	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	ec3399a49055dd8d	ec3399a49055dd8d	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	ecefcd2130a6592e	hom_torso_l1_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	ee157886de5d3c97	MinInputY	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	f0292a62d280eb40	f0292a62d280eb40	Skate_Collisions	0	4	1	4	2
+field	aud_general	f811103f09b27308	hom_arm_l1_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	f8dc5242ecdd251e	f8dc5242ecdd251e	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	fb10048ccdd6adfa	EnterVolume	EA::Reflection::Int32	0	4	1	4	2
+field	aud_general	fd71320dc465809d	hom_foot_l1_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+field	aud_general	fd874514fd49261e	GrainFile_Wheels_In_Air_Length	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	fea50103d9637faa	Pedestrian_UpDownTolerance	EA::Reflection::Float	0	4	1	4	2
+field	aud_general	fed89b4d0e22ee7f	fed89b4d0e22ee7f	sk82_cloth_foley	0	4	1	4	2
+field	aud_general	ff951bdc7a5b74c5	hom_arm_l4_priority_tuning	Sk8::Audio::tHOMPriority	0	8	1	4	2
+row	aud_general	1abd2984d7248589	footstep	-
+class	aud_randomeqtuning	42afe160e647167c	0	0	0
+field	aud_randomeqtuning	0d73db849ec8e2b2	Foot_Scrapes	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	22d0d4a5a14fff7d	Board_Squeaks	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	2dbd9ed0ad824844	Tail_Drag	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	2f880f059ab9b151	DropIn_Release	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	428fdfc2e99ffa65	DropIn_Lock	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	46321ad5724bcc48	Rolling_AEMS	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	4a022fef9905d8f4	Body_Slide	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	4b6e2d79a8452d9b	Cloth_Trick	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	4d30a6ca8c9e1abc	SOS_Rattle	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	55da01533b378efa	Kickups	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	55e6488906a2e330	Wheel_Spins	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	5a837c613e3f41dc	Seams	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	660885ad6f8f9af4	Takedown_Swings	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	748cbc9727a5347f	Foot_Pushes	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	9326aeac6e053997	Lands	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	985a1a2890a77f85	Takedown_Hits	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	a5d3ada63608617f	Rolling_Grains	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	a9023782094771b5	LW_Foot_Step	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	aea5ba7e64515945	Cloth_Push	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	b2c4f86a53963ba2	Ped_BodyFalls	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	c014a21d0ff6edba	Foot_Step	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	c04832978cded925	Rolling_Rattle	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	c1dc8556ba66cdcd	Wind	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	c58ce169c13320ca	Foot_Break	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	ccdfabbaeea33eae	ccdfabbaeea33eae	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	d1a87641ccb98787	d1a87641ccb98787	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	d489344cedee5036	Grinds	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	d9be1f2f1a72fee8	Board_Flip	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	e34b48082b5bf185	Ollies	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	e633c8f009caeffc	Cloth_Falls	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	ed52262dabb5de4c	Hand_Grabs	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	f2b44f93bd91662e	Board_Slide	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	f52450e504250254	Wheel_Skid	Sk8::Audio::eEQChain	0	4	1	4	2
+field	aud_randomeqtuning	f61f2797b24868d9	Foot_Catch	Sk8::Audio::eEQChain	0	4	1	4	2
+row	aud_randomeqtuning	d7edbd362d7d2152	default	-
+class	aud_cluster	370af2704bfa6866	24	0	6
+field	aud_cluster	411d1d4ce3afa346	volume_factor	EA::Reflection::Float	0	4	1	6	2
+field	aud_cluster	4e0f00838f472b4a	high_pass_freq	EA::Reflection::Float	20	4	1	6	2
+field	aud_cluster	79d8ab26ea217567	low_pass_freq	EA::Reflection::Float	16	4	1	6	2
+field	aud_cluster	7d3294ec1c443cbd	notch_gain	EA::Reflection::Float	8	4	1	6	2
+field	aud_cluster	805abc23217fac46	notch_freq	EA::Reflection::Float	12	4	1	6	2
+field	aud_cluster	de9bf5c10ab2c866	notch_q	EA::Reflection::Float	4	4	1	6	2
+row	aud_cluster	d7edbd362d7d2152	default	-
+row	aud_cluster	1c9c52cc0e1cd4cf	metal	d7edbd362d7d2152
+row	aud_cluster	0613243a490d11ea	grass	d7edbd362d7d2152
+row	aud_cluster	2681442f6ef6a675	metal_impact	1c9c52cc0e1cd4cf
+row	aud_cluster	1a7d078681df038d	metal_ring	1c9c52cc0e1cd4cf
+row	aud_cluster	76097f533e23717c	metal_ring_run	1c9c52cc0e1cd4cf
+row	aud_cluster	6560089be290e4f8	metal_impact_run	1c9c52cc0e1cd4cf
+row	aud_cluster	bea0f90741f2e623	grass_crunch_run	0613243a490d11ea
+row	aud_cluster	dfe1e0801a7622bd	grass_crunch	0613243a490d11ea
+row	aud_cluster	4b4dc2d5c8141365	grass_leaves_run	0613243a490d11ea
+row	aud_cluster	3e7006894687bdf9	grass_leaves	0613243a490d11ea
+class	aud_splicer	923ccb46ef5bf5ba	0	0	0
+field	aud_splicer	000dc7c5eda21360	Takedown_Hit_Board_Splice	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	04b0b78035ed5ec6	04b0b78035ed5ec6	Skate_Metal	0	4	1	4	2
+field	aud_splicer	0acfcb7e532b7a0b	0acfcb7e532b7a0b	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	0f52513c03942c24	Medium_Concrete_Kickup	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	102f3f03b6b8f544	Slow_Wood_Kickup	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	25dcb888413d570d	Hand_Grab_Volumes	EA::Reflection::Float	0	4	2	5	2
+field	aud_splicer	2f880f059ab9b151	DropIn_Release	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	35d3b06292cda10b	35d3b06292cda10b	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	3a6cb8809410a268	3a6cb8809410a268	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	3ac5aa2d2010b49c	3ac5aa2d2010b49c	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	428fdfc2e99ffa65	DropIn_Lock	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	47cc07a859d6a8c5	Fast_Concrete_Kickup	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	4cff36855ca04b6f	4cff36855ca04b6f	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	552899f3bf9927cc	552899f3bf9927cc	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	61ae1666fe7df49d	Min_Speed_Medium_Kickup	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	6a1bd81f0f459809	6a1bd81f0f459809	DLC_Cartoon_Collisions	0	4	1	4	2
+field	aud_splicer	6bfb6a3f22aaf797	Foot_Catch_Min_Time	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	6f133132ef3f8063	6f133132ef3f8063	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	72b9f4de2d0adc07	Fast_Wood_Kickup	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	7d1ca200987aa109	Foot_Catch_Min_Speed_L2	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	7ea37827e4228614	7ea37827e4228614	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	86e68faccca89f76	DLC_Kickup	DLC_Cartoon_Collisions	0	4	1	4	2
+field	aud_splicer	95380cd07cd421b7	UnderFlip_Splice	sk82_cloth_foley	0	4	1	4	2
+field	aud_splicer	9cd13431903e3719	9cd13431903e3719	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	a3e8a9381f4222e1	a3e8a9381f4222e1	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	a7b32ec5ff4997f5	a7b32ec5ff4997f5	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	a7b7ae2a6c25670f	a7b7ae2a6c25670f	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	b63cc740d29ad118	Foot_Catch_Min_Speed_L1	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	c0ffd1e535f218e2	c0ffd1e535f218e2	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	c17485220849574d	c17485220849574d	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	c6fea2498636c742	c6fea2498636c742	DLC_Cartoon_Collisions	0	4	1	4	2
+field	aud_splicer	c8ad6743fe4841f3	Slow_Concrete_Kickup	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	d0d24aa65cc74cc3	d0d24aa65cc74cc3	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	d7d7a208143bc0a4	d7d7a208143bc0a4	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	db56952676d7122e	db56952676d7122e	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	e132c032f6f2e434	Takedown_Swing_Board_Splice	sk82_cloth_foley	0	4	1	4	2
+field	aud_splicer	e1f87c4937e3cca2	Foot_Catch_Min_Speed_L3	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	e518088f4e61203a	e518088f4e61203a	Skate_Collisions	0	4	3	5	2
+field	aud_splicer	f17eeb71f18ceaf3	f17eeb71f18ceaf3	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	f3c82d6f82111158	Medium_Wood_Kickup	Skate_Collisions	0	4	1	4	2
+field	aud_splicer	f60cc341db01452a	Min_Speed_Fast_Kickup	EA::Reflection::Float	0	4	1	4	2
+field	aud_splicer	f68620b8f062ef17	f68620b8f062ef17	sk82_cloth_foley	0	4	1	4	2
+row	aud_splicer	b2bd1f28dde601b0	water	-
+class	aud_material	d40cb4c0ffe45676	128	0	41
+field	aud_material	137c683bfb506eca	HOM_Soft_L1	HOM_Set_1	0	4	1	4	2
+field	aud_material	1411108a7e9cc74a	Metal_Medium_L3	Skate_Metal	84	4	1	6	2
+field	aud_material	1ebf9d2eb0dd56ba	Add_To_Land	EA::Reflection::Bool	124	1	1	6	0
+field	aud_material	2a2830137430bb02	HOM_Medium_L1	HOM_Set_1	0	4	1	4	2
+field	aud_material	37320df00471f91a	Walk_Volume	EA::Reflection::Int32	48	4	1	6	2
+field	aud_material	397202d0aa482601	Off_Volume	EA::Reflection::Int32	0	4	1	4	2
+field	aud_material	3a3dd47e8dafe796	DMOPitch	EA::Reflection::Int32	0	4	1	4	2
+field	aud_material	3ea2579c2f3bb23b	HOM_L4	HOM_Set_1	0	4	1	4	2
+field	aud_material	3fcbe0407f833721	HOM_Medium_L3	HOM_Set_1	0	4	1	4	2
+field	aud_material	50796f92f3de449b	Metal_Hard_L3	Skate_Metal	96	4	1	6	2
+field	aud_material	53311c6761f135a1	HOM_Hard_L3	HOM_Set_1	0	4	1	4	2
+field	aud_material	5432b35224e4b1c1	HOM_Soft_L3	HOM_Set_1	0	4	1	4	2
+field	aud_material	57e3031c18c769a1	UseDMOPitch	EA::Reflection::Bool	56	1	1	6	0
+field	aud_material	595537eba0196be7	Metal_Medium_L1	Skate_Metal	88	4	1	6	2
+field	aud_material	66a95889604ded36	Metal_Soft_L1	Skate_Metal	80	4	1	6	2
+field	aud_material	79bde00b04df51b9	HOM_Hard_L1	HOM_Set_1	0	4	1	4	2
+field	aud_material	79dd0e6659793d0e	Metal_Hard_L1	Skate_Metal	100	4	1	6	2
+field	aud_material	82b1451a90152514	Volume_Mapping	Attrib::RefSpec	0	24	1	38	3
+field	aud_material	875ba75341dc8391	Volume	EA::Reflection::Int32	52	4	1	6	2
+field	aud_material	897f422f517db598	Grab_Off	Skate_Collisions	0	4	1	4	2
+field	aud_material	9149686adc031389	Grab_Volume	EA::Reflection::Int32	0	4	1	4	2
+field	aud_material	9203df6fd029b377	L4	Skate_Collisions	112	4	1	6	2
+field	aud_material	9abfc64574ab2f9f	Medium_L1	Skate_Collisions	108	4	1	6	2
+field	aud_material	a3adca7b19287b5d	Medium_L3	Skate_Collisions	104	4	1	6	2
+field	aud_material	aa24bee814da6b9a	UseDMOMappings	EA::Reflection::Bool	57	1	1	6	0
+field	aud_material	b15007d53511cc46	b15007d53511cc46	DLC_Cartoon_Collisions	0	4	1	4	2
+field	aud_material	b1cf62ea632cf13f	Add_In_Walk	EA::Reflection::Bool	125	1	1	6	0
+field	aud_material	b722b88fe44b046e	Metal_Soft_L3	Skate_Metal	76	4	1	6	2
+field	aud_material	bcd5e888294f7b15	Hard_L1	Skate_Collisions	120	4	1	6	2
+field	aud_material	bfabf634d2b1e45a	Soft_L1	Skate_Collisions	64	4	1	6	2
+field	aud_material	c090f2c1f048f17b	Pitch	EA::Reflection::Int32	68	4	1	6	2
+field	aud_material	c676c87f862c0490	Hard_L3	Skate_Collisions	116	4	1	6	2
+field	aud_material	cd4584faca7bd43c	Metal_Grab_Off	Skate_Metal	0	4	1	4	2
+field	aud_material	d5ef686287a57afe	Nicotine_Type	Sk8::Audio::eMaterialNicotineType	72	4	1	6	2
+field	aud_material	e007f3fc90e887d0	DMO_Volume_Mapping	Attrib::RefSpec	0	24	1	36	3
+field	aud_material	e228508fe0f53970	Intensity_Mapping	Attrib::RefSpec	24	24	1	38	3
+field	aud_material	ef9bd81f9cff725f	Soft_L3	Skate_Collisions	60	4	1	6	2
+field	aud_material	f54277a83e0170fd	Metal_L4	Skate_Metal	92	4	1	6	2
+field	aud_material	f64f891c312efd5e	DMO_Intensity_Mapping	Attrib::RefSpec	0	24	1	36	3
+row	aud_material	d7edbd362d7d2152	default	-
+row	aud_material	594150d07ca932ef	other	d7edbd362d7d2152
+row	aud_material	1c9c52cc0e1cd4cf	metal	d7edbd362d7d2152
+row	aud_material	34049abce23c10ac	hom	d7edbd362d7d2152
+row	aud_material	3738e9708eb6c776	metal_solid_round_1_up	1c9c52cc0e1cd4cf
+row	aud_material	0b56cdec643b3c5c	metal_rail_4	1c9c52cc0e1cd4cf
+row	aud_material	a4b6334d87d72cc7	metal_solid_round_1	1c9c52cc0e1cd4cf
+row	aud_material	44c45991df83f528	metal_ramp	1c9c52cc0e1cd4cf
+row	aud_material	77f1830b51091ca3	metal_rattles	1c9c52cc0e1cd4cf
+row	aud_material	f7141297feb29b5d	metal_sheet	1c9c52cc0e1cd4cf
+row	aud_material	45ef058bc984c7e8	paper	594150d07ca932ef
+row	aud_material	5aaa7f375d3fafd7	paper_cup	594150d07ca932ef
+row	aud_material	c65baf14769dfceb	plastic_1	594150d07ca932ef
+row	aud_material	b13fd71ea972b2e7	oil_drum	1c9c52cc0e1cd4cf
+row	aud_material	1bff6e5ca982683a	metal_solid_round_2	1c9c52cc0e1cd4cf
+row	aud_material	5bbdf4492ac7fb47	metal_solid_square_1	1c9c52cc0e1cd4cf
+row	aud_material	22132549704e8733	metal_solid_square_2	1c9c52cc0e1cd4cf
+row	aud_material	b7dbfe813d021524	metal_hollow_round_1_dn	1c9c52cc0e1cd4cf
+row	aud_material	500227dc11d198ac	metal_hollow_round_1_dead	1c9c52cc0e1cd4cf
+row	aud_material	60ec16f48c0be620	metal_hollow_round_2_dead	1c9c52cc0e1cd4cf
+row	aud_material	6eaacf19ddd07b5a	metal_hollow_round_2	1c9c52cc0e1cd4cf
+row	aud_material	b062804c25edd8a7	metal_hollow_1	1c9c52cc0e1cd4cf
+row	aud_material	dc7b09876fb19fff	metal_grate_sewer	1c9c52cc0e1cd4cf
+row	aud_material	1f2aca29debe0729	metal_hollow_round_1	1c9c52cc0e1cd4cf
+row	aud_material	a8ef0e67a39d62d9	metal_hollow_2	1c9c52cc0e1cd4cf
+row	aud_material	3b214d295db514f7	metal_hollow_square_3	1c9c52cc0e1cd4cf
+row	aud_material	b74f55a0a96516a0	metal_hollow_square_2	1c9c52cc0e1cd4cf
+row	aud_material	e96d23cb66372699	metal_hollow_square_4	1c9c52cc0e1cd4cf
+row	aud_material	a7ab65a3c044b3da	metal_hollow_square_3_dead	1c9c52cc0e1cd4cf
+row	aud_material	42337ba2d862b622	metal_hollow_round_3	1c9c52cc0e1cd4cf
+row	aud_material	791c508a6e1205ea	metal_hollow_round_2_dn	1c9c52cc0e1cd4cf
+row	aud_material	bd556d5b135bbf8e	metal_hollow_square_1	1c9c52cc0e1cd4cf
+row	aud_material	10ed41289d47f052	metal_hollow_round_4	1c9c52cc0e1cd4cf
+row	aud_material	a029e9ded863c78e	volleyball	594150d07ca932ef
+row	aud_material	27cde290c32867a9	truck	594150d07ca932ef
+row	aud_material	7caf97ea114d54a9	wire_cable	1c9c52cc0e1cd4cf
+row	aud_material	b2bd1f28dde601b0	water	594150d07ca932ef
+row	aud_material	4e988e099eb988fa	terrain_wood_small	594150d07ca932ef
+row	aud_material	bfa1e3cb2ac6a29f	terrain_wood_medium	594150d07ca932ef
+row	aud_material	fc139ec967f75f74	torso	594150d07ca932ef
+row	aud_material	36f1fb399593a42e	tile_ceramic	594150d07ca932ef
+row	aud_material	e351230372b8aa43	wood_4	594150d07ca932ef
+row	aud_material	7d5f7c90590cd76c	wood_3_up	594150d07ca932ef
+row	aud_material	72b4eccdc6cee6e8	wood_ramp	594150d07ca932ef
+row	aud_material	a5c4be35a6484d2a	wood_5	594150d07ca932ef
+row	aud_material	5d4d49c598c7c2e3	wood_1_up	594150d07ca932ef
+row	aud_material	d8f132c02494531f	wood_1	594150d07ca932ef
+row	aud_material	a227d8d1eb22c467	wood_3	594150d07ca932ef
+row	aud_material	d3184f6bd8e629cc	wood_2	594150d07ca932ef
+row	aud_material	070b3a354e4b91e8	plexiglass_small	594150d07ca932ef
+row	aud_material	6c322f848110963c	plexiglass_large	594150d07ca932ef
+row	aud_material	761c67a1d52c27d8	pop_can	594150d07ca932ef
+row	aud_material	af8eab3b0227fd48	plywood	594150d07ca932ef
+row	aud_material	6b170b796c325537	plastic_3	594150d07ca932ef
+row	aud_material	13d19f33abdefda4	plastic_2	594150d07ca932ef
+row	aud_material	d7a4b6c19268884e	plastic_bottle	594150d07ca932ef
+row	aud_material	8640a18245382f66	plastic_4	594150d07ca932ef
+row	aud_material	bc8eb5fac4fbfcaa	terrain_concrete_medium	594150d07ca932ef
+row	aud_material	de485796a9bf0518	terrain_concrete_large	594150d07ca932ef
+row	aud_material	ba3a875662f7b1a3	terrain_wood_large	594150d07ca932ef
+row	aud_material	361af94af4738607	terrain_concrete_small	594150d07ca932ef
+row	aud_material	c5c3fcd994414a11	pottery	594150d07ca932ef
+row	aud_material	07fb54e5a776e0dd	potted_plant	594150d07ca932ef
+row	aud_material	d2e3f99a952dc96b	skin	594150d07ca932ef
+row	aud_material	5ad24229849f23ff	rattles	594150d07ca932ef
+row	aud_material	b025a0d5d09bad53	cotton	594150d07ca932ef
+row	aud_material	49f167e3fc3a008b	concrete_rough	594150d07ca932ef
+row	aud_material	42cd19124ae613eb	default_metal	1c9c52cc0e1cd4cf
+row	aud_material	4ee7754c40081ffb	crumpled_paper	594150d07ca932ef
+row	aud_material	99433514e821a363	concrete_bench	594150d07ca932ef
+row	aud_material	d7effa5849bb7b15	concrete_aggregate	594150d07ca932ef
+row	aud_material	49a5b1f124e53fde	concrete_polished	594150d07ca932ef
+row	aud_material	6a0d63da93ef3459	concrete_curb	594150d07ca932ef
+row	aud_material	0db9bc878ec6b280	foot	594150d07ca932ef
+row	aud_material	7410cac4852f5168	facehit	594150d07ca932ef
+row	aud_material	f3d78078d942c1f5	garbage_bag	594150d07ca932ef
+row	aud_material	0526d0b41aa7e7f3	fruit	594150d07ca932ef
+row	aud_material	54d22f1336f8b796	dirt	594150d07ca932ef
+row	aud_material	66153e29a9e4f5f0	denim	594150d07ca932ef
+row	aud_material	0023c43afe5425c2	drum_pylon	594150d07ca932ef
+row	aud_material	061a5c9d1eb44c60	dmo_rail	1c9c52cc0e1cd4cf
+row	aud_material	76535dc1c13dc342	boardtumble	594150d07ca932ef
+row	aud_material	f512e3a5dfd6c51c	board	594150d07ca932ef
+row	aud_material	f2e9cb8f28faed2d	bonesnap	594150d07ca932ef
+row	aud_material	c54db3b091215ca0	bonecrack	594150d07ca932ef
+row	aud_material	65af5100e77a2982	arm	594150d07ca932ef
+row	aud_material	bfbdac657253e431	antennas	1c9c52cc0e1cd4cf
+row	aud_material	84ef7a70636ed529	asphalt_smooth	594150d07ca932ef
+row	aud_material	9182ccad63479434	asphalt_rough	594150d07ca932ef
+row	aud_material	73235d7f8a764ea3	chandelier	594150d07ca932ef
+row	aud_material	03745eeb6c08a0b7	cardboard	594150d07ca932ef
+row	aud_material	954ab2622dddcdae	complex_plastic_1	594150d07ca932ef
+row	aud_material	59ba34c2182dfaed	cloth	594150d07ca932ef
+row	aud_material	94bfc99c9d77fbe9	brick_course	594150d07ca932ef
+row	aud_material	71d3ff58545a7240	bottle	594150d07ca932ef
+row	aud_material	947a2eec879cf0c4	bush	594150d07ca932ef
+row	aud_material	98cd99ec1e257d5a	brick_smooth	594150d07ca932ef
+row	aud_material	ca39c5bf26b5a8ce	marble_or_slate	594150d07ca932ef
+row	aud_material	0deb3d61caed9567	metal_complex_1	1c9c52cc0e1cd4cf
+row	aud_material	7ac77169773c0ce4	metal_complex_2	1c9c52cc0e1cd4cf
+row	aud_material	3f4e33c9a0b9b05e	manhole_metal	1c9c52cc0e1cd4cf
+row	aud_material	09a0a000a6c314be	inflated_balloon	594150d07ca932ef
+row	aud_material	f002cca1f7fd6978	leaves	594150d07ca932ef
+row	aud_material	ab73644dab95c51a	leg	594150d07ca932ef
+row	aud_material	0193a08e3eda269b	metal_complex_3	1c9c52cc0e1cd4cf
+row	aud_material	d807fa29ade65957	metal_complex_8	1c9c52cc0e1cd4cf
+row	aud_material	10017676688aa504	metal_complex_debris	1c9c52cc0e1cd4cf
+row	aud_material	8bd87de72e1a3157	metal_grate_planter	1c9c52cc0e1cd4cf
+row	aud_material	ef0c2293b7888864	metal_complex_7	1c9c52cc0e1cd4cf
+row	aud_material	dbf3ec4c65a69f5d	metal_complex_4	1c9c52cc0e1cd4cf
+row	aud_material	3a43fee3639ba301	metal_complex_5	1c9c52cc0e1cd4cf
+row	aud_material	309033b5e5872675	metal_complex_6	1c9c52cc0e1cd4cf
+row	aud_material	87684dac4583aed5	hom_torso	34049abce23c10ac
+row	aud_material	379cadece541e342	head	594150d07ca932ef
+row	aud_material	f16bbf49ddea88a9	hom_arm	34049abce23c10ac
+row	aud_material	c83e4be38a953faa	hom_foot	34049abce23c10ac
+row	aud_material	0613243a490d11ea	grass	594150d07ca932ef
+row	aud_material	3e93846a0c0904ef	garbage_spill	594150d07ca932ef
+row	aud_material	c53fa0d15249c949	glass_thick_large	594150d07ca932ef
+row	aud_material	9988214e2d3f25c2	glass_thin_small	594150d07ca932ef
+row	aud_material	dc73596a59c3a8b9	hom_leg	34049abce23c10ac
+row	aud_material	fb0158efb8889a2a	hom_head	34049abce23c10ac
+row	aud_material	d715daadccfe3707	wood_2_rattle	5ad24229849f23ff
+row	aud_material	e5e4636b15d921e1	pottery_rattle	5ad24229849f23ff
+row	aud_material	7ee4e115095a35fe	plastic_1_rattle	5ad24229849f23ff
+row	aud_material	fd06f928c97b0c13	metal_hollow_2_rattle	77f1830b51091ca3
+row	aud_material	d1104f0408894184	wood_3_rattle	5ad24229849f23ff
+row	aud_material	8cdc59af8d2fe8c0	antennas_rattle	77f1830b51091ca3
+row	aud_material	582e3694a7d7a81c	metal_sheet_rattle	77f1830b51091ca3
+row	aud_material	0180d422774a2e76	wood_4_rattle	5ad24229849f23ff
+row	aud_material	bc46374d5fe945cc	metal_hollow_1_rattle	77f1830b51091ca3
+row	aud_material	b2b199d7b0cc6e56	pottery_2_rattle	5ad24229849f23ff
+row	aud_material	dab71ee7131fb16f	metal_complex_1_rattle	77f1830b51091ca3
+row	aud_material	56ae4185ffb27f3b	metal_hollow_square_3_dead_rattle	77f1830b51091ca3
+row	aud_material	88e70ffeeb920fac	cardboard_rattle	5ad24229849f23ff
+row	aud_material	272430e460312991	dmorail_rattle	77f1830b51091ca3
+row	aud_material	9322b76721a7e961	plastic_4_rattle	5ad24229849f23ff
+row	aud_material	3c39f714bdf14002	metal_complex_5_rattle	77f1830b51091ca3
+row	aud_material	5c7f8a8cd61adc6a	wood_1_rattle	5ad24229849f23ff
+row	aud_material	e6acc17e8c6e545d	plastic_2_rattle	5ad24229849f23ff
+row	aud_material	897d82a74c3dd55f	plastic_3_rattle	5ad24229849f23ff
+row	aud_material	4e3f3f3d686c1376	metal_hollow_square_3_rattle	77f1830b51091ca3
+class	physics_airstates	28abb872cb8cb9ed	464	0	47
+field	physics_airstates	0477c2672b7560c0	PhysToAnimSlow	Sk8::PointNegGraphData8	0	80	1	6	2
+field	physics_airstates	074c408f39239589	DrawHeadingTarget	EA::Reflection::Bool	444	1	1	6	0
+field	physics_airstates	0e3c6cbce1494428	MountSprintLaunchY	EA::Reflection::Float	412	4	1	6	2
+field	physics_airstates	0fc22cb443a763ac	NaturalAirMaxDist	EA::Reflection::Float	404	4	1	6	2
+field	physics_airstates	1191b5b0c2724ab9	TrajErrorBlendAwayTime	EA::Reflection::Float	388	4	1	6	2
+field	physics_airstates	136fa41a2878e71e	MountSprintLaunchZ	EA::Reflection::Float	408	4	1	6	2
+field	physics_airstates	18238d242eceaaf1	BodyFlipMinGrabTimeFraction	EA::Reflection::Float	460	4	1	6	2
+field	physics_airstates	44ff62c3637c2b43	MinTargetHeadingVel	EA::Reflection::Float	424	4	1	6	2
+field	physics_airstates	6577844be17714f5	MaxHeadingAdjustAngle	EA::Reflection::Float	436	4	1	6	2
+field	physics_airstates	724c206c94a73043	SpeedToAlignToGround_PhysAir	EA::Reflection::Float	392	4	1	6	2
+field	physics_airstates	844b4293fff6b72f	LandingSpeedScalarVsGroundNormalY	Sk8::PointNegGraphData8	240	80	1	6	2
+field	physics_airstates	8ac02c64ffd4e359	DisplayPhysToAnimDebug	EA::Reflection::Bool	456	1	1	6	0
+field	physics_airstates	8e8b8588435b6fe8	NaturalAirMinDist	EA::Reflection::Float	400	4	1	6	2
+field	physics_airstates	9d86b4c6ce677cff	FramesForGrindAirAssist	EA::Reflection::Float	440	4	1	6	2
+field	physics_airstates	a56344e7f12b6730	MaxHeadingAdjustVsUpY	Sk8::PointNegGraphData8	160	80	1	6	2
+field	physics_airstates	a8610cc46a00b6da	PhysToAnimFast	Sk8::PointNegGraphData8	80	80	1	6	2
+field	physics_airstates	aa79c93673533c5b	aa79c93673533c5b	Sk8::PointNegGraphData8	0	80	1	4	2
+field	physics_airstates	aec03cbf55754832	BodySpinInputFilter	Sk8::PointGraphData8	320	64	1	6	2
+field	physics_airstates	b8f2aa495206f362	DontAlignAngle	EA::Reflection::Float	452	4	1	6	2
+field	physics_airstates	bac43a7a1c428aaf	MountRunLaunchZ	EA::Reflection::Float	416	4	1	6	2
+field	physics_airstates	c052d34b6b052f44	DontAlignAnglePhysicsAir	EA::Reflection::Float	448	4	1	6	2
+field	physics_airstates	c11ebefd14177944	MinAutoBodySpeed	EA::Reflection::Float	428	4	1	6	2
+field	physics_airstates	c6e6e6bd74dffb65	NaturalAirTime	EA::Reflection::Float	396	4	1	6	2
+field	physics_airstates	c84eb5b5a3d7dd4a	MaxSpinSpeed	EA::Reflection::Float	432	4	1	6	2
+field	physics_airstates	f92bfcf1f71c9361	MountRunLaunchY	EA::Reflection::Float	420	4	1	6	2
+field	physics_airstates	fd9ce5e1f36ccf2e	fd9ce5e1f36ccf2e	EA::Reflection::Bool	384	1	1	6	0
+row	physics_airstates	d7edbd362d7d2152	default	-
+class	physics_jump	c2e0a8b6c13990fd	464	0	28
+field	physics_jump	09a6c205c73dd180	JumpAdjustXFactor	EA::Reflection::Float	440	4	1	6	2
+field	physics_jump	22b822ee845585ae	VerticalSpeed	EA::Reflection::Float	416	4	1	6	2
+field	physics_jump	2e3b3bd32b818ed9	MaxHeightVsSpeed	Sk8::PointGraphData8	352	64	1	6	2
+field	physics_jump	34bb37c315bc14b0	AdjustOnPrepare	EA::Reflection::Bool	456	1	1	6	0
+field	physics_jump	4eddbd6972ee9c56	JumpAdjustZFactor	EA::Reflection::Float	436	4	1	6	2
+field	physics_jump	5b6e3fc36b853bd8	FramesToDisableEndCollision	EA::Reflection::Int32	452	4	1	6	2
+field	physics_jump	6c657c1f97afcd82	VerticalResponse	Sk8::PointGraphData16	0	128	1	6	2
+field	physics_jump	7461bf1def2599d0	HippyJumpMaxHeight	EA::Reflection::Float	448	4	1	6	2
+field	physics_jump	8d134b7861d88c9a	MinScalar	EA::Reflection::Float	428	4	1	6	2
+field	physics_jump	951ccb659e48fc42	JumpYScalarVsGroundNormalY	Sk8::PointNegGraphData8	128	80	1	6	2
+field	physics_jump	97cdb6c313cd0a1b	SpeedResponseMaxSpeed	EA::Reflection::Float	424	4	1	6	2
+field	physics_jump	98bde129b7eef7d3	MinHeightVsSpeed	Sk8::PointGraphData8	288	64	1	6	2
+field	physics_jump	a35ee33195004033	AbsoluteMinHeight	EA::Reflection::Float	460	4	1	6	2
+field	physics_jump	b472269940474a4d	JumpSpeedScalarVsAngle	Sk8::PointNegGraphData8	208	80	1	6	2
+field	physics_jump	be6c6a3ed7c6d148	JumpYBonusMax	EA::Reflection::Float	432	4	1	6	2
+field	physics_jump	c1a016ba4ca88480	c1a016ba4ca88480	EA::Reflection::Bool	420	1	1	6	0
+field	physics_jump	ebdb4644f9acd7bb	HippyJumpMinHeight	EA::Reflection::Float	444	4	1	6	2
+row	physics_jump	d7edbd362d7d2152	default	-
+class	physics_wipeout	eb844cfdbf928efd	384	1	186
+field	physics_wipeout	01241fb4ce7c9f33	Wipeout_GroundLeanContactYThresh	EA::Reflection::Float	188	4	1	6	2
+field	physics_wipeout	0197c0aa6ede4a4a	Wipeout_GroundBalanceTotal	EA::Reflection::Float	192	4	1	6	2
+field	physics_wipeout	06186f09c8f6b6e9	DeckAccSkitchScalar	EA::Reflection::Float	360	4	1	6	2
+field	physics_wipeout	065459ba4b6f1786	TeleportMinTime	EA::Reflection::Float	288	4	1	6	2
+field	physics_wipeout	0740bd131aac09e6	Wipeout_AirXZTrick	EA::Reflection::Float	224	4	1	6	2
+field	physics_wipeout	09ed09012ea680e3	Wipeout_AirMaxSquash	EA::Reflection::Float	244	4	1	6	2
+field	physics_wipeout	0cca453de3f725bf	Wipeout_AirMaxSpeedIntoStairs	EA::Reflection::Float	248	4	1	6	2
+field	physics_wipeout	12155448d54ef4db	Wipeout_OB_Air_MinSpeed	EA::Reflection::Float	132	4	1	6	2
+field	physics_wipeout	155f79eef9448122	Wipeout_OB_VehicleContact	EA::Reflection::Float	100	4	1	6	2
+field	physics_wipeout	191a4c6eb5ff1a23	DynamicDriveWeightVelControlled	EA::Reflection::Float	348	4	1	6	2
+field	physics_wipeout	1bab253cc346b466	Wipeout_AirBodyFlipScalar	EA::Reflection::Float	268	4	1	6	2
+field	physics_wipeout	2b7b53a2de1acd63	Wipeout_GroundSkitchingScalar	EA::Reflection::Float	152	4	1	6	2
+field	physics_wipeout	31aba15bf262ec6f	SkaterSkaterThresholdScalar	EA::Reflection::Float	300	4	1	6	2
+field	physics_wipeout	327507d7c7f8eff6	Wipeout_AirMaxSpeedIntoCollisionNearGrind	EA::Reflection::Float	256	4	1	6	2
+field	physics_wipeout	3560f8c10ae6fd15	Wipeout_OB_MinSpeed	EA::Reflection::Float	116	4	1	6	2
+field	physics_wipeout	3689013d7adbdd2a	RagdollInvMassFactor	EA::Reflection::Float	312	4	1	6	2
+field	physics_wipeout	3e46f8778d1a97c4	Wipeout_AirMaxSpeedIntoGround	EA::Reflection::Float	252	4	1	6	2
+field	physics_wipeout	402fb9dafc91e645	Wipeout_GroundMaxSquashCoffin	EA::Reflection::Float	176	4	1	6	2
+field	physics_wipeout	4ce6a5abdbf89e16	WipeoutOverMinTime	EA::Reflection::Float	84	4	1	6	2
+field	physics_wipeout	4f08d9bae6831524	4f08d9bae6831524	Sk8::PointNegGraphData8	0	80	1	6	2
+field	physics_wipeout	4f757127c9a98c27	DynamicDriveWeightVelCollision	EA::Reflection::Float	352	4	1	6	2
+field	physics_wipeout	50c961acb033757d	Wipeout_OB_Air_SkelMaxDisp	EA::Reflection::Float	124	4	1	6	2
+field	physics_wipeout	555be2e2c5eb88aa	Wipeout_GroundVehicleScalar	EA::Reflection::Float	140	4	1	6	2
+field	physics_wipeout	55b7bac451c54a53	Wipeout_GrindSkeletonMaxDisp	EA::Reflection::Float	208	4	1	6	2
+field	physics_wipeout	58fc35c49844acc6	LivingWorldPushForce	EA::Reflection::Float	332	4	1	6	2
+field	physics_wipeout	5d308c99bc0232e2	Wipeout_GroundOpposingContact	EA::Reflection::Float	172	4	1	6	2
+field	physics_wipeout	5e3fb04448f31604	Wipeout_GroundSkeletonMaxDisp	EA::Reflection::Float	160	4	1	6	2
+field	physics_wipeout	6167b20921243e65	Wipeout_OB_SkeletonMaxContactArms	EA::Reflection::Float	108	4	1	6	2
+field	physics_wipeout	68e0e915d4f3af66	Wipeout_AirSkeletonMaxContact	EA::Reflection::Float	240	4	1	6	2
+field	physics_wipeout	744bb592dd7e0cfb	Wipeout_GroundSkeletonMaxContactArms	EA::Reflection::Float	164	4	1	6	2
+field	physics_wipeout	74ca33aefd03ca71	TeleportMaxTime	EA::Reflection::Float	292	4	1	6	2
+field	physics_wipeout	76ac6578b68680ff	WipeoutOverSpeed	EA::Reflection::Float	80	4	1	6	2
+field	physics_wipeout	78800d6e6d2213db	Wipeout_GroundVehicleContact	EA::Reflection::Float	144	4	1	6	2
+field	physics_wipeout	7efc66f95cfae01e	Wipeout_AirFallingMinUpY	EA::Reflection::Float	260	4	1	6	2
+field	physics_wipeout	7f0f4677552f181f	Wipeout_GroundBalanceBase	EA::Reflection::Float	200	4	1	6	2
+field	physics_wipeout	81f46d877dfced38	DeckAccBodyFlipScalar	EA::Reflection::Float	368	4	1	6	2
+field	physics_wipeout	823dd222bb311d13	TeleportMinTimeForAutoReset	EA::Reflection::Float	280	4	1	6	2
+field	physics_wipeout	83c426f944a9a92d	EndLinearDrag	EA::Reflection::Float	344	4	1	6	2
+field	physics_wipeout	8a352071b8943245	LinearDrag	EA::Reflection::Float	336	4	1	6	2
+field	physics_wipeout	9021d945ee805730	TimeToRemoveDrives	EA::Reflection::Float	276	4	1	6	2
+field	physics_wipeout	90221e4c63a299c5	Wipeout_OB_SkeletonMaxContact	EA::Reflection::Float	112	4	1	6	2
+field	physics_wipeout	979fd07bfb0121e4	Wipeout_AirFallingMaxAngle	EA::Reflection::Float	264	4	1	6	2
+field	physics_wipeout	990448fc235751f6	SkateboardFriction	EA::Reflection::Float	308	4	1	6	2
+field	physics_wipeout	9aefb3107d75e119	Wipeout_GroundSkitchingScalarArms	EA::Reflection::Float	148	4	1	6	2
+field	physics_wipeout	9b5a8ca65befff73	WipeoutGroundLightDMOScalar	EA::Reflection::Float	88	4	1	6	2
+field	physics_wipeout	9f1c2ef30c749332	Wipeout_GrindXZDeck	EA::Reflection::Float	204	4	1	6	2
+field	physics_wipeout	a9dcad1b5c0f272d	DeckAccPlayerScalar	EA::Reflection::Float	364	4	1	6	2
+field	physics_wipeout	aa4405c5949d1845	Wipeout_AirSkeletonMaxDisp	EA::Reflection::Float	232	4	1	6	2
+field	physics_wipeout	ab10e264230f8202	CollisionSpeed_MaxSpeed	EA::Reflection::Float	376	4	1	6	2
+field	physics_wipeout	b1645ee967a368e3	DeckAccAIScalar	EA::Reflection::Float	372	4	1	6	2
+field	physics_wipeout	b2b046b500eadaee	Wipeout_OB_SkeletonMaxDisp	EA::Reflection::Float	104	4	1	6	2
+field	physics_wipeout	b3cfa69bb284bbaf	TeleportMinTimeAfterSettlingForAutoReset	EA::Reflection::Float	284	4	1	6	2
+field	physics_wipeout	b482ba6cf2720178	Wipeout_AirYAcceleration	EA::Reflection::Float	220	4	1	6	2
+field	physics_wipeout	b565383e5da5382b	TeleportAutoResetFadeOutTime	EA::Reflection::Float	296	4	1	6	2
+field	physics_wipeout	bc9109d6d668ca0f	PushForce	EA::Reflection::Float	316	4	1	6	2
+field	physics_wipeout	be4f6f734258f86e	Wipeout_GroundMaxSquash	EA::Reflection::Float	180	4	1	6	2
+field	physics_wipeout	c1d64bcc60f08410	Wipeout_OB_MaxSquash	EA::Reflection::Float	120	4	1	6	2
+field	physics_wipeout	c5d79b684bf02b40	FramesAtStartOfAirToIgnoreDangerZone	EA::Reflection::Int32	340	4	1	6	2
+field	physics_wipeout	c7dde25ff0d72da0	MaxChangeInSpeed	EA::Reflection::Float	328	4	1	6	2
+field	physics_wipeout	cb22531737eea5e2	Wipeout_GroundYAcceleration	EA::Reflection::Float	136	4	1	6	2
+field	physics_wipeout	d0317181ce40bfbc	Wipeout_AirSkeletonMaxContactArms	EA::Reflection::Float	236	4	1	6	2
+field	physics_wipeout	d0fb2f7d77b0bea4	SkateboardRestitution	EA::Reflection::Float	304	4	1	6	2
+field	physics_wipeout	d32196687438a6a0	Wipeout_GroundBalanceMinSpeed	EA::Reflection::Float	196	4	1	6	2
+field	physics_wipeout	d3e52d70accc4432	Wipeout_OB_VehicleScalar	EA::Reflection::Float	96	4	1	6	2
+field	physics_wipeout	d50ac97307b0117c	Wipeout_GroundSkeletonMaxContact	EA::Reflection::Float	168	4	1	6	2
+field	physics_wipeout	d513aec17267304a	Wipeout_OB_Air_SkelMaxContact	EA::Reflection::Float	128	4	1	6	2
+field	physics_wipeout	d6de526735151b3f	DoInverseInertia	EA::Reflection::Bool	357	1	1	6	0
+field	physics_wipeout	dc1594a65b486273	AngularDrag	EA::Reflection::Float	380	4	1	6	2
+field	physics_wipeout	e061242d602f612d	Wipeout_AirXZAcceleration	EA::Reflection::Float	228	4	1	6	2
+field	physics_wipeout	e3f94cf102b1b35f	Wipeout_GrindMaxAngularDeckError	EA::Reflection::Float	212	4	1	6	2
+field	physics_wipeout	edb9734d358f0e54	WipeoutAirLightDMOScalar	EA::Reflection::Float	92	4	1	6	2
+field	physics_wipeout	ee81dd78506e4a2d	MaxSpeedLandingOnBoard	EA::Reflection::Float	320	4	1	6	2
+field	physics_wipeout	ef8e891e272ce88b	Wipeout_AirYTrick	EA::Reflection::Float	216	4	1	6	2
+field	physics_wipeout	f1899bbc16050b02	DoInverseMass	EA::Reflection::Bool	356	1	1	6	0
+field	physics_wipeout	f5b0ae2a1b21fb2b	Wipeout_GroundSkitchingContact	EA::Reflection::Float	156	4	1	6	2
+field	physics_wipeout	f75fa3227c7f007e	Wipeout_GroundMaxAngularDeckError	EA::Reflection::Float	184	4	1	6	2
+field	physics_wipeout	f784ac3ba4422ffd	MaxSpeedEnteringOffBoard	EA::Reflection::Float	324	4	1	6	2
+field	physics_wipeout	f8cbfbdfa4b69b23	DoAngularDrag	EA::Reflection::Bool	358	1	1	6	0
+field	physics_wipeout	fbc4ff75229e9f75	TimeToRemoveHook	EA::Reflection::Float	272	4	1	6	2
+row	physics_wipeout	d7edbd362d7d2152	default	-
+class	physics_skeleton	9f862c2eaa016ce5	224	0	59
+field	physics_skeleton	023cbbcdaebdc56b	TruckTiltWobbleScalar	EA::Reflection::Float	116	4	1	6	2
+field	physics_skeleton	043f9227035de245	EnableCollision	EA::Reflection::Bool	208	1	1	6	0
+field	physics_skeleton	0f5d9b89044532ea	ShowDriveInfo	EA::Reflection::Bool	162	1	1	6	0
+field	physics_skeleton	12ea5351a38fd32e	CollisionEffectTime	EA::Reflection::Float	216	4	1	6	2
+field	physics_skeleton	1b84fd9255412c0f	TwistDisplacementLimit	EA::Reflection::Float	112	4	1	6	2
+field	physics_skeleton	1ba7a9d7c680ffee	TruckDisplacementMax	EA::Reflection::Float	128	4	1	6	2
+field	physics_skeleton	1cfaebb8f57f7aad	IKOffsetToCompression	Sk8::PointNegGraphData4	64	48	1	6	2
+field	physics_skeleton	2f1f013c99079afb	IKStartCompressionThresh	EA::Reflection::Float	184	4	1	6	2
+field	physics_skeleton	31bd1d8686684e85	SkateRootYOffset	EA::Reflection::Float	144	4	1	6	2
+field	physics_skeleton	40e430524e668f5b	ShowJointInfo	EA::Reflection::Bool	161	1	1	6	0
+field	physics_skeleton	44fac2978ecde9e7	FeetIKMinHeight	EA::Reflection::Float	200	4	1	6	2
+field	physics_skeleton	55dd54d18fd2ce45	FeetIKMaxHeight	EA::Reflection::Float	204	4	1	6	2
+field	physics_skeleton	5e3ef6cc89228e59	RestitutionRagdoll	EA::Reflection::Float	168	4	1	6	2
+field	physics_skeleton	5e43a9ebd2bebbde	SkateRootCapsuleLength	EA::Reflection::Float	156	4	1	6	2
+field	physics_skeleton	5fe9f585a20162a2	CapsuleLengthScalar	EA::Reflection::Float	220	4	1	6	2
+field	physics_skeleton	71cc8102bc85277b	SwingDisplacementLimit	EA::Reflection::Float	136	4	1	6	2
+field	physics_skeleton	770b3abe0e17c90d	TruckTiltMaxAngle	EA::Reflection::Float	124	4	1	6	2
+field	physics_skeleton	7d9da127edf84236	SkateRootDriveStr	EA::Reflection::Float	148	4	1	6	2
+field	physics_skeleton	7e90113b05bacda6	SkateRootCapsuleRadius	EA::Reflection::Float	152	4	1	6	2
+field	physics_skeleton	86cee9e126c06075	ShowJoints	EA::Reflection::Bool	160	1	1	6	0
+field	physics_skeleton	8a433894d23421e6	RestitutionNormal	EA::Reflection::Float	172	4	1	6	2
+field	physics_skeleton	9ab57b38d5bb9449	SmallObjectMassThreshold	EA::Reflection::Float	140	4	1	6	2
+field	physics_skeleton	9f4a03c75637e7e9	MassOfSkeleton	EA::Reflection::Float	180	4	1	6	2
+field	physics_skeleton	a28e50d30b0506a4	HandGrabDeckDist	Math::Vector3	32	16	1	6	4
+field	physics_skeleton	af824b4d56791fb6	TruckDisplacementEnable	EA::Reflection::Bool	132	1	1	6	0
+field	physics_skeleton	b086b9c7da14b441	FrictionRagdollHead	EA::Reflection::Float	188	4	1	6	2
+field	physics_skeleton	b8d8eceaa7b3b603	FrictionRagdoll	EA::Reflection::Float	192	4	1	6	2
+field	physics_skeleton	bac7c1be38090b31	RestitutionRagdollHead	EA::Reflection::Float	164	4	1	6	2
+field	physics_skeleton	bebf48bf14d70cd8	TestAnimPosOffset	Math::Vector3	0	16	1	6	4
+field	physics_skeleton	c4b1e6cc7ae20070	TestAnimOrientOffset	Math::Vector3	16	16	1	6	4
+field	physics_skeleton	c6a20da6c62ba2f8	DisplacementLimit	Math::Vector3	48	16	1	6	4
+field	physics_skeleton	d2d74e3fdaf8ec6d	MaxVelOfHipsBeforeRespawn	EA::Reflection::Float	176	4	1	6	2
+field	physics_skeleton	ecdbb05bb9a9c877	TruckTiltScalar	EA::Reflection::Float	120	4	1	6	2
+field	physics_skeleton	f2d351ee1763d518	CollSoftRootStrength	EA::Reflection::Float	212	4	1	6	2
+field	physics_skeleton	fd1e0898d6f2f5b8	FrictionNormal	EA::Reflection::Float	196	4	1	6	2
+row	physics_skeleton	d7edbd362d7d2152	default	-
+class	physics_animation	74bc9c93affe6aac	944	0	150
+field	physics_animation	0121f19dba38eb13	HookSoftStr	EA::Reflection::Float	884	4	1	6	2
+field	physics_animation	01758b419109fdae	LandingAdjustGroundMinCompressionTime	EA::Reflection::Float	820	4	1	6	2
+field	physics_animation	01ba609bb65cadb5	LandingAdjustManualK1	EA::Reflection::Float	816	4	1	6	2
+field	physics_animation	01f997cfb4c8cb88	AnimationTurnDirFilter	Sk8::Physics::PhysicsControllerData	720	16	1	6	2
+field	physics_animation	0743f6b5590ce01e	LandingSketchySideSpeed	Sk8::PointGraphData4	592	32	1	6	2
+field	physics_animation	0af8487d6c704c52	HoldingBlendUp	EA::Reflection::Float	908	4	1	6	2
+field	physics_animation	0dda652c874deb63	SpeedWobbleTurnBlend	Sk8::PointNegGraphData4	368	48	1	6	2
+field	physics_animation	10989560be00f690	LandingAdjustGrindK1	EA::Reflection::Float	840	4	1	6	2
+field	physics_animation	125bd62afde71593	SoftStrIK	EA::Reflection::Float	740	4	1	6	2
+field	physics_animation	1263a9b7dd2fbdfb	LandingSketchySideAngle	Sk8::PointGraphData4	624	32	1	6	2
+field	physics_animation	142fe4c33f9f8494	ReleaseIKTime	EA::Reflection::Float	764	4	1	6	2
+field	physics_animation	1803900d1e907699	AnimationTurnLeanFilter	Sk8::Physics::PhysicsControllerData	704	16	1	6	2
+field	physics_animation	198afc5b8490cfc4	AnimationTurnPhysicsWeight	EA::Reflection::Float	928	4	1	6	2
+field	physics_animation	1bffb9c9cf3324db	LandingSketchyTwistSpin	Sk8::PointGraphData4	560	32	1	6	2
+field	physics_animation	1d47b4d4b430a52d	PumpingMaxAcceleration	EA::Reflection::Float	776	4	1	6	2
+field	physics_animation	1d4c65d8fd179fe2	LandingAdjustCoffinBounceTime	EA::Reflection::Float	852	4	1	6	2
+field	physics_animation	1dadebc63d81e627	HipsLandingVelScalar	EA::Reflection::Float	916	4	1	6	2
+field	physics_animation	1df3a3fcf10aa079	ReleaseIKGraph	Sk8::PointGraphData8	176	64	1	6	2
+field	physics_animation	2471dd04ee7ee637	LandingAdjustGroundK2	EA::Reflection::Float	824	4	1	6	2
+field	physics_animation	25e6e31bc2841e1f	LandingAdjustCoffinBounceHeight	Sk8::PointNegGraphData4	512	48	1	6	2
+field	physics_animation	2a690d7e8c1edcf4	LandingAdjustMinYPos	EA::Reflection::Float	804	4	1	6	2
+field	physics_animation	2e86676d680f794f	SoftStr	EA::Reflection::Float	744	4	1	6	2
+field	physics_animation	2f996144e5ef4eea	LandingAdjustCoffinBounceBaseHeight	EA::Reflection::Float	864	4	1	6	2
+field	physics_animation	3850e0aa166a0e17	HoldingMaxAcceleration	EA::Reflection::Float	900	4	1	6	2
+field	physics_animation	3b2641b64fcf3485	PostIKMinYAxisVal	EA::Reflection::Float	780	4	1	6	2
+field	physics_animation	475a3cb859bdb0a6	LandingAdjustManualK2	EA::Reflection::Float	812	4	1	6	2
+field	physics_animation	4f4e3f4566ec34e3	LandingAdjustCoffinBounceMaxVel	EA::Reflection::Float	856	4	1	6	2
+field	physics_animation	4ff56b65df36553d	UseCorrectionForce	EA::Reflection::Bool	736	1	1	6	0
+field	physics_animation	5199e2e749e7220b	LandingAdjustMaxVel	EA::Reflection::Float	808	4	1	6	2
+field	physics_animation	51b818471dd2f276	LandingAdjustManualBlend	Sk8::PointNegGraphData4	416	48	1	6	2
+field	physics_animation	520e3d98a4864a1c	MinRootAngularStrength	EA::Reflection::Float	788	4	1	6	2
+field	physics_animation	573338f59dac4ff6	MinAngularStrength	EA::Reflection::Float	792	4	1	6	2
+field	physics_animation	57de6fa1c14ee909	SkateboardHookDisp	EA::Reflection::Float	760	4	1	6	2
+field	physics_animation	59ff99499239d5f6	PartialRagdollLinearScalar	EA::Reflection::Float	784	4	1	6	2
+field	physics_animation	5c6c24a8df9d0e7c	PumpingMaxDelta	EA::Reflection::Float	772	4	1	6	2
+field	physics_animation	67e37e9b7d679c93	DebugOffsetVector	Math::Vector3	0	16	1	6	4
+field	physics_animation	6aea4c4efbba747b	LandingOnDeckBLendVsTime	Sk8::PointNegGraphData8	96	80	1	6	2
+field	physics_animation	725bba7249297352	HoldingBlendDown	EA::Reflection::Float	912	4	1	6	2
+field	physics_animation	742d5536361a5cd1	QuicknessMaxDelta	EA::Reflection::Float	768	4	1	6	2
+field	physics_animation	74e3fc7cdd2f8c97	LandingAdjustGrindBlendTowardsAnimTargetSpeed	EA::Reflection::Float	844	4	1	6	2
+field	physics_animation	7525f3b3cd5dbea8	AnimationTurnGraphX	EA::Reflection::Float	936	4	1	6	2
+field	physics_animation	75eeda38fb1cf468	AnimationTurnSpeedGraph	Sk8::PointGraphData8	304	64	1	6	2
+field	physics_animation	7cda0800cbb42d9b	HookSoftDsp	EA::Reflection::Float	888	4	1	6	2
+field	physics_animation	804ce67ea03946fa	LandingAdjustGrindBlend	Sk8::PointNegGraphData4	464	48	1	6	2
+field	physics_animation	8b4f1a08951dc1d5	AnimationTurnWobbleScalar	EA::Reflection::Float	924	4	1	6	2
+field	physics_animation	8cda9e8d6d31f331	HoldingIntegralBlend	EA::Reflection::Float	904	4	1	6	2
+field	physics_animation	8dac44f903262ddb	LandingAdjustGrindStartUsingAnimTargetAfterTime	EA::Reflection::Float	832	4	1	6	2
+field	physics_animation	8f783a5ab6423a2d	InputQuicknessMax	EA::Reflection::Float	868	4	1	6	2
+field	physics_animation	9091e734f21a004d	LandingAdjustDesiredCom	EA::Reflection::Float	848	4	1	6	2
+field	physics_animation	9659dfa3e06d48c5	AnimationTurnDirMax	EA::Reflection::Float	940	4	1	6	2
+field	physics_animation	9abaff270d53f138	LandingAdjustCoffinBounceFramesToBlendAway	EA::Reflection::Float	860	4	1	6	2
+field	physics_animation	a175875dec9d6db7	IKMaxAngle	EA::Reflection::Float	880	4	1	6	2
+field	physics_animation	ac532ffcdeba62d8	LandingAdjustGroundK1	EA::Reflection::Float	828	4	1	6	2
+field	physics_animation	b061790e1040392c	AnimationTurnMaxLean	EA::Reflection::Float	932	4	1	6	2
+field	physics_animation	b76b5101768e856c	IKMinAngle	EA::Reflection::Float	876	4	1	6	2
+field	physics_animation	b99772c107b9a8a6	MaxDeckZAxisYForAnimatedDeck	EA::Reflection::Float	800	4	1	6	2
+field	physics_animation	bc0df89c6e58638e	AnimationTurnDamping	Sk8::PointGraphData4	656	32	1	6	2
+field	physics_animation	bc2bb9a096335327	HookSoftDmp	EA::Reflection::Float	892	4	1	6	2
+field	physics_animation	bf5036b2311179e8	LandingAdjustGrindK2	EA::Reflection::Float	836	4	1	6	2
+field	physics_animation	c59ca518c35f0a0d	InputQuicknessBlendVal	EA::Reflection::Float	872	4	1	6	2
+field	physics_animation	caba385f1bc45abc	QuicknessVsQuickness	Sk8::PointGraphData8	240	64	1	6	2
+field	physics_animation	d58aeb3d0cbc9abc	DriveStrengthChildFactor	EA::Reflection::Float	920	4	1	6	2
+field	physics_animation	de19353fc46799e8	AnimationTurnLeanFilterSlow	Sk8::Physics::PhysicsControllerData	688	16	1	6	2
+field	physics_animation	e740fd2221aa1486	SkateboardHookStrength	EA::Reflection::Float	756	4	1	6	2
+field	physics_animation	f429d6860f5c47a6	ScaleQuicknessAtSpeed	Sk8::PointNegGraphData8	16	80	1	6	2
+field	physics_animation	f87f5225afc9b077	HoldingMinVal	EA::Reflection::Float	896	4	1	6	2
+field	physics_animation	f8c263231498c850	MaxWheelDistForContact	EA::Reflection::Float	796	4	1	6	2
+field	physics_animation	ff603899ba12e790	SoftDsp	EA::Reflection::Float	752	4	1	6	2
+field	physics_animation	ff710820c2b11579	SoftDspIK	EA::Reflection::Float	748	4	1	6	2
+row	physics_animation	d7edbd362d7d2152	default	-
+class	physics_feet	5338958c408b6009	316	0	37
+field	physics_feet	19c804c3e3e2b566	19c804c3e3e2b566	EA::Reflection::Float	244	4	1	6	2
+field	physics_feet	1a77d90a2eea371c	MinForce	EA::Reflection::Float	276	4	1	6	2
+field	physics_feet	1ef73284bdb152de	MaxLandingForce	EA::Reflection::Float	284	4	1	6	2
+field	physics_feet	21b212a085d31d3b	MaxTimeWallRidingForFootForce	EA::Reflection::Float	280	4	1	6	2
+field	physics_feet	42f6ba135707db29	AntiFlipTorqueX	Sk8::PointNegGraphData8	160	80	1	6	2
+field	physics_feet	481e7fa61a3e5ad0	FootForceOffset	EA::Reflection::Float	300	4	1	6	2
+field	physics_feet	560a7fd30fa79744	ComDeltaScalar	EA::Reflection::Float	304	4	1	6	2
+field	physics_feet	569df1130ffddbb6	WallRideMaxTime	EA::Reflection::Float	252	4	1	6	2
+field	physics_feet	5e85b894e16bc1c6	AntiFlipTorqueZ	Sk8::PointNegGraphData8	80	80	1	6	2
+field	physics_feet	62a60baeae01ed89	LandingOnDeckOffset	EA::Reflection::Float	288	4	1	6	2
+field	physics_feet	63412dc23ce787d1	AbsorptionFootForceRearScalar	EA::Reflection::Float	312	4	1	6	2
+field	physics_feet	72914fa624d2947b	WallRideAutoJumpYDownScalar	EA::Reflection::Float	264	4	1	6	2
+field	physics_feet	7a0429eb688c3919	LandingForceTime	EA::Reflection::Float	296	4	1	6	2
+field	physics_feet	843a276ac05b4a8b	WallRideAutoJumpHeight	EA::Reflection::Float	268	4	1	6	2
+field	physics_feet	90c4e79cbfbaed5e	WallRideMaxDotFloorWall	EA::Reflection::Float	256	4	1	6	2
+field	physics_feet	ab894fc93a64dd83	WallRideAntiGravityVsTime	Sk8::PointNegGraphData8	0	80	1	6	2
+field	physics_feet	baba91606102af9a	baba91606102af9a	EA::Reflection::Float	248	4	1	6	2
+field	physics_feet	c2bce9a7d58be7bb	WallRideVelTimeToConsider	EA::Reflection::Float	240	4	1	6	2
+field	physics_feet	d5e239291aa44155	LandingOnDeckEffectScalar	EA::Reflection::Float	292	4	1	6	2
+field	physics_feet	d91a09c7e9237430	WallRideFootForceTime	EA::Reflection::Float	260	4	1	6	2
+field	physics_feet	e4864a9453f41775	AbsorptionFootForceScalar	EA::Reflection::Float	308	4	1	6	2
+field	physics_feet	fd00fa386f0ac466	WallRideAutoJumpForce	EA::Reflection::Float	272	4	1	6	2
+row	physics_feet	d7edbd362d7d2152	default	-
+class	scoring2_states	546c36b656038e04	1692	0	128
+field	scoring2_states	001bf89d79fa1ccb	AirThresholdFor360PlayerFlips	EA::Reflection::Float	1588	4	1	6	2
+field	scoring2_states	004a238881254fb5	HandplantHeightBonusScore	Sk8::PointNegGraphData8	400	80	1	6	2
+field	scoring2_states	04a1775cb52a8e4d	HandplantMomentumCountdown	EA::Reflection::Float	1540	4	1	6	2
+field	scoring2_states	05bbaf2e866e083e	AirToFakieBonusScale	EA::Reflection::Float	1580	4	1	6	2
+field	scoring2_states	092d5e5fde988d1b	AirGapMinHorizontalDistanceForGrassGap	EA::Reflection::Float	1656	4	1	6	2
+field	scoring2_states	0ba6f149f1462eb0	AirGapMinHeightForHighGap	EA::Reflection::Float	1664	4	1	6	2
+field	scoring2_states	123e054e8895cafe	AirFromManualBonusScale	EA::Reflection::Float	1676	4	1	6	2
+field	scoring2_states	130b361b9e4d9369	PowerslideTimeScore	Sk8::PointNegGraphData8	80	80	1	6	2
+field	scoring2_states	156f53f56e861668	ManualTimeScore	Sk8::PointNegGraphData8	160	80	1	6	2
+field	scoring2_states	16cb3f5d3d560676	AirOverPedestrianBonusScale	EA::Reflection::Float	1620	4	1	6	2
+field	scoring2_states	198f48320ebb7c3a	GroundGrabTimeScore	Sk8::PointNegGraphData8	480	80	1	6	2
+field	scoring2_states	1ca631042d292121	HippyFlipBonusScale	EA::Reflection::Float	1536	4	1	6	2
+field	scoring2_states	1f647002596e4157	AirGapHighDistanceScore	Sk8::PointNegGraphData8	1360	80	1	6	2
+field	scoring2_states	205c814aa3aca8d4	AirHeightToPeak	Sk8::PointNegGraphData8	1040	80	1	6	2
+field	scoring2_states	25b11e405c140e61	AirThresholdFor180Spins	EA::Reflection::Float	1596	4	1	6	2
+field	scoring2_states	2b55a2c725912cbf	AirGapMinHorizontalDistanceForHighGap	EA::Reflection::Float	1652	4	1	6	2
+field	scoring2_states	2be55edc393f3d9b	AirOverVehicleBonusScale	EA::Reflection::Float	1604	4	1	6	2
+field	scoring2_states	2d52116c69e3e1be	AirGapStairsDistanceScore	Sk8::PointNegGraphData8	1280	80	1	6	2
+field	scoring2_states	391821526c05a7f1	GrindMomentumCountdown	EA::Reflection::Float	1556	4	1	6	2
+field	scoring2_states	3a444577c4d4661e	OffboardMomentumCountdown	EA::Reflection::Float	1524	4	1	6	2
+field	scoring2_states	3bd67fae1e671f26	AirOverSkaterBonusScale	EA::Reflection::Float	1612	4	1	6	2
+field	scoring2_states	40e8618821693cd3	AirThresholdFor360BoardFlips	EA::Reflection::Float	1592	4	1	6	2
+field	scoring2_states	44746535286e1613	AirGapMinHeightForVeryHighGap	EA::Reflection::Float	1660	4	1	6	2
+field	scoring2_states	4bea9c285a3cda06	GroundTrickMomentumCountdown	EA::Reflection::Float	1548	4	1	6	2
+field	scoring2_states	5a2d1476f08690ec	5a2d1476f08690ec	EA::Reflection::Float	1584	4	1	6	2
+field	scoring2_states	5a756d4b3a5036dd	AirPlayerSpin	Sk8::PointNegGraphData8	880	80	1	6	2
+field	scoring2_states	62b9c3daa846e240	AirToSketchyLandingPointScale	EA::Reflection::Float	1568	4	1	6	2
+field	scoring2_states	63e61d37475e6ab9	AirFromGrindBonusScale	EA::Reflection::Float	1680	4	1	6	2
+field	scoring2_states	66216d696eead314	RevertPoints	EA::Reflection::Float	1520	4	1	6	2
+field	scoring2_states	67ebca6dbb3ee9f1	AirOverPedestrianBonusPoints	EA::Reflection::Float	1624	4	1	6	2
+field	scoring2_states	694410fc8d57e794	AirPointsPerFlip	EA::Reflection::Float	1600	4	1	6	2
+field	scoring2_states	6da2dfa9c8e3d863	ManualDistScore	Sk8::PointNegGraphData8	240	80	1	6	2
+field	scoring2_states	77dd0728b4736957	AirToGrindBonusScale	EA::Reflection::Float	1576	4	1	6	2
+field	scoring2_states	7e17cc5298bba36e	AirGapVeryHighDistanceScore	Sk8::PointNegGraphData8	1200	80	1	6	2
+field	scoring2_states	8c24cf7b8227b348	AirTotalHeightGain	Sk8::PointNegGraphData8	800	80	1	6	2
+field	scoring2_states	8d544250d732b9a8	PoweslideDistScore	Sk8::PointNegGraphData8	0	80	1	6	2
+field	scoring2_states	91529f3bd9f4dd25	AirGapGrassDistanceScore	Sk8::PointNegGraphData8	1440	80	1	6	2
+field	scoring2_states	945369ebd1e9a062	AirFromStationaryBonusScale	EA::Reflection::Float	1672	4	1	6	2
+field	scoring2_states	94f7b93068fe6fb1	AirGrabTimeScore	Sk8::PointNegGraphData8	1120	80	1	6	2
+field	scoring2_states	9c9eff9db25bf70a	HandplantTimeScore	Sk8::PointNegGraphData8	320	80	1	6	2
+field	scoring2_states	ab8eacf72b291746	AirLaunchMinGroundSpeedForNonStationary	EA::Reflection::Float	1644	4	1	6	2
+field	scoring2_states	ac54de5c98b5dfad	AirFromFakieBonusScale	EA::Reflection::Float	1684	4	1	6	2
+field	scoring2_states	ad14550eff3920de	HandplantLineCountdown	EA::Reflection::Float	1544	4	1	6	2
+field	scoring2_states	b0d7a3876d2d274e	AirToManualBonusScale	EA::Reflection::Float	1572	4	1	6	2
+field	scoring2_states	b26a66f7634e760e	OffboardLineCountdown	EA::Reflection::Float	1528	4	1	6	2
+field	scoring2_states	b3c69aaf221f34f9	GrindLineCountdown	EA::Reflection::Float	1560	4	1	6	2
+field	scoring2_states	b552fb2712a897d6	AirHorizontalTravel	Sk8::PointNegGraphData8	960	80	1	6	2
+field	scoring2_states	ba0b9725b1f7aba7	AirOverDMOBonusScale	EA::Reflection::Float	1628	4	1	6	2
+field	scoring2_states	bc91e9c84e099f2c	AirMomentumCountdown	EA::Reflection::Float	1636	4	1	6	2
+field	scoring2_states	bfda1a507e2e55a1	MaxSecondsGroundSequenceMaintainsLine	EA::Reflection::Float	1532	4	1	6	2
+field	scoring2_states	c33e4aa507a2cb4c	AirLineCountdown	EA::Reflection::Float	1640	4	1	6	2
+field	scoring2_states	c4bdc0cd02c83a58	AdditionalMinTrickTimeForTappedGrabTransitions	EA::Reflection::Float	1688	4	1	6	2
+field	scoring2_states	c5bec05471041171	AirOverDMOBonusPoints	EA::Reflection::Float	1632	4	1	6	2
+field	scoring2_states	d7fbbd6e5e1edf37	GrindTimeScore	Sk8::PointNegGraphData8	640	80	1	6	2
+field	scoring2_states	e2afe1b06292209d	AirToSwitchedBonusScale	EA::Reflection::Float	1564	4	1	6	2
+field	scoring2_states	e5897f067b3c4f77	AirGapMinHorizontalDistanceForVeryHighGap	EA::Reflection::Float	1648	4	1	6	2
+field	scoring2_states	e78edec321055e09	GrindLengthScore	Sk8::PointNegGraphData8	720	80	1	6	2
+field	scoring2_states	ee42ba52a1313fdb	AirFromSwitchBonusScale	EA::Reflection::Float	1668	4	1	6	2
+field	scoring2_states	f1f451420d10d2c5	AirOverVehicleBonusPoints	EA::Reflection::Float	1608	4	1	6	2
+field	scoring2_states	f577378023aadaa2	AirOverSkaterBonusPoints	EA::Reflection::Float	1616	4	1	6	2
+field	scoring2_states	f813b960d0450300	GroundTrickLineCountdown	EA::Reflection::Float	1552	4	1	6	2
+field	scoring2_states	f94c77a0fb410fe3	GroundGrabDistScore	Sk8::PointNegGraphData8	560	80	1	6	2
+row	scoring2_states	d7edbd362d7d2152	default	-
+class	anim_motion	90c3decf0105631e	1960	1	230
+field	anim_motion	0307546c31db9472	extend_takeoff_point	EA::Reflection::Float	1828	4	1	6	2
+field	anim_motion	0433424dce7c55ac	pump_amplify	Sk8::PointGraphData8	1152	64	1	6	2
+field	anim_motion	05fbb5443b300a78	crouching_max_height	Sk8::PointNegGraphData8	480	80	1	6	2
+field	anim_motion	07a7a486d4c75e46	max_holding_acc	EA::Reflection::Float	1788	4	1	6	2
+field	anim_motion	0908ab96fbbeee9a	auto_pump_potential_blend	EA::Reflection::Float	1924	4	1	6	2
+field	anim_motion	09ef22b12364eb7f	well_into_slide_time	EA::Reflection::Float	1632	4	1	6	2
+field	anim_motion	0ae6e99ef2d7c0d0	auto_pump_max_crouch	Sk8::PointNegGraphData4	1584	48	1	6	2
+field	anim_motion	0f76bbc45524d46b	absorption_factor	EA::Reflection::Float	1956	4	1	6	2
+field	anim_motion	0ff834961814e5f9	pump_blendout	EA::Reflection::Float	1716	4	1	6	2
+field	anim_motion	1056991e714f6fa3	auto_pump_sufficient_crouch	EA::Reflection::Float	1904	4	1	6	2
+field	anim_motion	132b67ff08fd39c0	auto_pump_intent_angle_region	EA::Reflection::Float	1932	4	1	6	2
+field	anim_motion	174776fa810206ff	preland_disttocom_vel	EA::Reflection::Float	1728	4	1	6	2
+field	anim_motion	1761c0ae4c9e79c2	dynamic_out_factor_speed_vs_acc	EA::Reflection::Float	1840	4	1	6	2
+field	anim_motion	1a4ca1769dccb3a8	max_push_speed	EA::Reflection::Float	1780	4	1	6	2
+field	anim_motion	1cb95aadd7b65137	slide_speed_threshold	EA::Reflection::Float	1684	4	1	6	2
+field	anim_motion	225e5ac57aa2d094	show_auto_pump_debug	EA::Reflection::Bool	1696	1	1	6	0
+field	anim_motion	229ef331ddd9db75	slide_speed_factor	Sk8::PointNegGraphData4	1344	48	1	6	2
+field	anim_motion	25f47292b03a41ac	kickturn_balance	Sk8::PointNegGraphData8	320	80	1	6	2
+field	anim_motion	29b4474528c0a68c	pump_maxspeed_yaxis	EA::Reflection::Float	1712	4	1	6	2
+field	anim_motion	2b35f6aec83da8f4	auto_pump_potential_thresh	EA::Reflection::Float	1920	4	1	6	2
+field	anim_motion	2dc2d46dfba612cd	slide_smooth	EA::Reflection::Float	1688	4	1	6	2
+field	anim_motion	2edafe74f922c817	min_bump_mag	EA::Reflection::Float	1768	4	1	6	2
+field	anim_motion	30ce1d85ce6b2b42	twist_sensitivity	EA::Reflection::Float	1644	4	1	6	2
+field	anim_motion	31503aab02ee76dd	slide_min_entry	EA::Reflection::Float	1692	4	1	6	2
+field	anim_motion	3153bf8f1d1bd2e3	offboard_air_foot_disttocog	Sk8::PointNegGraphData8	160	80	1	6	2
+field	anim_motion	3176b692cfd4664e	crouch_max_delta	EA::Reflection::Float	1864	4	1	6	2
+field	anim_motion	320f3450e99ab013	SprintCheckRisePerFrame	EA::Reflection::Float	1656	4	1	6	2
+field	anim_motion	3643621ccb9b2578	twist_max_delta_delta	EA::Reflection::Float	1648	4	1	6	2
+field	anim_motion	37fbfa6f9fe4eb6b	button_time_max	Sk8::PointNegGraphData8	640	80	1	6	2
+field	anim_motion	383e92759fc0115c	auto_pump_crouch_speed	EA::Reflection::Float	1940	4	1	6	2
+field	anim_motion	3fe2dd1bc9075994	extend_lateflip_enable	EA::Reflection::Float	1832	4	1	6	2
+field	anim_motion	454689d21d4f7436	crouch_blend_input	EA::Reflection::Float	1868	4	1	6	2
+field	anim_motion	48cfd7fd67dc55a2	extend_bodyflip_gesture	EA::Reflection::Float	1836	4	1	6	2
+field	anim_motion	49b60ab464304cc2	pump_maxspeed	Sk8::PointGraphData8	1088	64	1	6	2
+field	anim_motion	4ad662ad587df578	spin_influence_blendout	EA::Reflection::Float	1664	4	1	6	2
+field	anim_motion	4c4b9cdf5860f565	pushing_usemaxpushfromteleporttime	EA::Reflection::Float	1704	4	1	6	2
+field	anim_motion	4cf92a1be8a7eb74	kickturn_spin	Sk8::PointNegGraphData8	240	80	1	6	2
+field	anim_motion	4d4bac56989f5f2b	absorption_skateboard_damping	EA::Reflection::Float	1944	4	1	6	2
+field	anim_motion	51593962368ffdd4	crouch_max_delta_delta	EA::Reflection::Float	1860	4	1	6	2
+field	anim_motion	52855de42244601b	body_tilt_air_clamp_vel	EA::Reflection::Float	1896	4	1	6	2
+field	anim_motion	57bcb5251cc1ed5c	max_phys_pump	EA::Reflection::Float	1784	4	1	6	2
+field	anim_motion	5bdf9f0a81a276b0	antic_length_to_hippy_height	Sk8::PointNegGraphData8	880	80	1	6	2
+field	anim_motion	626303beac40f7ea	button_time_to_dv	Sk8::PointNegGraphData8	560	80	1	6	2
+field	anim_motion	68a73621151265c0	twist_smoothing	EA::Reflection::Float	1640	4	1	6	2
+field	anim_motion	68bf98bc935799b9	body_tilt_ground_clamp_acc	EA::Reflection::Float	1892	4	1	6	2
+field	anim_motion	6afaef502386567b	overide_preland_z	EA::Reflection::Float	1732	4	1	6	2
+field	anim_motion	6bde80babf0eb9d5	absorption_ground_maxforce	EA::Reflection::Float	1952	4	1	6	2
+field	anim_motion	6fb585d60651121b	blend_speed_over_frames	Sk8::PointNegGraphData8	720	80	1	6	2
+field	anim_motion	70b8d84497d8a0e0	not_sliding_time_thresh	Sk8::PointNegGraphData4	1392	48	1	6	2
+field	anim_motion	71cd7678af2a7a5a	grind_disttocog_speed	EA::Reflection::Float	1816	4	1	6	2
+field	anim_motion	74ea95392d415a5d	crouching_min_height	EA::Reflection::Float	1852	4	1	6	2
+field	anim_motion	7729f2ea8837241e	clamp_gesture_to_antic	EA::Reflection::Bool	1884	1	1	6	0
+field	anim_motion	792c66a0ddc02df7	last_push_out_time	EA::Reflection::Float	1808	4	1	6	2
+field	anim_motion	796a224100aaf608	scale_x_acc	EA::Reflection::Float	1700	4	1	6	2
+field	anim_motion	7ba635807397a509	slide_phys_to_anim_spin	Sk8::PointNegGraphData8	80	80	1	6	2
+field	anim_motion	7e08405145cc275d	pump_blendin	EA::Reflection::Float	1720	4	1	6	2
+field	anim_motion	802c28527ac4cc65	blend_acc_over_frames	Sk8::PointNegGraphData8	800	80	1	6	2
+field	anim_motion	803b5ae19b41b6c8	spin_influence_blendin	EA::Reflection::Float	1668	4	1	6	2
+field	anim_motion	804b5ecec1491fa2	min_grind_disttocog	EA::Reflection::Float	1760	4	1	6	2
+field	anim_motion	81248d4d1a96309a	twist_max_delta	EA::Reflection::Float	1652	4	1	6	2
+field	anim_motion	87c58038a8b9d526	not_sliding_threshold	Sk8::PointNegGraphData4	1440	48	1	6	2
+field	anim_motion	87c7cfb04f54f9da	overide_preland_x	EA::Reflection::Float	1736	4	1	6	2
+field	anim_motion	8df4151accbad2ed	auto_pump_pump_speed	EA::Reflection::Float	1916	4	1	6	2
+field	anim_motion	92229f337755427d	absorption_upforce	Sk8::PointGraphData8	1280	64	1	6	2
+field	anim_motion	982f499ec97735a9	clamp_low_inclusive	EA::Reflection::Float	1872	4	1	6	2
+field	anim_motion	98be256aaafefcd1	offboard_preland_disttocom_vel_multiplier	EA::Reflection::Float	1748	4	1	6	2
+field	anim_motion	99b806770e327a5a	body_tilt_bodyspin_factor	Sk8::PointNegGraphData4	1536	48	1	6	2
+field	anim_motion	9aebec6e5bf425cd	slide_speed_to_lean	Sk8::PointNegGraphData8	0	80	1	6	2
+field	anim_motion	9b4f552598bb121a	auto_pump_standing_thresh	EA::Reflection::Float	1908	4	1	6	2
+field	anim_motion	9e4f06498a1a73ae	spin_map	Sk8::PointGraphData8	1024	64	1	6	2
+field	anim_motion	a1f65bb8c4d1ba8b	clamp_high_inclusive	EA::Reflection::Float	1880	4	1	6	2
+field	anim_motion	a353ce1670d3aa40	manual_clamp_vel	EA::Reflection::Float	1800	4	1	6	2
+field	anim_motion	a40df063c0ac73df	disable_push_brake_at_slope	EA::Reflection::Float	1844	4	1	6	2
+field	anim_motion	a766556a9f24a64b	preland_final_disttocom	EA::Reflection::Float	1724	4	1	6	2
+field	anim_motion	a7c310ed53f89af6	max_grind_disttocog	EA::Reflection::Float	1792	4	1	6	2
+field	anim_motion	aad96305dfecf491	min_goingdown_disttocog	EA::Reflection::Float	1764	4	1	6	2
+field	anim_motion	ae54b965f21bdac0	landingondeck_disttocog	EA::Reflection::Float	1812	4	1	6	2
+field	anim_motion	aed41843fd93af02	manual_clamp_acc	EA::Reflection::Float	1804	4	1	6	2
+field	anim_motion	b52e6ee4f322a9f4	clamp_jump	EA::Reflection::Bool	1876	1	1	6	0
+field	anim_motion	b78a02301f83ab43	lo_air_arm_extend	Sk8::PointNegGraphData4	1488	48	1	6	2
+field	anim_motion	b8cac55c4fdd8cf7	max_bump_mag	EA::Reflection::Float	1796	4	1	6	2
+field	anim_motion	bb24a4a9f92a9e15	CrouchingDebugDisplay	EA::Reflection::Bool	1848	1	1	6	0
+field	anim_motion	bd26094927a0947a	slide_turn_value	EA::Reflection::Float	1680	4	1	6	2
+field	anim_motion	c215e76743ae5d4a	spin_clamp_influence_deltadelta	EA::Reflection::Float	1672	4	1	6	2
+field	anim_motion	c405a27bb4ddbd5e	min_bump_blend_value	EA::Reflection::Float	1772	4	1	6	2
+field	anim_motion	c47d82b1fb49e9d7	new_pump_thresh	EA::Reflection::Float	1752	4	1	6	2
+field	anim_motion	c7e4895c512a8550	pump_prop_blend	EA::Reflection::Float	1708	4	1	6	2
+field	anim_motion	d0c31cb8445c940a	absorption_maxforce	EA::Reflection::Float	1948	4	1	6	2
+field	anim_motion	d2099fe03d6fafbb	MaxCrouchFromDeckAngle	EA::Reflection::Float	1776	4	1	6	2
+field	anim_motion	d2b50fd12925415d	body_tilt_ground_clamp_vel	EA::Reflection::Float	1888	4	1	6	2
+field	anim_motion	d2cf959d06792567	spin_clamp_influence_delta	EA::Reflection::Float	1676	4	1	6	2
+field	anim_motion	dba1abca593a9f9b	auto_pump_intent_mag_start	EA::Reflection::Float	1928	4	1	6	2
+field	anim_motion	dc5b93554f2faebf	crouch_max_ratio	EA::Reflection::Float	1856	4	1	6	2
+field	anim_motion	ddcb6014e96d27e5	auto_pump_crouch_time	EA::Reflection::Float	1936	4	1	6	2
+field	anim_motion	de42e61b3197ee74	min_inair_disttocog	EA::Reflection::Float	1756	4	1	6	2
+field	anim_motion	e0c1407b688858ad	grab_to_air_blend_over_time	Sk8::PointNegGraphData8	400	80	1	6	2
+field	anim_motion	e384db9b3cb5a40d	use_gesture_speed	EA::Reflection::Bool	1636	1	1	6	0
+field	anim_motion	e571887a9967e796	overide_preland_velY	EA::Reflection::Float	1740	4	1	6	2
+field	anim_motion	e7c877e220d6fbc0	body_tilt_air_clamp_acc	EA::Reflection::Float	1900	4	1	6	2
+field	anim_motion	e7f64282c4303a03	overide_preland_landnormthresh	EA::Reflection::Float	1744	4	1	6	2
+field	anim_motion	edacf24bd82db438	takeoff_height_adjust	Sk8::PointGraphData8	960	64	1	6	2
+field	anim_motion	f05644bfb1ef25c6	auto_pump_rise_speed	EA::Reflection::Float	1912	4	1	6	2
+field	anim_motion	f2cdca4243861327	SprintCheckFallPerFrame	EA::Reflection::Float	1660	4	1	6	2
+field	anim_motion	f48202e05619c718	manual_balance	Sk8::PointGraphData8	1216	64	1	6	2
+field	anim_motion	fa94c1bf409104fa	goingup_disttocog_speed	EA::Reflection::Float	1820	4	1	6	2
+field	anim_motion	fff01289f3da3ef6	goingdown_disttocog_speed	EA::Reflection::Float	1824	4	1	6	2
+row	anim_motion	a168897919752875	kickturn	-
+row	anim_motion	36f56d5929a81b66	late_flip	-
+row	anim_motion	ac260b44fa3ca0a4	jumping	-
+row	anim_motion	3d79dab33e8bd2be	hippy_flip	-
+row	anim_motion	995bb00613b8645a	inair_disttocog	-
+row	anim_motion	c6a850a90c100a24	preland	-
+row	anim_motion	9dc4354dbe428a7f	pushing	-
+row	anim_motion	d124e6721b8efc67	power_slide	-
+row	anim_motion	6c431580a70f4281	locomotion	-
+row	anim_motion	5b834c31011879cd	manual	-
+row	anim_motion	dcbade97ca665643	body_spin	-
+row	anim_motion	ddcdc2a88e43a628	body_tilt	-
+row	anim_motion	3fc308e69aea6385	body_flip	-
+row	anim_motion	d40d1dc0353679d7	anim_pump	-
+row	anim_motion	5e223c914f2f5db3	auto_pump	-
+row	anim_motion	3cce4d5548190472	grind_height	-
+row	anim_motion	861925f635314abd	grind_twist	-
+row	anim_motion	41db0c4f82003a15	finger_flip	-
+row	anim_motion	7823ada8e7c896aa	bumps	-
+row	anim_motion	2d5ba8be3ccba8fb	crouching	-
+class	aud_clothing	a867fbe3454326ff	0	0	0
+field	aud_clothing	0a9a9bd1150fe838	Max_Tumble_Speed	EA::Reflection::Float	0	4	1	4	2
+field	aud_clothing	200ab82413e0ff3d	200ab82413e0ff3d	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	2c87053b353d0804	Max_Player_Speed	EA::Reflection::Float	0	4	1	4	2
+field	aud_clothing	468752b0bee65cdb	HippyJumpPower	EA::Reflection::Float	0	4	2	5	2
+field	aud_clothing	58b7803a398e4a3b	Jump_Min_Speed	EA::Reflection::Float	0	4	2	5	2
+field	aud_clothing	616ce02aa10d596f	616ce02aa10d596f	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	65e8997f265a4191	65e8997f265a4191	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	6fd273157742ac4b	6fd273157742ac4b	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	76de6529a45ac896	76de6529a45ac896	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	8aa9f40c9ceabca6	8aa9f40c9ceabca6	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	9913d205d51e5f24	9913d205d51e5f24	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	a3a1bb4e3acd6927	a3a1bb4e3acd6927	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	d86b0a9a844e9468	Min_Player_Speed	EA::Reflection::Int32	0	4	1	4	2
+field	aud_clothing	e12af885d3c3a168	FootStepClothSpeeds	EA::Reflection::Float	0	4	2	5	2
+field	aud_clothing	f0f46ba2d527e511	f0f46ba2d527e511	sk82_cloth_foley	0	4	1	4	2
+field	aud_clothing	fcbafb90598f3b83	fcbafb90598f3b83	sk82_cloth_foley	0	4	1	4	2
+row	aud_clothing	d7edbd362d7d2152	default	-
+type	EA::Reflection::Int32	4
+type	EA::Reflection::UInt32	4
+type	EA::Reflection::Bool	1
+type	EA::Reflection::Float	4
+type	EA::Reflection::Text	4
+type	Attrib::RefSpec	24
+type	Sk8::Audio::eEQChain	4
+type	Sk8::Audio::eMaterialNicotineType	4
+type	Sk8::Audio::Splices::tCollisionSpliceAttribute	32
+type	Sk8::Audio::Splices::tMetalSpliceAttribute	32
+type	Sk8::Audio::tHOMPriority	8
+type	Sk8::AudioSurfaceMap	72
+type	Iris::AnchorID	4
+type	Iris::BlendTypeID	4
+type	Iris::CollisionHint	4
+type	Iris::CompassNorthID	4
+type	Iris::ShotTypeID	4
+type	Iris::TransitionTimeType	4
+type	Sk8::PointGraphData16	128
+type	Sk8::PointGraphData4	32
+type	Sk8::PointGraphData8	64
+type	Sk8::PointNegGraphData16	144
+type	Sk8::PointNegGraphData4	48
+type	Sk8::PointNegGraphData8	80
+type	Sk8::Physics::PhysicsControllerData	16
+type	CellPhone_Rings	4
+type	sk82_cloth_foley	4
+type	DLC_Cartoon_Collisions	4
+type	HOM_Set_1	4
+type	Skate_Collisions	4
+type	Skate_Metal	4
+type	Math::Vector3	16

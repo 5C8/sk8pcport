@@ -1,0 +1,2 @@
+port_fixes/*.patch text eol=lf
+src/port/** text eol=lf

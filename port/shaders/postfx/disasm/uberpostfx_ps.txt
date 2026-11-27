@@ -1,0 +1,83 @@
+// uberPostFX_PS: pixel shader, 126 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   g_adjust_hv_ratio                  f0   count 1  vector float 1x4
+//   g_warp_vignette_power              f1   count 1  vector float 1x4
+//   g_hv_upscaler                      f2   count 1  vector float 1x4
+//   g_vignette_multiplier              f3   count 1  vector float 1x4
+//   g_hv_warp_multiplier               f4   count 1  vector float 1x4
+//   g_GrungeVignette_Radius_Feather    f5   count 1  vector float 1x4
+//   g_GrungeVignette_Center            f6   count 1  vector float 1x4
+//   g_bTint                            f7   count 1  vector float 1x4
+//   g_NoiseOffset1                     f8   count 1  vector float 1x4
+//   g_NoiseModulate1                   f9   count 1  vector float 1x4
+//   g_NoiseBrightness1                 f10  count 1  vector float 1x4
+//   g_NoiseScale1                      f11  count 1  vector float 1x4
+//   g_NoiseDotP1                       f12  count 1  vector float 1x4
+//   g_FinalMatrixR                     f13  count 1  vector float 1x4
+//   g_FinalMatrixG                     f14  count 1  vector float 1x4
+//   g_FinalMatrixB                     f15  count 1  vector float 1x4
+//   screen_texture                     s0   count 1  object sampler2D 1x1
+//   dof_texture                        s1   count 1  object sampler2D 1x1
+//   grunge_texture                     s2   count 1  object sampler2D 1x1
+//   Noise_texture                      s3   count 1  object sampler2D 1x1
+//   tint_texture                       s4   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (0, 0, 0, 0)
+//   c253 = (0, 0, 0, 0)
+//   c254 = (0, 0, 0, 0)
+//   c255 = (0.5, 0, 1, -0.5)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 5, vfetch: 0, samplers used: [0, 1, 2, 3, 4], constants read: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 255]
+
+exec  // addr 5 count 6
+     5: add r0.__zw = r0.xxxy, c255.wwww
+     6: mul r0.__zw = r0.zzzw, c0.xxxy
+     7: dp2add r1.x___ = r0.zwww, r0.zwww, c255.yyyy
+     8: log r1.x___ = abs(r1.x)
+     9: mul r3.xy__ = r1.xxxx, c1.xyyy
+    10: exp r1.x___ = r3.x
+exec  // addr 11 count 6
+    11: mul r1.xy__ = r1.xxxx, c4.xyyy
+    12: mad r0.__zw = r0.zzzw, r1.xxxy, r0.zzzw
+    13: mad r0.__zw = r0.wwwz, c2.yyyx, c255.xxxx
+    14: tfetch2D r2.xyz_ = r0.wz, tf2, FetchValidOnly
+    15: tfetch2D r4.xyz_ = r0.wz, tf1
+    16: tfetch2D r1.xyzw = r0.wz, tf0
+exec  // addr 17 count 6
+    17: add r0.__zw = r0.xxxy, -c6.xxxy
+    18: add r0.__zw = r0.zzzw, r0.zzzw
+    19: add r4.xyz_ = r4.xyzz, -r1.xyzz
+    20: mad r1.xyz_ = r4.xyzz, r1.wwww, r1.xyzz
+    21: dp2add r0.__z_ = r0.zwww, r0.zwww, c255.yyyy
+    22: sqrt r0.__z_ = abs(r0.z)
+exec  // addr 23 count 4
+    23: subsc r0.__z_ = -c5.x, -r0.z
+    24: mul_sat r0.__z_ = r0.zzzz, c5.yyyy
+        exp r0.___w = r3.y
+    25: mad r0.___w = -r0.wwww, c3.xxxx, c255.zzzz
+    26: mul r1.xyz_ = r1.xyzz, r0.wwww
+        setp_gt r0.____ = c7.x
+cexec_pred if p0  // addr 27 count 3
+    27: (p1) subsc r1.x___ = c255.z, r1.x
+    28: (p1) tfetch3D r1.xyz_ = r1.yxz, tf4, FetchValidOnly
+    29: nop
+exec  // addr 30 count 2
+    30: mad r0.xy__ = r0.yxxx, c11.yxxx, c8.yxxx
+    31: tfetch2D r3.xyzw = r0.yx, tf3, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 32 count 6
+    32: mul_sat r2.xyz_ = r0.zzzz, r2.xyzz
+    33: dp4 r0.x___ = r3.wzxy, c12.wzxy
+    34: mad r0.xyz_ = r0.xxxx, c9.xyzz, c10.xyzz
+    35: add r2.xyz_ = -r2.xyzz, c255.zzzz
+    36: mul r1.xyz_ = r2.xyzz, r1.xyzz
+    37: mul r0.xyz_ = r1.xyzz, r0.xyzz
+        maxs r0.___w = c255.zz
+exece  // addr 38 count 3
+    38: dp4 oC0.x___ = c13.zxyw, r0.zxyw
+        oC0._yz_ = 0
+        oC0.___w = 1
+    39: dp4 oC0._y__ = c14.zxyw, r0.zxyw
+    40: dp4 oC0.__z_ = c15.zxyw, r0.zxyw
+cnop

@@ -1,0 +1,26 @@
+--- a/inc/obshared/entity/actiongraphinputlistener.h
++++ b/inc/obshared/entity/actiongraphinputlistener.h
+@@ -32,7 +32,9 @@
+ 
+ namespace Sk8 { namespace OB {
+ 
++#if defined(SK3_GUEST)   // mod: Skate 1's Sk8::Intents / Sk8::Input::InputSK8 (an OB:: forward declaration would be another type)
+ class Intents;
++#endif
+ 
+ namespace Physics { using namespace ::Sk8::Physics;
+ 
+@@ -40,11 +42,13 @@
+ 
+ } // namespace Physics
+ 
++#if defined(SK3_GUEST)
+ namespace Input { using namespace ::Sk8::Input;
+ 
+ class InputSK8;
+ 
+ } // namespace Input
++#endif
+ 
+ // Sk8::Actor (GetPhysOut, GetInputDisableFlags): entity/actor.h.
+ 

@@ -1,0 +1,22 @@
+// Variance_HBlur_0_PS: pixel shader, 21 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sourceSampler                      s0   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (0, 0, 0, 0)
+//   c253 = (0, 0, 0, 0)
+//   c254 = (5.96046519e-08, 0.00390625047, 1.52587909e-05, 0.5)
+//   c255 = (255, 0, 0, 0)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 1, vfetch: 0, samplers used: [0], constants read: [254, 255]
+
+exec  // addr 2 count 1
+     2: tfetch2D r0.xyzw = r0.xy, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exece  // addr 3 count 3
+     3: mad r1.xyz_ = r0.wxyy, c255.xxxx, c254.wwww
+     4: floor r1.xyz_ = r1.xyzz
+     5: dp3 oC0.x___ = r1.zxyy, c254.xyzz
+        maxs oC0._y__ = r0.zz
+        oC0.__zw = 0
+cnop

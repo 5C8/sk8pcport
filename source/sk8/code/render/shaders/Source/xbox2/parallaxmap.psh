@@ -1,0 +1,154 @@
+#include "environment_defines.h"
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+float4 tex_samples;
+
+sampler height;
+sampler diffuse;
+sampler normal;
+sampler specular;
+  
+struct PS_INPUT
+{
+	float4 texCoord          : TEXCOORD0;
+	float3 vLightTS          : TEXCOORD1;   // light vector in tangent space, denormalized
+	float3 vViewTS           : TEXCOORD2;   // view vector in tangent space, denormalized
+	float2 vParallaxOffsetTS : TEXCOORD3;   // Parallax offset vector in tangent space
+	float3 vNormalWS         : TEXCOORD4;   // Normal vector in world space
+	float3 vViewWS           : TEXCOORD5;   // View vector in world space 
+	float2 Fog				 : TEXCOORD8; 
+};
+float4 main( PS_INPUT In ) : COLOR               
+{
+	return float4(1,0,0,1);
+	
+/*
+   half3 vViewTS   = In.vViewTS;
+   half3 vViewWS   = In.vViewWS;
+   half3 vLightTS  = In.vLightTS;
+   half3 vNormalWS = In.vNormalWS;
+     
+   half4 cResultColor = half4( 0, 0, 0, 1 );
+
+   // Adaptive in-shader level-of-detail system implementation. Compute the 
+   // current mip level explicitly in the pixel shader and use this information 
+   // to transition between different levels of detail from the full effect to 
+   // simple normal mapping. 
+   
+   // Compute the current gradients:
+   half2 texCoord = In.texCoord.xy;
+   half2 fTexCoordsPerSize = texCoord;// * g_vTextureDims;
+
+   // Compute all 4 derivatives in x and y in a single instruction to optimize:
+   half2 dxSize, dySize;
+   half2 dx, dy;
+
+   half4( dxSize, dx ) = ddx( half4( fTexCoordsPerSize, texCoord ) );
+   half4( dySize, dy ) = ddy( half4( fTexCoordsPerSize, texCoord ) );
+   //dx = ddx( texCoord );
+   //dy = ddy( texCoord );
+           
+                  
+      half2 texSample = In.texCoord; 
+      half interpolator = abs(dot( normalize(vViewWS), normalize(vNormalWS )));
+      int nNumSteps = (int) lerp( tex_samples.x, tex_samples.y, interpolator);
+      half fCurrHeight = 0.0;
+      half fStepSize   = 1.0 / (half) nNumSteps;
+      half fPrevHeight = 1.0;
+      half fNextHeight = 0.0;
+
+      int    nStepIndex = 0;
+      bool   bCondition = true;
+
+      half2 vTexOffsetPerStep = fStepSize * In.vParallaxOffsetTS;
+      half2 vTexCurrentOffset = In.texCoord.xy;
+      half  fCurrentBound     = 1.0;
+      half  fParallaxAmount   = 0.0;
+
+      half2 pt1 = 0;
+      half2 pt2 = 0;
+       
+      half2 texOffset2 = 0;
+
+      while ( nStepIndex < nNumSteps ) 
+	{
+		vTexCurrentOffset -= vTexOffsetPerStep;
+
+		// Sample height map which in this case is stored in the alpha channel of the normal map:
+		fCurrHeight = tex2D( height, vTexCurrentOffset, dx, dy ).r;
+
+		fCurrentBound -= fStepSize;
+
+		if ( fCurrHeight > fCurrentBound ) 
+		{   
+			pt1 = half2( fCurrentBound, fCurrHeight );
+			pt2 = half2( fCurrentBound + fStepSize, fPrevHeight );
+
+			texOffset2 = vTexCurrentOffset - vTexOffsetPerStep;
+
+			nStepIndex = nNumSteps + 1;
+			fPrevHeight = fCurrHeight;
+		}
+		else
+		{
+			nStepIndex++;
+			fPrevHeight = fCurrHeight;
+		}
+	}   
+
+	half fDelta2 = pt2.x - pt2.y;
+	half fDelta1 = pt1.x - pt1.y;
+
+	half fDenominator = fDelta2 - fDelta1;
+      
+      // SM 3.0 requires a check for divide by zero, since that operation will generate
+      // an 'Inf' number instead of 0, as previous models (conveniently) did:
+	if ( fDenominator == 0.0f )
+	{
+		fParallaxAmount = 0.0f;
+	}
+	else
+	{
+		fParallaxAmount = (pt1.x * fDelta2 - pt2.x * fDelta1 ) / fDenominator;
+	}
+
+	half2 vParallaxOffset = In.vParallaxOffsetTS * (1 - fParallaxAmount );
+
+	// The computed texture offset for the displaced point on the pseudo-extruded surface:
+	texSample = texCoord - vParallaxOffset;
+
+	half4	cDiffuse      = GetDiffuseTexture( diffuse,  texSample ) * GetPalette_NoMask();
+	half 	cSpecularMask = tex2D( specular, texSample );
+	half3	cNormal       = tex2D( normal,   texSample );
+	
+#ifdef SHADOWMAPNEW	
+	half shadow_inv_lerp = CalculateVarianceShadowFactor(float3(In.LightPos.xyz), 0, vNormalWS);	
+	half4 cLightMap = GetShadowedLightMap(In.LightPos.zw, shadow_color.x, shadow_inv_lerp);
+#else
+	half4 cLightMap = GetLightMap( In.LightPos.zw );
+#endif	
+
+	half3	vNormal		= normalize( 2.0f * cNormal - 1.0f);
+
+	half kd = HackDiffuse_NDotL(vNormal, cLightMap.x);
+	half4 vDiffuse = cDiffuse * (cLightMap + kd);
+	half4 fspec =GetSpecularLighting_TangentSpace(vNormal, normalize(vViewTS), normalize(vLightTS), cSpecularMask,cLightMap);
+	
+
+#ifdef SHADOWMAPOLD
+	half shadow;
+
+	ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	half4 outcol = (ambient_color + vDiffuse + fspec)*MakeShadowColor(shadow);
+#else
+	half4 outcol = (ambient_color + vDiffuse + fspec);
+#endif	// SHADOWMAPOLD
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(kd, kd, kd, 1.0), fspec, cLightMap, outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(cNormal, 1), half4(cSpecularMask.xxx, 1), outcol);
+#endif
+	return PS_Fog_Bloom_Tone(outcol, In.Fog);
+	*/
+}                                             

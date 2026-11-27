@@ -1,0 +1,31 @@
+--- a/inc/state/motiongraph_lanee_anim.h
++++ b/inc/state/motiongraph_lanee_anim.h
+@@ -31,7 +31,9 @@
+ #include "state/statecontext.h"
+ #include "state/skaterintentnames_offboard.h"
+ #include "xcore/impl/assert.h"
++#if defined(SK3_GUEST)
+ #include "andale/treenodes/animation.h"   // Andale::Animation (lane E2)
++#endif
+ 
+ class IAttributeMap;
+ 
+@@ -59,6 +61,10 @@
+ 
+ } } // namespace Sk8
+ 
++#if !defined(SK3_GUEST)
++// mod (native): the sk83 interfaces as views of Skate 1's (graph/sk83_anim_iface.h)
++#include "graph/sk83_anim_iface.h"
++#else
+ // --------------------------------------------------------------------------------------------
+ // Andale (sk83 anim library) interfaces: slots of the ChannelAnimatable object vtables
+ // (IAnimatable part 0x8235A600 = [36] of 0x8235A570, IChannelAnimatable part 0x8235A5B8 = [18]).
+@@ -276,6 +282,7 @@
+ 
+ } // namespace Skater
+ } } // namespace Sk8
++#endif // !SK3_GUEST
+ 
+ // --------------------------------------------------------------------------------------------
+ // The sk83 IAttributeMap the factory passes to constructors (slot order differs from Skate 1's

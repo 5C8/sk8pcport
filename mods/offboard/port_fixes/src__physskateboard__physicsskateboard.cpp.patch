@@ -1,0 +1,13 @@
+--- a/src/physskateboard/physicsskateboard.cpp
++++ b/src/physskateboard/physicsskateboard.cpp
+@@ -36,7 +36,9 @@
+     SkateboardBody *body = mSkateboardBody;
+     body->mControlFlags = body->mControlFlags | 0x80;
+     // the deck part's (6) rigid body inertia; fmuls by 0x426FFFFF (59.999996)
+-    body->GetAssembly()->Part(6).GetBody()->GetInertia()->SetAngularDrag((float)kFreeSkateboardAngularDamping * 0x1.dffffep+5f);
++    // PORT-FIX: sk83's rwphysics takes the angular drag per second (x 60 here, scaled by the step time when applied);
++    // Skate 1's (5.01) applies it per step as (1 - drag) and asserts drag <= 1, so it gets the per-step value.
++    body->GetAssembly()->Part(6).GetBody()->GetInertia()->SetAngularDrag((float)kFreeSkateboardAngularDamping);
+     body->SetUpFreeCollision();
+     mSkateboardBody->EnableCollisionVolumes();
+ }

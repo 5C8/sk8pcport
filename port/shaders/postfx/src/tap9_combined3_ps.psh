@@ -1,0 +1,23 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+
+row_major float4x4 sampleOffsets4x4_1;  // taps 0-3, one per row: xy = uv offset, z = weight
+row_major float4x4 sampleOffsets4x4_2;  // taps 4-7
+float4 sampleOffsets4_1;                // tap 8
+float4 g_BloomMultiply;                 // x: scale of the blurred scene_texture, y: scale of scene_texture2
+sampler scene_texture;
+sampler scene_texture2;
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    float4 c = tex2D(scene_texture, uv + sampleOffsets4x4_1[0].xy) * sampleOffsets4x4_1[0].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_1[1].xy) * sampleOffsets4x4_1[1].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_1[2].xy) * sampleOffsets4x4_1[2].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_1[3].xy) * sampleOffsets4x4_1[3].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_2[0].xy) * sampleOffsets4x4_2[0].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_2[1].xy) * sampleOffsets4x4_2[1].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_2[2].xy) * sampleOffsets4x4_2[2].z
+             + tex2D(scene_texture, uv + sampleOffsets4x4_2[3].xy) * sampleOffsets4x4_2[3].z
+             + tex2D(scene_texture, uv + sampleOffsets4_1.xy) * sampleOffsets4_1.z;
+    return saturate(c * g_BloomMultiply.x + tex2D(scene_texture2, uv) * g_BloomMultiply.y);
+}

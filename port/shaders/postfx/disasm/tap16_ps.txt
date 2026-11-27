@@ -1,0 +1,79 @@
+// tap16_PS: pixel shader, 153 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sampleOffsets_1                    f0   count 4  matrix_rows float 4x4
+//   sampleOffsets_2                    f4   count 4  matrix_rows float 4x4
+//   sampleOffsets_3                    f8   count 4  matrix_rows float 4x4
+//   sampleOffsets_4                    f12  count 4  matrix_rows float 4x4
+//   scene_texture                      s0   count 1  object sampler2D 1x1
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 16, vfetch: 0, samplers used: [0], constants read: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+
+exec  // addr 5 count 6
+     5: add r0.__zw = r0.yyyx, c15.yyyx
+     6: add r15.xy__ = r0.yxxx, c14.yxxx
+        maxs r0.____ = r0.yy
+     7: add r13.xy__ = r0.yxxx, c12.yxxx
+        adds_prev r14.x___ = c13.y
+     8: add r12.xy__ = r0.yxxx, c11.yxxx
+        maxs r0.____ = r0.xx
+     9: add r11.xy__ = r0.yxxx, c10.yxxx
+        adds_prev r14._y__ = c13.x
+    10: add r10.xy__ = r0.yxxx, c9.yxxx
+        maxs r0.____ = r0.yy
+exec  // addr 11 count 6
+    11: add r8.xy__ = r0.yxxx, c7.yxxx
+        adds_prev r9.x___ = c8.y
+    12: add r7.xy__ = r0.yxxx, c6.yxxx
+        maxs r0.____ = r0.xx
+    13: add r6.xy__ = r0.yxxx, c5.yxxx
+        adds_prev r9._y__ = c8.x
+    14: add r5.xy__ = r0.yxxx, c4.yxxx
+        maxs r0.____ = r0.yy
+    15: add r3.xy__ = r0.yxxx, c2.yxxx
+        adds_prev r4.x___ = c3.y
+    16: add r2.xy__ = r0.yxxx, c1.yxxx
+        maxs r0.____ = r0.xx
+exec  // addr 17 count 6
+    17: add r0.xy__ = r0.yxxx, c0.yxxx
+        adds_prev r4._y__ = c3.x
+    18: tfetch2D r1.xyz_ = r0.yx, tf0, FetchValidOnly
+    19: tfetch2D r2.xyz_ = r2.yx, tf0, FetchValidOnly
+    20: tfetch2D r3.xyz_ = r3.yx, tf0, FetchValidOnly
+    21: tfetch2D r4.xyz_ = r4.yx, tf0, FetchValidOnly
+    22: tfetch2D r5.xyz_ = r5.yx, tf0, FetchValidOnly
+exec  // addr 23 count 6
+    23: tfetch2D r6.xyz_ = r6.yx, tf0, FetchValidOnly
+    24: tfetch2D r7.xyz_ = r7.yx, tf0, FetchValidOnly
+    25: tfetch2D r8.xyz_ = r8.yx, tf0, FetchValidOnly
+    26: tfetch2D r9.xyz_ = r9.yx, tf0, FetchValidOnly
+    27: tfetch2D r10.xyz_ = r10.yx, tf0, FetchValidOnly
+    28: tfetch2D r11.xyz_ = r11.yx, tf0, FetchValidOnly
+exec  // addr 29 count 5
+    29: tfetch2D r12.xyz_ = r12.yx, tf0, FetchValidOnly
+    30: tfetch2D r13.xyz_ = r13.yx, tf0, FetchValidOnly
+    31: tfetch2D r14.xyz_ = r14.yx, tf0, FetchValidOnly
+    32: tfetch2D r15.xyz_ = r15.yx, tf0, FetchValidOnly
+    33: tfetch2D r0.xyz_ = r0.wz, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 34 count 6
+    34: mul r0.xyz_ = r0.xyzz, c15.zzzz
+    35: mad r0.xyz_ = r15.zyxx, c14.zzzz, r0.zyxx
+    36: mad r0.xyz_ = r14.xyzz, c13.zzzz, r0.zyxx
+    37: mad r0.xyz_ = r13.xyzz, c12.zzzz, r0.xyzz
+    38: mad r0.xyz_ = r12.xyzz, c11.zzzz, r0.xyzz
+    39: mad r0.xyz_ = r11.xyzz, c10.zzzz, r0.xyzz
+exec  // addr 40 count 6
+    40: mad r0.xyz_ = r10.xyzz, c9.zzzz, r0.xyzz
+    41: mad r0.xyz_ = r9.xyzz, c8.zzzz, r0.xyzz
+    42: mad r0.xyz_ = r8.xyzz, c7.zzzz, r0.xyzz
+    43: mad r0.xyz_ = r7.xyzz, c6.zzzz, r0.xyzz
+    44: mad r0.xyz_ = r6.xyzz, c5.zzzz, r0.xyzz
+    45: mad r0.xyz_ = r5.xyzz, c4.zzzz, r0.xyzz
+exece  // addr 46 count 4
+    46: mad r0.xyz_ = r4.xyzz, c3.zzzz, r0.xyzz
+    47: mad r0.xyz_ = r3.xyzz, c2.zzzz, r0.xyzz
+    48: mad r0.xyz_ = r2.xyzz, c1.zzzz, r0.xyzz
+    49: mad oC0.xyz_ = r1.xyzz, c0.zzzz, r0.xyzz
+        oC0.___w = 1
+cnop

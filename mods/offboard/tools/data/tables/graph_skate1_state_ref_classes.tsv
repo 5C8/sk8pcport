@@ -1,0 +1,7 @@
+# Code-derived table of the OffBoard graph build (graph_tables.py --write); do not edit by hand.
+# Origin: Skate1PC source/sk8: registered classes that resolve a key with ->Find(m*Name.c_str())
+# Program-code names only (no EA game data): the build reads this instead of scanning sources.
+kind	name	key
+condition	currentstate	state
+condition	instatefortime	state
+condition	laststate	state

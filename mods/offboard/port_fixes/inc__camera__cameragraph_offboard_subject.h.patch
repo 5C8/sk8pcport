@@ -1,0 +1,55 @@
+--- a/inc/camera/cameragraph_offboard_subject.h
++++ b/inc/camera/cameragraph_offboard_subject.h
+@@ -15,6 +15,7 @@
+ 
+ #include "sk3_config.h"
+ 
++#if defined(SK3_GUEST)
+ namespace Iris {
+ 
+ /// Stop-gap: the getters of Iris::Subject these conditions call (vtable 0x82438FB8). Names inferred.
+@@ -56,5 +57,44 @@
+ } // namespace Camera
+ } } // namespace Sk8
+ 
++#else
++// mod (native): Skate 1's camera has no Iris::Subject with these flags. The subject is a value the mod fills from the
++// followed skater's PhysOut when a condition asks (graph/camera_subject.cpp), i.e. the same fields 0x830EDB10 reads,
++// as the comment above allows ("the port can ... read the same PhysOut fields directly").
++namespace Sk8 {
++namespace Camera {
++class GameCameraController;
++}
++}
++namespace Iris {
++class Subject
++{
++public:
++    bool mIsOffboardCategory;   // +0x2A0 category OffBoard (mod states 800..803)
++    bool mIsBipedAir;           // +0x2A1 state BIPED_AIR (801)
++    bool mIsAnimOffboard;       // +0x2A2 PhysOut_Animation +0xA0 (not in the mod's view: false)
++    bool mIsHippyJumping;       // +0x2A5 PhysOut_Ground +0x142
++    bool mIsHippyHurdling;      // +0x2A6 PhysOut_OffBoard +0x10B
++    bool mIsRunningOut;         // +0x2A8 (sk83 writer not found): PhysOut_Animation mRunningOut
++    bool mIsMovingObject;       // +0x2A9 state OFFBOARD_PUSHING (802)
++    bool mIsDroppingIn;         // +0x2AE PhysOut_Intents +0x3F: the view's PhysOut_Grinds mIsDroppingIn
++    const bool *GetIsOffboardCategory() const { return &mIsOffboardCategory; }
++    const bool *GetIsBipedAir() const { return &mIsBipedAir; }
++    const bool *GetIsAnimOffboard() const { return &mIsAnimOffboard; }
++    const bool *GetIsHippyJumping() const { return &mIsHippyJumping; }
++    const bool *GetIsHippyHurdling() const { return &mIsHippyHurdling; }
++    const bool *GetIsRunningOut() const { return &mIsRunningOut; }
++    const bool *GetIsMovingObject() const { return &mIsMovingObject; }
++    const bool *GetIsDroppingIn() const { return &mIsDroppingIn; }
++};
++} // namespace Iris
++namespace Sk8 { namespace OB {
++namespace Camera { using namespace ::Sk8::Camera;
++/// The subject flags of the skater the controller follows (all false for a NULL controller or an unknown skater).
++const Iris::Subject *SubjectOf(const ::Sk8::Camera::GameCameraController *controller);
++} // namespace Camera
++} } // namespace Sk8
++#endif
++
+ #endif // CAMERA_CAMERAGRAPH_OFFBOARD_SUBJECT_H
+ 

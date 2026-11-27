@@ -1,0 +1,51 @@
+#include "character_defines.h"
+
+sampler diffuse;
+sampler normal;
+
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{
+	half4	cDiffuse  = tex2D( diffuse,  In.UV.xy );
+
+	GetLightConstants(DoSunLighting(half4(In.vPos,1)));	
+	
+	half4 ir = CalculateIrradiance(half4(In.vNormal, 1.0), irradiance);
+	ir.w = 1;
+	half	fNdotKL = max(0, dot(In.vNormal, key_light_direction));
+	half4	d_key_light = fNdotKL * key_light_color * light_intensities.x;
+	
+	half	fNdotSL = max(0, dot(In.vNormal, sec_light_direction));
+	half4	d_sec_light = fNdotSL * sec_light_color * light_intensities.y;
+
+  	half3  vViewDir = normalize(vViewPos - In.vPos);
+	half4	fill_light = GetFillLight(In.vNormal);
+	half4	rim_light = GetRimLight(In.vNormal, vViewDir, vLightDir);
+#ifdef SHADOWMAP
+	half shadow;
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels.y   * diffuse_tint * diffuse_tint.w //diffuse
+			)*MakeShadowColor(shadow);
+	outcol.w = cDiffuse.w;
+#else
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels.y   * diffuse_tint * diffuse_tint.w  //diffuse
+			);
+	outcol.w = cDiffuse.w;
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0,0,0, 1), half4(0,0,0, 1), half4(0,0,0, 1), half4(0,0,0, 1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 	
+#endif
+    outcol.a = ghostfactor.x;
+    return PS_Fog_Tone(outcol, In.Fog);
+}                                             

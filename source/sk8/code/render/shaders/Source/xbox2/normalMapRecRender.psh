@@ -1,0 +1,41 @@
+ #include "demo_shadow.hlsl"
+ #include "common_defines.h"
+#include "textures.hlsl"
+
+float3	vViewDir;
+
+                                             
+float4 main( VS_OUT_COLOR_N_LIGHT_UV_SHADOW In ) : COLOR
+{                                             
+//	half shadow = 1.0f;
+//	ShadowHard_PS(	In.vTexShadow,
+//					half3( 0.0f, 0.0f, 0.0f ),
+//					-vLightPos,
+//					shadow );
+//	return In.Color*saturate(shadow+0.5);
+
+	half4	vTexDiffuse  = tex2D( diffuseTexture,  In.UV ),
+			vTexNormal   = tex2D( normalTexture,   In.UV ),
+			vTexSpecular = tex2D( specularTexture, In.UV ),
+			vTexLightMap = tex2D( lightMapTexture, In.UV );
+			
+	half3	vNormal		= 2.0f * vTexNormal.xyz - 1.0f,
+			vReflect	= reflect( In.vLight, vNormal );
+
+	half	fSpecular	= saturate(dot(vReflect, vViewDir)),
+			fSpecPower	= pow( fSpecular, vTexSpecular.x ),
+			fNDotL		= saturate( dot( vNormal, In.vLight ) ),
+			fAmbient	= 0.2f,
+			fSpec		= 1.0f;
+
+	half4	vAmbient	= fAmbient * In.Color,
+//			vDiffuse	= fNDotL * vTexDiffuse * vTexLightMap,
+//			vSpecular	= vTexSpecular;
+			vDiffuse	= fNDotL * vTexLightMap,
+			vSpecular	= vTexSpecular * fSpecPower * fSpec;
+			
+	half4 outcol = vDiffuse;
+    return PS_Fog_Bloom_Tone(outcol, In.Fog);
+//	return vDiffuse + vSpecular;
+//	return vAmbient + vDiffuse + vSpecular;
+}

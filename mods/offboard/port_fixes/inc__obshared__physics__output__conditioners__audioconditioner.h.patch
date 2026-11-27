@@ -1,0 +1,37 @@
+--- a/inc/obshared/physics/output/conditioners/audioconditioner.h
++++ b/inc/obshared/physics/output/conditioners/audioconditioner.h
+@@ -23,12 +23,18 @@
+ struct PhysOut;
+ 
+ /// sk83 layout of the members UpdateFeet uses (Skate 2 names; sk83 = Skate 2 + 0x10 from here on).
++/// PORT-FIX: in the Skate 1 mod this is not Skate 1's conditioner (which has none of these members) but the
++/// OffBoard part of sk83's, one per player, owned by the mod's audio glue (src/audio/offboard_audio.cpp), which
++/// points mPhysOut at the player's sk83 PhysOut view and runs UpdateFeet from the H12 FillPhysOut hook. The sk83
++/// pad before the members is dropped (no vptr natively; nothing else of the class is used).
+ class PhysOutConditioner_Audio
+ {
+ public:
+     SK3_VPTR
+     SK3_F(PhysOut *) mPhysOut;                                      // +0x004 (IPhysOutConditioner)
++#if defined(SK3_GUEST)
+     unsigned char mPad_008[0x2C0 - 0x8];
++#endif
+     SK3_F(rw::math::vpu::Vector3) mLastLeftFootGroundPos;           // +0x2C0
+     SK3_F(rw::math::vpu::Vector3) mLastRightFootGroundPos;          // +0x2D0
+     SK3_F(unsigned short) mLeftFootSurfaceIDOffBoard;               // +0x2E0
+@@ -41,6 +47,15 @@
+     SK3_F(bool) mIsRightFootOnStairs;                               // +0x2E9
+ 
+     void UpdateFeet();
++
++    // PORT-FIX: sk83 zeroes the members in the conditioner's ctor (not decompiled); the mod's owner needs one.
++    PhysOutConditioner_Audio()
++        : mPhysOut(NULL), mLastLeftFootGroundPos(0.0f, 0.0f, 0.0f), mLastRightFootGroundPos(0.0f, 0.0f, 0.0f),
++          mLeftFootSurfaceIDOffBoard(0), mRightFootSurfaceIDOffBoard(0), mIsLeftFootTouching(false),
++          mWasLeftFootTouching(false), mIsRightFootTouching(false), mWasRightFootTouching(false),
++          mIsLeftFootOnStairs(false), mIsRightFootOnStairs(false)
++    {
++    }
+ };
+ SK3_CHECK_OFFSET(PhysOutConditioner_Audio, mPhysOut, 0x4);
+ SK3_CHECK_OFFSET(PhysOutConditioner_Audio, mLastLeftFootGroundPos, 0x2C0);

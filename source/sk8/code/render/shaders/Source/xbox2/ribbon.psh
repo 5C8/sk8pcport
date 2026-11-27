@@ -1,0 +1,25 @@
+#include "common_defines.h"
+
+sampler diffuse;
+sampler transparent;
+
+struct VS_OUT0
+{
+	float4 Pos				: POSITION;
+	float4 Color			: COLOR;
+	float4 UV01				: TEXCOORD0;
+	float2 Fog				: TEXCOORD1;
+};   
+float4 mTimer;
+float4 color3d;                             
+float4 main( VS_OUT0 In ) : COLOR               
+{
+	float time = -In.UV01.w/20.0;
+	if (mTimer.x < time) clip(-1);
+	float4	cDiffuse =  tex2D(diffuse,  In.UV01.xy );
+	float4	cTransparent =  tex2D(transparent,  In.UV01.xy );
+	float4 vColor = (color3d + In.Color) * cDiffuse ;
+    float4 outcol =(ambient_color + vColor);
+	outcol.w = cTransparent.a * mTimer.y;
+    return PS_Fog_Tone(outcol, In.Fog);
+}                             

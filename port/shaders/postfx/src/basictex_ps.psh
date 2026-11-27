@@ -1,0 +1,9 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+
+sampler BaseTexture;
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    return tex2D(BaseTexture, uv);
+}

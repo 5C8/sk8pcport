@@ -1,0 +1,131 @@
+--- a/src/physskeleton/physicsskeleton.cpp
++++ b/src/physskeleton/physicsskeleton.cpp
+@@ -74,20 +74,9 @@
+ 
+ // ---- declarations of the external classes this file calls (sk83 layouts, members used here) ----
+ 
+-/// Skate 2 AnimOutPhysIn (sk83 offsets).
+-struct AnimOutPhysIn
+-{
+-    SK3_F(Matrix44Affine *) poseBuffer;                 // +0x000 (Skate 2 0x000)
+-    SK3_F(Matrix44Affine *) localPoseBuffer;            // +0x004 (Skate 2 0x004)
+-    unsigned char mPad_008[0x2A30 - 0x008];
+-    SK3_F(unsigned int) mNumFramesAirDismountRevert;    // +0x2A30 (Skate 2 0x2A20)
+-    unsigned char mPad_2A34[0x2AB4 - 0x2A34];
+-    SK3_F(unsigned int) mFlags;                         // +0x2AB4 bit 28 mIsDoingAirDismountRevert (Skate 2 word 0x2AA0 bit 28)
+-
+-    bool IsDoingAirDismountRevert() const { return (mFlags & 0x10000000u) != 0; }
+-};
+-SK3_CHECK_OFFSET(AnimOutPhysIn, mNumFramesAirDismountRevert, 0x2A30);
+-SK3_CHECK_OFFSET(AnimOutPhysIn, mFlags, 0x2AB4);
++// PORT-FIX: the decomp's local sk83-layout AnimOutPhysIn (poseBuffer, localPoseBuffer, mNumFramesAirDismountRevert
++// +0x2A30, flag word +0x2AB4) is the mod's view of Skate 1's AnimOutPhysIn + the anim side channel
++// (glue/ob_skeleton.h AnimOutPhysIn): same member names, so the bodies below are unchanged.
+ 
+ 
+ 
+@@ -489,12 +478,12 @@
+ {
+     SK3_NESTED_FRAME(0x82E8CE90);
+     SkeletonBody *body = mSkeletonBody;
+-    SkeletonBodyDriveTable *table = body->mDriveTable;
+-    table->mMode = 3;
+-    SkeletonBodyDriveEntry *entry = table->mEntries;
+-    SkeletonBodyDriveEntry *end = entry + table->mCount;   // count * 3 << 5
+-    for (; entry != end; ++entry)
+-        entry->mType = 3;
++    // PORT-FIX: sk83 writes the assembly's group word (+0x18) and every part's group (+0x5C, 0x60 stride) directly;
++    // Skate 1's rw keeps the group on the assembly and on each part's volume (AssemblyView / PartView, glue/ob_skeleton.h).
++    body->GetAssembly().SetGroup(3);
++    const int numParts = (int)body->GetAssembly()->GetNumParts();
++    for (int part = 0; part != numParts; ++part)
++        body->GetAssembly().Part(part).SetGroup(3);
+     body->ApplyOffBoardCollisionGroups(true);
+     mSkeletonProxyVolumeEnabled = true;
+     mSkeletonBody->SetUpNoCollision(3);
+@@ -571,7 +560,7 @@
+ {
+     SK3_NESTED_FRAME(0x82E91700);
+     UpdateSkateRootTransform();
+-    UpdateProxyTransform(proxyCentre);
++    UpdateProxyTransform(proxyCentre, 0.24f);   // RETAIL (default.xex TU UpdateOffBoard 0x82BDE060): proxy height 0.24
+     Matrix44Affine root = rootTransform;
+     if (mProcessedPhysIn->GetFlag(kPPI_mAnimIsMirrored))
+     {
+@@ -617,6 +606,76 @@
+     GeneralUpdate();
+     mReckoning->UpdateGrindStates(mAnimToWorldTransform.yAxis, mProcessedPhysIn->mDeckTransform.zAxis, 0.5f, true);
+     mNextTrajectoryTransform = Identity3x3();
++}
++
++/**
++  \brief Known-air root update: on the first call after an off-board root update (mAnimToWorldTransformValid) the
++         root offset K = anim-to-world * inverse(reckoning transform) is taken (and the flag cleared); every call the
++         rotation is K * reckoning transform (K turned by the air dismount revert step first while reverting), placed
++         so that the anim centre of mass sits on comPos, orthonormalised, and its inverse.
++         So the root follows the reckoning, which the air states turn towards the predicted landing normal (Skate 1
++         PhysicsAir / KnownAir: Reckoning::UpdateAirStates) and spin: the board, posed from the root, aligns to the
++         landing as it does in an air on the board.
++  \param comPos  World centre of mass.
++*/
++// 0x82E752F0 (sk83_na_m); retail 0x82BDE7B8 (same code; flag +16417, reckoning +16424)
++// sk82: none
++// STATUS: written from the listing (session 32)
++void Skeleton::UpdateRootTransformsKnownAir(const Vector3 &comPos)
++{
++    if (mAnimToWorldTransformValid)
++    {
++        // K = A * inverse(R) (transpose of R's rotation, -R.w turned; all vmaddfp). The binary also zeroes +0x30C0,
++        // which no OffBoard code reads.
++        const Matrix44Affine reckoning = mReckoning->GetTransform();
++        mKnownAirRootOffset = mAnimToWorldTransform * rw::math::vpu::InverseOfMatrixWithOrthonormal3x3(reckoning);
++        mAnimToWorldTransformValid = false;
++    }
++    if (mAnimOutPhysIn->IsDoingAirDismountRevert())
++    {
++        // pi / frames about y, negated unless mirrored; K = OrthoNormalizeRotation(rotation * K)
++        const float step = 3.1415927f / (float)mAnimOutPhysIn->mNumFramesAirDismountRevert;
++        const Matrix44Affine rotation = RotationY(VecFloat(mProcessedPhysIn->GetFlag(kPPI_mAnimIsMirrored) ? step : -step));
++        const Matrix44Affine turned = rotation * mKnownAirRootOffset;
++        mKnownAirRootOffset = Math::OrthoNormalizeRotation(turned);
++    }
++    const Matrix44Affine reckoning = mReckoning->GetTransform();
++    mAnimToWorldTransform = mKnownAirRootOffset * reckoning;
++    const Vector3 comInAnimWorldSpace = rw::math::vpu::TransformVector(mCentreOfMassAnim, Matrix44Affine(mAnimToWorldTransform));
++    mAnimToWorldTransform.wAxis = comPos - comInAnimWorldSpace;
++    const Matrix44Affine placed = mAnimToWorldTransform;
++    mAnimToWorldTransform = Math::OrthoNormalizeRotation(placed);
++    mWorldToAnimTransform = rw::math::vpu::InverseOfMatrixWithOrthonormal3x3(mAnimToWorldTransform);
++}
++
++/**
++  \brief Known-air skeleton update (sk83 PhysState_PhysicsAir::Update after a mount, flag +173, and KnownAir): the
++         known-air root around comPos, the board orientation from the animation, the board animated and targeted to
++         its animated position, the skate root at the board, the proxy, the predicted board position, the general
++         update. No Reckoning::UpdateGrindStates (the off-board root updates have it): in the air the air states own
++         the reckoning.
++  \param processedPhysIn  Gets the board orientation.
++  \param comPos           World centre of mass.
++*/
++// 0x82E91FD8 (sk83_na_m); retail 0x82BDE600 (ApplyBoardAnimation -> 0x82C041C0, the board blended to the animation:
++// not ported, ApplyBoardAnimation(true) as the mod had it)
++// sk82: none
++// STATUS: written from the listing (session 32)
++void Skeleton::UpdateKnownAir(ProcessedPhysIn *processedPhysIn, const Vector3 &comPos)
++{
++    UpdateRootTransformsKnownAir(comPos);
++    const Matrix44Affine orientation = ComputeSkateboardOrientation(this);
++    processedPhysIn->mSkateboardOrientation = orientation;
++    processedPhysIn->mFlags[0] = processedPhysIn->mFlags[0] | (1u << (kPPI_mSkateboardOrientationValid & 31));
++    mSkateboardOrientation = orientation;
++    mPhysicsSkateboardMtx = SK3_VCALL(IPhysical, GetSkateboard, mPhysical)->ApplyBoardAnimation(true);
++    SK3_VCALL(IPhysical, GetSkateboard, mPhysical)->TargetPositionWithVelocity(mPhysicsSkateboardMtx.wAxis);
++    mSkateRootTransform = mPhysicsSkateboardMtx;
++    const Vector3 proxyCentre = mProxyCentre;
++    UpdateProxyTransform(proxyCentre);
++    mPredictedBoardPos = mPhysicsSkateboardMtx.wAxis;
++    mPredictedBoardPosValid = true;
++    GeneralUpdate();
+ }
+ 
+ /**

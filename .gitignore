@@ -1,0 +1,11 @@
+*.lib
+/out/
+/build/
+*.pyc
+__pycache__/
+port/converter/build*/
+port/shaders/out/
+port/*/out/
+/pgo/*.profdata
+docs/shader_build_status.md
+/pgo/clang_rt_profile_i386/

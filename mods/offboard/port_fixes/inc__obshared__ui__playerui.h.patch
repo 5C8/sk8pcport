@@ -1,0 +1,53 @@
+--- a/inc/obshared/ui/playerui.h
++++ b/inc/obshared/ui/playerui.h
+@@ -21,6 +21,7 @@
+ 
+ namespace Sk8 { namespace OB {
+ 
++#if defined(SK3_GUEST)
+ class Actor;
+ 
+ /// Sk8::CameraPresentation (sk83). GetMatrix (0x829295F0, external): the presented camera transform
+@@ -45,6 +46,42 @@
+ const Actor *GetLocalActor(int playerIndex);
+ } // namespace PlayerUIDetail
+ 
++#else
++// mod (native): Skate 1's main camera presentation, its local-actor lookup and the sk83 Actor methods as free
++// functions (Skate 1's Actor is not grown; definitions in input/input_offboard.cpp).
++namespace Sk8 {
++class Actor;
++}
++/// The presented camera transform (Skate 1 Presentation::Get()->GetCameraPresentation().GetMatrix()).
++struct MainCameraView
++{
++    rw::math::vpu::Matrix44Affine GetMatrix(bool flag) const;
++};
++inline MainCameraView GetMainCameraPresentation()
++{
++    return MainCameraView();
++}
++namespace PlayerUIDetail { using namespace ::Sk8::PlayerUIDetail;
++/// Skate 1 PlayerUI.cpp's anonymous GetLocalActor (0x8309A138): the ghost when there is one, else the player's skater.
++const ::Sk8::Actor *GetLocalActor(int playerIndex);
++} // namespace PlayerUIDetail
++namespace ActorOB {
++/// sk83 Actor::IsOffboard 0x826F9F48: the skater's physics state is one of the mod's (category OffBoard).
++bool IsOffboard(const ::Sk8::Actor &actor);
++/// sk83 Actor::IsWipeoutStickInCameraFrame 0x826FA488 (PhysOut_State +0x51 of the mod's view).
++bool IsWipeoutStickInCameraFrame(const ::Sk8::Actor &actor);
++/// DECISIONS default 7: the current wipeout started while the skater was off board (input/input_offboard.cpp
++/// tracks it per actor each frame).
++bool WipeoutStartedOffBoard(const ::Sk8::Actor &actor);
++/// The skater's effective root matrix as PlayerUI reads it (sk83 PhysOut_Skeleton +0x1B0): the mod's view when the
++/// physics side filled it, else Skate 1's PhysOut_Skeleton root matrix.
++rw::math::vpu::Matrix44Affine EffectiveSkeletonRootMatrix(const ::Sk8::Actor &actor);
++/// The physics state number (Skate 1's PhysOut_State; the mod's states are 800..803).
++int PhysicsState(const ::Sk8::Actor &actor);
++} // namespace ActorOB
++
++#endif
++
+ class PlayerUI
+ {
+ public:

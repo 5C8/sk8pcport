@@ -1,0 +1,29 @@
+--- a/port/converter/src/fmt_vault.cpp	2026-11-21 07:01:08.211696200 +0200
++++ b/port/converter/src/fmt_vault.cpp	2026-11-21 07:01:08.334184000 +0200
+@@ -183,6 +183,26 @@
+     {"Sk8::Score::TrickMetricPoints", "7f", "score/trickpattern.h"},
+     {"Sk8::Score::TrickMetricTypes", "7w", "score/trickpattern.h"},
+     {"tLuaScript", "s", "sk8generated challenge_messagehandlers.h"},
++    // Skate 3 OffBoard port (skate3-offboard-decomp lane F, tools/data/vault_offboard.py): types of the
++    // classes / fields added to skater.vlt. Sizes from the sk83 vault's type table; layouts from the
++    // sk83 data (4-byte audio content enums: splice / bank indices; the splice tuning element is
++    // {int splice; pad; Attrib::RefSpec aud_cluster row}, sk83 GetSpliceTuningKey reads +0x00 / +0x10).
++    {"Iris::AnchorID", "w", "sk83 camera_shots (enum)"},
++    {"Iris::BlendTypeID", "w", "sk83 camera_shots (enum)"},
++    {"Iris::CollisionHint", "w", "sk83 camera_shots (enum)"},
++    {"Iris::CompassNorthID", "w", "sk83 camera_shots (enum)"},
++    {"Iris::ShotTypeID", "w", "sk83 camera_shots (enum)"},
++    {"Iris::TransitionTimeType", "w", "sk83 camera_shots (enum)"},
++    {"CellPhone_Rings", "w", "sk83 audio content enum"},
++    {"DLC_Cartoon_Collisions", "w", "sk83 audio content enum"},
++    {"HOM_Set_1", "w", "sk83 audio content enum"},
++    {"Skate_Collisions", "w", "sk83 audio content enum"},
++    {"Skate_Metal", "w", "sk83 audio content enum"},
++    {"sk82_cloth_foley", "w", "sk83 audio content enum"},
++    {"Sk8::Audio::tHOMPriority", "2w", "sk83 aud_general hom_*_priority_tuning (8 bytes)"},
++    {"Sk8::Audio::Splices::tCollisionSpliceAttribute", "w 4_ {Attrib::RefSpec}", "sk83 aud_general Grass_Splice_Tuning[]"},
++    {"Sk8::Audio::Splices::tMetalSpliceAttribute", "w 4_ {Attrib::RefSpec}", "sk83 aud_general Metal_Splice_Tuning[]"},
++    {"Sk8::AudioSurfaceMap_sk83", "18w", "sk83 Sk8::AudioSurfaceMap (72 bytes; aud_general.sfx_map, no row of the port sets it)"},
+ };
+ 
+ // 4-byte enums: Sk8 naming (last part e<Upper>..., E<Upper>... in Score, SPCH*Type*, ePart_*) and

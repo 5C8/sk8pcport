@@ -1,0 +1,3 @@
+# tools/check_branches.py: reviewed `#if X` uses of an undefined configuration macro (the author meant "not defined = 0").
+# file	macro	why
+source/packages/EASTL/1.05.01/include/EASTL/intrusive_ptr.h	EASTL_RTTI_ENABLED	this EASTL's config.h never defines it (same on the console): dynamic_pointer_cast stays out

@@ -1,0 +1,47 @@
+#include "environment_defines.h"
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+
+sampler diffuse;
+sampler specular;
+
+float4 lightmap_level;
+float4 main( VS_OUT_N_UV_LM_POS  In ) : COLOR               
+{                                             
+	half4	cDiffuse = GetDiffuseTexture( diffuse, In.UV.xy );
+	half3 vViewDir = normalize( vViewPos - In.vPos);
+	half cSpecularMask  = tex2D(specular, In.UV.xy);
+	
+#ifdef SHADOWMAPNEW	
+	half shadow_inv_lerp = CSM_ShadowMap_PS(	float4(In.vPos,1), 1);
+	half4 cLightMap = GetShadowedLightMap(In.UV.zw, shadow_color.x, shadow_inv_lerp);
+#else
+	half4 cLightMap = GetLightMap( In.UV.zw );
+#endif	
+
+	half4 vDiffuse = cDiffuse * cLightMap;
+	half4 fspec = GetSpecularLighting(In.vNormal, vViewDir, cSpecularMask, cLightMap, In.vNormal);
+	half4 fenv = GetReflection(In.vNormal, vViewDir, cSpecularMask);
+#ifdef SHADOWMAPOLD
+	half shadow;
+
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+			
+	half4 outcol = (ambient_color + vDiffuse + fenv + fspec)*MakeShadowColor(shadow);
+	
+//	return cEnvironment;
+	
+#else	// SHADOWMAPOLD
+
+	half4 outcol = (ambient_color + vDiffuse + fenv + fspec);
+
+#endif	// SHADOWMAPOLD
+
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(1, 1, 1, 1.0), fspec, cLightMap, outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(cSpecularMask.xxx, 1), outcol);
+#endif
+    return PS_Fog_Bloom_Tone_SpecBias(outcol, In.Fog, fspec.a);
+}                                             

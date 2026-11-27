@@ -1,0 +1,21 @@
+# Code-derived table of the OffBoard graph build (graph_tables.py --write); do not edit by hand.
+# Origin: Skate1PC source/sk8/code/state/*.cpp: attribute keys the state-graph core reads
+# Program-code names only (no EA game data): the build reads this instead of scanning sources.
+abs
+active
+comparison
+enabled
+equal
+filename
+greater
+greaterEqual
+interruptable
+less
+lessEqual
+mask
+name
+notEqual
+op
+priority
+target
+value

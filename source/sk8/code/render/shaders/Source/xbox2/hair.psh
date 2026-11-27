@@ -1,0 +1,61 @@
+#include "character_defines.h"
+
+sampler hairalphamap;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+
+float4 diffuse_tint0;
+float4 light_channels0;
+float4 viewtransparency;
+
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{      
+	half4	cDiffuse  = tex2D( hairalphamap,  In.UV.xy );
+	half3  vViewDir = normalize(vViewPos - In.vPos);
+	
+	half fndotl = dot(In.vNormal, vViewDir);
+		
+	
+	half4 ir =  0;//CalculateIrradiance(half4(In.vNormal, 1.0), irradiance);
+	ir.w = 1;
+	
+	GetLightConstants(DoSunLighting(half4(In.vPos,1)));
+	
+	half	fNdotKL = max(0, dot(In.vNormal, key_light_direction));
+	half4	d_key_light = fNdotKL * key_light_color * light_intensities.x;
+	
+	half	fNdotSL = max(0, dot(In.vNormal, sec_light_direction));
+	half4	d_sec_light = fNdotSL * sec_light_color * light_intensities.y;
+	  
+	half4	fill_light = GetFillLight(In.vNormal);
+	half4	rim_light = In.UV.z*GetRimLight(In.vNormal, vViewDir, vLightDir);
+	
+	half EdotN = viewtransparency.y * abs(dot(vViewDir, In.vNormal)) + viewtransparency.x;
+	half4 diffuse_tint1 = lerp(diffuse_tint0, diffuse_tint, In.UV.z);
+	half4 light_channels1 = lerp(light_channels0, light_channels, In.UV.z);
+#ifdef SHADOWMAP
+	half shadow;
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels1.y * diffuse_tint1 * diffuse_tint1.w //diffuse
+			)*MakeShadowColor(shadow);
+#else
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels1.y * diffuse_tint1 * diffuse_tint1.w//diffuse
+			);
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0,0,0, 1), half4(0,0,0,1), half4(0,0,0,1), half4(0,0,0,1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 
+#endif
+	outcol.w = cDiffuse.w;// * EdotN;
+	
+	return PS_Fog_Tone(outcol, In.Fog);
+}                                             

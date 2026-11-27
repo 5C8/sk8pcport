@@ -1,0 +1,52 @@
+// MECHANICAL TRANSLATION of the Xbox 360 microcode array Variance_VBlur_PS (port/shaders/tools/ucode_to_hlsl.py).
+// One statement group per instruction; see port/shaders/postfx/disasm for the listing. Not hand-edited:
+// re-running the tool overwrites this file. Replace it with a hand-written source to take it over.
+// Unverified against an Xbox capture. Textures that the Xbox samples as raw D24S8 bytes (depth / stencil
+// / variance source) are still decoded the Xbox way here: see docs/shader_build_status.md.
+
+sampler sourceSampler;
+
+static const float4 L253 = float4(4.0, 6.0, 0.0029296875, -0.0009765625);
+static const float4 L254 = float4(0.0048828125, -0.0029296875, 0.0009765625, 0.0);
+static const float4 L255 = float4(0.0625, 0.0, 0.0, 0.0);
+
+float4 ucode_cnd(bool4 m, float4 a, float4 b) { return float4(m.x ? a.x : b.x, m.y ? a.y : b.y, m.z ? a.z : b.z, m.w ? a.w : b.w); }
+float ucode_rcp(float a) { return 1.0 / a; }
+
+struct PS_IN
+{
+    float4 i0 : TEXCOORD0;
+};
+
+float4 main(PS_IN In) : COLOR
+{
+    float4 r0 = float4(0, 0, 0, 0);
+    float4 r1 = float4(0, 0, 0, 0);
+    float4 r2 = float4(0, 0, 0, 0);
+    float4 r3 = float4(0, 0, 0, 0);
+    float4 oC0 = float4(0, 0, 0, 0);
+    float ps = 0.0;
+    bool p0 = false;
+    r0.xy = In.i0.xy;
+    /*   3 */ { float4 v0 = r0.yyyy + L254.zzzz; float s0 = L253.z + r0.y; r0.w = v0.w; r2.y = s0; ps = s0; }
+    /*   4 */ { float4 v1 = r0.yyxx + L254.xyzz; float s1 = max(r0.y, r0.y); r3.xyz = v1.xyz; ps = s1; }
+    /*   5 */ { float4 v2 = r3.zzzz; float s2 = L253.w + ps; r2.x = v2.x; r0.y = s2; ps = s2; }
+    /*   6 */ { float4 v3 = r3.zzzz; float s3 = max(r3.z, r3.z); r0.x = v3.x; r0.z = s3; ps = s3; }
+    /*   7 */ { float4 t4 = tex2D(sourceSampler, r3.zx); r1.x = t4.x; r1.y = t4.y; }
+    /*   8 */ { float4 t5 = tex2D(sourceSampler, r3.zy); r1.z = t5.x; r1.w = t5.y; }
+    /*   9 */ { float4 t6 = tex2D(sourceSampler, r2.xy); r2.y = t6.x; r2.z = t6.y; }
+    /*  10 */ { float4 t7 = tex2D(sourceSampler, r0.zw); r0.z = t7.x; r0.w = t7.y; }
+    /*  11 */ { float4 t8 = tex2D(sourceSampler, r0.xy); r0.x = t8.x; r0.y = t8.y; }
+    /*  12 */ { float4 v9 = r0.zwww * r0.wwww; float s9 = r0.x * r0.y; r3.xy = v9.xy; r2.x = s9; ps = s9; }
+    /*  13 */ { float4 v10 = r2.yyyz * r2.zzzz; float s10 = r0.y * r0.y; r3.zw = v10.zw; r2.y = s10; ps = s10; }
+    /*  14 */ { float4 v11 = (dot((r3.zxxx).xy, (L253.xyyy).xy) + (L254.wwww).x).xxxx; r0.x = v11.x; }
+    /*  15 */ { float4 v12 = (dot((r3.wyyy).xy, (L253.xyyy).xy) + (L254.wwww).x).xxxx; r0.y = v12.y; }
+    /*  16 */ { float4 v13 = r2.xyyy * L253.xxxx + r0.xyyy; r0.xy = v13.xy; }
+    /*  17 */ { float4 v14 = r1.wzzz * r1.wwww + r0.yxxx; r0.xy = v14.xy; }
+    /*  18 */ { float4 v15 = r1.yyyy * r1.xyyy + r0.yxxx; r0.xy = v15.xy; }
+    /*  19 */ { float s16 = L255.x * r0.y; oC0.y = s16; ps = s16; oC0.xzw = 0.0; }
+    /*  20 */ { float s17 = ucode_rcp(r0.y); r1.x = s17; ps = s17; }
+    /*  21 */ { float4 v18 = r0.xxxx * r1.xxxx; r0.x = v18.x; }
+    /*  22 */ { float4 v19 = ucode_cnd(r0.wwww > 0.0, r0.zzzz, r0.xxxx); oC0.x = v19.x; }
+    return oC0;
+}

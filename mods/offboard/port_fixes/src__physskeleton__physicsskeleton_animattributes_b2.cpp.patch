@@ -1,0 +1,59 @@
+--- a/src/physskeleton/physicsskeleton_animattributes_b2.cpp
++++ b/src/physskeleton/physicsskeleton_animattributes_b2.cpp
+@@ -31,14 +31,14 @@
+ #include "physics/privatephysdata.h"
+ #include "glue/skipped_header.h"  // port_copy: was physics/animoutphysin.h
+ #include "andale/hierarchydata.h"
+-#include "andale/andaleattribute.h"
++#include "glue/ob_andale.h"   // PORT-FIX: was andale/andaleattribute.h (guest stand-in): the view of Skate 1's Anim::AnimTree::Attribute
+ #include "entity/actor.h"
+ #include "input/inputsk8.h"
+ #include "state/skaterphysattnames_b2.h"
+ #include "util/globalattributecollection.h"
+ #include "debug/debugoverlay.h"
+-#include "glue/skipped_header.h"  // port_copy: was generated/attribsys/classes/physics_jump.h
+-#include "glue/skipped_header.h"  // port_copy: was generated/attribsys/classes/anim_motion_jumping.h
++#include "generated/attribsys/classes/physics_jump.h"   // PORT-FIX: Skate 1's class (port_copy skipped the decomp's partial copy)
++#include "generated/attribsys/classes/anim_motion.h"   // PORT-FIX: Skate 1's anim_motion (the "jumping" row, GlobalAttributeCollection::anim_motion_jumping)
+ #include "scaffold/util/singletonholder.h"
+ #include "sk3_cvar.h"
+ #include "sk3_fpu.h"
+@@ -66,11 +66,13 @@
+ /**
+   \brief The skater's controller input (Skate 1 0x82D8C710; inlined in sk83: Actor vtable slot 1).
+ */
++#if 0   // PORT-FIX: defined by the Skeleton proxy (glue/ob_views.cpp), which forwards to Skate 1's Skeleton::GetInput
+ Sk8::OB::Input::InputSK8 *Skeleton::GetInput()
+ {
+     Sk8::OB::Actor *owner = mOwner;
+     return owner->GetInput();
+ }
++#endif
+ 
+ /**
+   \brief Reads this frame's animation attributes into the processed physics input and the animation output:
+@@ -688,6 +690,7 @@
+         else if (it->GetName() == BipedStartAngleAtt)
+         {
+             processedPhysIn->SetFlag(kPPI_Att_BipedStartAngle);
++            processedPhysIn->mOB_BipedStartAngle = it->AsReal();   // RETAIL 0x82BDA0D0: stfs 2936
+         }
+         else if (it->GetName() == InManualZoneAtt)
+         {
+@@ -741,6 +744,7 @@
+         else if (it->GetName() == OB_DropInAtt)
+         {
+             animOut->mFlags = animOut->mFlags | AnimOut::kOB_DropIn;
++            processedPhysIn->SetFlag(kPPI_Att_OB_DropIn);   // RETAIL 0x82BDA0D0: also PPI word 5 b28 (the mount exit reads it)
+         }
+         else if (it->GetName() == BodyAdjustZAtt)
+         {
+@@ -765,7 +769,7 @@
+     {
+         // The jump's strength: the trick height, clamped to the jump's range if the jumping motion says so
+         // (branches as in the listing: bgt / blt, so a NaN trick height takes the first case).
+-        const Attrib::Gen::anim_motion_jumping *jumping = TheGlobalAttributeCollection::Get().anim_motion_jumping;
++        const Attrib::Gen::anim_motion *jumping = TheGlobalAttributeCollection::Get().anim_motion_jumping;   // PORT-FIX: Skate 1 types the "jumping" row anim_motion
+         if (jumping->clamp_jump() && !(trickHeight > jumping->clamp_low_inclusive()))
+         {
+             processedPhysIn->mJumpStrength = minJump;

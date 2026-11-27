@@ -1,0 +1,176 @@
+--- a/src/physsystems/playergrabspline.cpp
++++ b/src/physsystems/playergrabspline.cpp
+@@ -25,6 +25,9 @@
+ 
+ #include "physics/privatephysdata.h"
+ #include "util/synclog.h"
++// PORT-FIX: pushing (phase 2) has no GrabSplineQueryManager yet: every call into it is skipped while it is NULL.
++// PORT-FIX: future<> is Skate 1's (util/future.h: private members): the decomp's direct mIsReady / mFutureResult
++// accesses are written with its public SetReady / IsReady / _GetResult (same fields).
+ #include "xcore/impl/assert.h"
+ 
+ #if defined(SK3_GUEST)
+@@ -64,11 +67,11 @@
+                                    unsigned int context)
+ {
+     // the futures' and buffers' ctors (GrabSpline 0x8301B900, buffers 0x83059C20 / 0x83059B70)
+-    mGrabSplineData.mIsReady = false;
+-    mGrabSplineDataAlternate.mIsReady = false;
+-    mGrabSplineQuery.mIsReady = false;
+-    mInteractableObjectQuery.mFutureResult.mInteractableObjects[0].mObjectID = 0;
+-    mInteractableObjectQuery.mIsReady = false;
++    mGrabSplineData.SetReady(false);
++    mGrabSplineDataAlternate.SetReady(false);
++    mGrabSplineQuery.SetReady(false);
++    mInteractableObjectQuery._GetResult().mInteractableObjects[0].mObjectID = 0;
++    mInteractableObjectQuery.SetReady(false);
+     mPos = Vector3(VecFloat(0.0f), VecFloat(0.0f), VecFloat(0.0f));
+     mPosPendingValidation = Vector3(VecFloat(0.0f), VecFloat(0.0f), VecFloat(0.0f));
+     mGrabSplineQueryManager = grabSplineQueryManager;
+@@ -78,7 +81,7 @@
+     mContext = context;
+     mFlags = (unsigned char)(mFlags & 0x3F);
+ #line 34
+-    XCORE_ASSERT(!grabSplineQueryManager->HasDeferredGrabSplineQuery(&mGrabSplineQuery));
++    XCORE_ASSERT(grabSplineQueryManager == NULL || !grabSplineQueryManager->HasDeferredGrabSplineQuery(&mGrabSplineQuery));   // PORT-FIX: no query manager (pushing, phase 2)
+ }
+ 
+ /**
+@@ -91,7 +94,7 @@
+ {
+     InvalidateQuery();
+ #line 41
+-    XCORE_ASSERT(!mGrabSplineQueryManager->HasDeferredGrabSplineQuery(&mGrabSplineQuery));
++    XCORE_ASSERT(mGrabSplineQueryManager == NULL || !mGrabSplineQueryManager->HasDeferredGrabSplineQuery(&mGrabSplineQuery));
+ }
+ 
+ /**
+@@ -103,7 +106,7 @@
+ void PlayerGrabSpline::ApplyForceToGrabSplineObject(const GrabSplineDescriptor &descriptor, const Vector3 &force, const Vector3 &position,
+                                                     const Vector3 &torque)
+ {
+-    mGrabSplineQueryManager->ApplyForceToGrabSplineObjectDeferred(descriptor, force, position, torque, mContext);
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->ApplyForceToGrabSplineObjectDeferred(descriptor, force, position, torque, mContext);
+ }
+ 
+ /**
+@@ -114,7 +117,7 @@
+ // STATUS: draft
+ void PlayerGrabSpline::NotifyPlayerGrabbingSplineObject(const GrabSplineDescriptor &descriptor)
+ {
+-    mGrabSplineQueryManager->NotifyPlayerGrabbingSplineObjectDeferred(descriptor, mRequester);
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->NotifyPlayerGrabbingSplineObjectDeferred(descriptor, mRequester);
+ }
+ 
+ /**
+@@ -127,7 +130,7 @@
+ void PlayerGrabSpline::StartGrabSplineQuery(iGrabSplineQueryManager::GrabSplineQueryTypes queryType, const Vector3 &sortPos,
+                                             const Vector3 &pos, float radius)
+ {
+-    mGrabSplineQueryManager->AddDeferredGrabSplineQuery(queryType, 5, sortPos, pos, radius, &mGrabSplineQuery, mContext, mRequester);
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->AddDeferredGrabSplineQuery(queryType, 5, sortPos, pos, radius, &mGrabSplineQuery, mContext, mRequester);
+     mPos = pos;
+ }
+ 
+@@ -141,7 +144,7 @@
+                                             const PhysBox &grabBox, VecFloat endExclusion, float deviationFromNormal,
+                                             float deviationFromHorizontal)
+ {
+-    mGrabSplineQueryManager->AddDeferredGrabSplineQuery(queryType, 5, pos, grabBox, endExclusion, deviationFromNormal,
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->AddDeferredGrabSplineQuery(queryType, 5, pos, grabBox, endExclusion, deviationFromNormal,
+                                                         deviationFromHorizontal, &mGrabSplineQuery, mContext, mRequester);
+     mPos = pos;
+ }
+@@ -154,7 +157,7 @@
+ // STATUS: draft
+ void PlayerGrabSpline::StartInteractableObjectQuery(const Matrix44Affine &transform)
+ {
+-    mGrabSplineQueryManager->AddDeferredInteractableObjectQuery(transform, &mInteractableObjectQuery, mContext, mRequester);
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->AddDeferredInteractableObjectQuery(transform, &mInteractableObjectQuery, mContext, mRequester);
+ }
+ 
+ // 0x8304FB98 (sk83_na_m)
+@@ -197,9 +200,9 @@
+ // STATUS: draft
+ void PlayerGrabSpline::RequestGrabSplineData(const GrabSplineDescriptor &descriptor)
+ {
+-    GrabSpline &data = mGrabSplineData.mFutureResult;
++    GrabSpline &data = mGrabSplineData._GetResult();
+     data.Init(descriptor.mType, descriptor.mObjectID);          // 0x826EF870
+-    mGrabSplineQueryManager->RequestGrabSplineData(&mGrabSplineData, mRequester);
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->RequestGrabSplineData(&mGrabSplineData, mRequester);
+ }
+ 
+ /**
+@@ -219,7 +222,7 @@
+         processedPhysIn->mGrabSpline = mGrabSplineData.GetResult();                 // 0x828E0040
+     }
+     processedPhysIn->mFlags[3] = (processedPhysIn->mFlags[3] & ~(1u << 24)) | ((unsigned int)dataValid << 24);   // mGrabSplineValid
+-    mGrabSplineData.mIsReady = false;
++    mGrabSplineData.SetReady(false);
+ 
+     const bool alternateValid = mGrabSplineDataAlternate.IsReady() && mGrabSplineDataAlternate.GetResult().mpSplineData != NULL;
+     if (alternateValid)
+@@ -227,7 +230,7 @@
+         processedPhysIn->mAlternateGrabSpline = mGrabSplineDataAlternate.GetResult();
+     }
+     processedPhysIn->mFlags[3] = (processedPhysIn->mFlags[3] & ~(1u << 23)) | ((unsigned int)alternateValid << 23);   // mAlternateGrabSplineValid
+-    mGrabSplineDataAlternate.mIsReady = false;
++    mGrabSplineDataAlternate.SetReady(false);
+ 
+     if (mInteractableObjectQuery.IsReady())
+     {
+@@ -239,12 +242,12 @@
+             result.mCursorIndex = 1;
+             processedPhysIn->mFlags[3] = processedPhysIn->mFlags[3] | (1u << 22);   // mInteractableObjectValid
+             processedPhysIn->mInteractableObject.mObjectID = result.mInteractableObjects[0].mObjectID;
+-            mInteractableObjectQuery.mIsReady = false;
++            mInteractableObjectQuery.SetReady(false);
+             return;
+         }
+         processedPhysIn->mFlags[3] = processedPhysIn->mFlags[3] & ~(1u << 22);
+     }
+-    mInteractableObjectQuery.mIsReady = false;
++    mInteractableObjectQuery.SetReady(false);
+ }
+ 
+ /**
+@@ -389,16 +392,16 @@
+ // STATUS: verified 28 calls (r16_all, r16_dismount, r16_jump_many, r16_mount, r16_offboard_misc, r16_pushing, r16_run_turn, r16_walk, 2026-11-22)
+ void PlayerGrabSpline::InvalidateQuery()
+ {
+-    mGrabSplineQueryManager->RemoveDeferredGrabSplineQuery(&mGrabSplineQuery);
++    if (mGrabSplineQueryManager != NULL) mGrabSplineQueryManager->RemoveDeferredGrabSplineQuery(&mGrabSplineQuery);
+     if (mLineBatch != NULL)
+     {
+         mLineBatch->Sync();
+         mLineBatch->Release();
+         mLineBatch = NULL;
+     }
+-    mGrabSplineQuery.mIsReady = false;
+-    mGrabSplineData.mIsReady = false;
+-    mGrabSplineDataAlternate.mIsReady = false;
++    mGrabSplineQuery.SetReady(false);
++    mGrabSplineData.SetReady(false);
++    mGrabSplineDataAlternate.SetReady(false);
+     mFlags = (unsigned char)(mFlags & 0x3F);
+ }
+ 
+@@ -407,7 +410,7 @@
+ // STATUS: verified 1 calls (r12_offboard_misc, 2026-11-22)
+ void PlayerGrabSpline::InvalidateInteractableObjectQuery()
+ {
+-    mInteractableObjectQuery.mIsReady = false;
++    mInteractableObjectQuery.SetReady(false);
+ }
+ 
+ /**
+@@ -499,7 +502,7 @@
+     {
+         CopyGrabSplineQuery(mGrabSplineQueryPendingValidation, mGrabSplineQuery.GetResult());   // 0x83057E50
+         mPosPendingValidation = mPos;
+-        mGrabSplineQuery.mIsReady = false;
++        mGrabSplineQuery.SetReady(false);
+         mFlags = (unsigned char)(mFlags | kGrabSplineQueryPendingValidationReady);
+         mPos = Vector3(VecFloat(0.0f), VecFloat(0.0f), VecFloat(0.0f));
+         SpawnLineBatch();

@@ -1,0 +1,30 @@
+#include "common_defines.h"
+
+sampler diffuse;
+
+
+float4 main( VS_OUT_P_UV_NOSHADOW In ) : COLOR
+{
+	// z clip in worldspace y up order
+	if ( (In.vPos.x > proxyClipXZ.x) && (In.vPos.x < proxyClipXZ.y) && (In.vPos.z > proxyClipXZ.z) && (In.vPos.z < proxyClipXZ.w) )
+	{
+		clip( -1 );
+	}
+
+	half4	vColour = tex2D( diffuse, In.UV.xy );
+	half4 cLightMap = GetLightMap( In.UV.zw );
+
+	vColour.xyz = vColour.xyz * cLightMap.xyz;
+
+    half4 outcol = (ambient_color + vColour);
+
+	outcol.a = 1.0f;
+	
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(1, 1, 1, 1.0), half4(1, 1, 1, 1), half4(1, 1, 1, 1), outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), vColour, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), outcol);
+//	outcol = GetTextureDensity(In.UV,outcol);
+#endif	
+
+    return PS_Fog_Bloom_Tone(outcol, In.Fog);
+}

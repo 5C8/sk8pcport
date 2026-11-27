@@ -1,0 +1,23 @@
+sampler textureSampler;
+float4	colour		: COLOR;
+float4  params;		//x,y = center position, z = radius, w = non feather distance (from center)
+
+struct PS_IN
+{
+	float4 Pos			: POSITION;
+	float2 UV			: TEXCOORD0;  
+	float2 ScreenPos	: TEXCOORD1;
+};
+
+
+float4 main( PS_IN In ) : COLOR
+{				   
+	half2 posDiff = In.ScreenPos - params.xy;
+	half radius = params.z;
+	half nonFeatheredDistance = params.w;
+	
+	half distance = sqrt(( posDiff.x * posDiff.x ) + ( posDiff.y * posDiff.y ));
+	
+	half alphaAdjust = 1.0f - smoothstep( nonFeatheredDistance, radius, distance );
+	return tex2D( textureSampler, In.UV ) * half4(colour.rgb,colour.a*alphaAdjust);	  	
+}

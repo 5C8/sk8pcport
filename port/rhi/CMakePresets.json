@@ -1,0 +1,71 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "windows-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "C:/Program Files/LLVM/bin/clang.exe",
+                "CMAKE_CXX_COMPILER": "C:/Program Files/LLVM/bin/clang++.exe",
+                "CMAKE_RC_COMPILER": "C:/Program Files/LLVM/bin/llvm-rc.exe",
+                "CMAKE_LINKER_TYPE": "LLD"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "win32-base",
+            "hidden": true,
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER_TARGET": "i686-pc-windows-msvc",
+                "CMAKE_CXX_COMPILER_TARGET": "i686-pc-windows-msvc"
+            }
+        },
+        {
+            "name": "win64-base",
+            "hidden": true,
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER_TARGET": "x86_64-pc-windows-msvc",
+                "CMAKE_CXX_COMPILER_TARGET": "x86_64-pc-windows-msvc"
+            }
+        },
+        {
+            "name": "win32-debug",
+            "displayName": "Windows x86 Debug (the game's architecture)",
+            "inherits": "win32-base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "win32-relwithdebinfo",
+            "displayName": "Windows x86 RelWithDebInfo",
+            "inherits": "win32-base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        },
+        {
+            "name": "win64-debug",
+            "displayName": "Windows x64 Debug",
+            "inherits": "win64-base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "win64-relwithdebinfo",
+            "displayName": "Windows x64 RelWithDebInfo",
+            "inherits": "win64-base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+        }
+    ],
+    "buildPresets": [
+        { "name": "win32-debug", "configurePreset": "win32-debug" },
+        { "name": "win32-relwithdebinfo", "configurePreset": "win32-relwithdebinfo" },
+        { "name": "win64-debug", "configurePreset": "win64-debug" },
+        { "name": "win64-relwithdebinfo", "configurePreset": "win64-relwithdebinfo" }
+    ]
+}

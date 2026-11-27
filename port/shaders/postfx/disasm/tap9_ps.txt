@@ -1,0 +1,46 @@
+// tap9_PS: pixel shader, 90 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sampleOffsets4x4_1                 f0   count 4  matrix_rows float 4x4
+//   sampleOffsets4x4_2                 f4   count 4  matrix_rows float 4x4
+//   sampleOffsets4_1                   f8   count 1  vector float 1x4
+//   scene_texture                      s0   count 1  object sampler2D 1x1
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 9, vfetch: 0, samplers used: [0], constants read: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+exec  // addr 3 count 6
+     3: add r0.__zw = r0.yyyx, c8.yyyx
+     4: add r8.xy__ = r0.yxxx, c7.yxxx
+     5: add r7.xy__ = r0.yxxx, c6.yxxx
+     6: add r6.xy__ = r0.yxxx, c5.yxxx
+     7: add r5.xy__ = r0.yxxx, c4.yxxx
+        maxs r0.____ = r0.yy
+     8: add r3.xy__ = r0.yxxx, c2.yxxx
+        adds_prev r4.x___ = c3.y
+exec  // addr 9 count 6
+     9: add r2.xy__ = r0.yxxx, c1.yxxx
+        maxs r0.____ = r0.xx
+    10: add r0.xy__ = r0.yxxx, c0.yxxx
+        adds_prev r4._y__ = c3.x
+    11: tfetch2D r1.xyzw = r0.yx, tf0, FetchValidOnly
+    12: tfetch2D r2.xyzw = r2.yx, tf0, FetchValidOnly
+    13: tfetch2D r3.xyzw = r3.yx, tf0, FetchValidOnly
+    14: tfetch2D r4.xyzw = r4.yx, tf0, FetchValidOnly
+exec  // addr 15 count 5
+    15: tfetch2D r5.xyzw = r5.yx, tf0, FetchValidOnly
+    16: tfetch2D r6.xyzw = r6.yx, tf0, FetchValidOnly
+    17: tfetch2D r7.xyzw = r7.yx, tf0, FetchValidOnly
+    18: tfetch2D r8.xyzw = r8.yx, tf0, FetchValidOnly
+    19: tfetch2D r0.xyzw = r0.wz, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 20 count 6
+    20: mul r0.xyzw = r0.xyzw, c8.zzzz
+    21: mad r0.xyzw = r8.wzyx, c7.zzzz, r0.wzyx
+    22: mad r0.xyzw = r7.xyzw, c6.zzzz, r0.wzyx
+    23: mad r0.xyzw = r6.xyzw, c5.zzzz, r0.xyzw
+    24: mad r0.xyzw = r5.xyzw, c4.zzzz, r0.xyzw
+    25: mad r0.xyzw = r4.xyzw, c3.zzzz, r0.xyzw
+exece  // addr 26 count 3
+    26: mad r0.xyzw = r3.xyzw, c2.zzzz, r0.xyzw
+    27: mad r0.xyzw = r2.xyzw, c1.zzzz, r0.xyzw
+    28: mad oC0.xyzw = r1.xyzw, c0.zzzz, r0.xyzw

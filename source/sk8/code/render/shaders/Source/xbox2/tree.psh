@@ -1,0 +1,39 @@
+#include "environment_defines.h"
+
+
+sampler diffuse;
+
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP 
+
+
+float4	Tree_Sunlight_Direction;
+float4  Tree_Sunlight_Mid_Range;
+           
+float4 main( VS_OUT_UV_LM In ) : COLOR               
+{
+	half4	cDiffuse  = GetDiffuseTexture( diffuse,  In.UV.xy ) * GetPalette_NoMask();
+#ifdef SHADOWMAPNEW	
+//	half shadow_inv_lerp = CalculateVarianceShadowFactor(float3(In.LightPos.xyz), 0, vLightDir);	
+	half4 cLightMap		 = GetShadowedLightMap_Singletap(In.UV.zw, shadow_color.x, 1.0f);
+#else
+	half4 cLightMap = GetLightMap( In.UV.zw );
+#endif	
+
+	// Shade them based on camera fwd vector and sun direction.
+	half dotlight = dot(matV[2].xyz, normalize(Tree_Sunlight_Direction.xyz) );  // FIXME - Move this to VS or even better to CPU!
+	dotlight = (dotlight*Tree_Sunlight_Mid_Range.y) + Tree_Sunlight_Mid_Range.x;
+	
+	half4	vDiffuse	= cDiffuse *  cLightMap * dotlight;
+	half4 outcol = vDiffuse;
+
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(1, 1, 1, 1.0), half4(0, 0, 0, 1), cLightMap, outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), outcol);
+#endif
+
+	outcol.a = cDiffuse.a;
+    return PS_Fog_Tone(outcol, In.Fog);
+}                                             

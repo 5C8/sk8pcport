@@ -1,0 +1,80 @@
+#include "character_defines.h"
+
+sampler specular;
+sampler hairalphamap;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+
+
+float4 anisotropy;
+float4 anisotropy_roughness;
+float4 spec_multiplier;
+float4 card_blend;
+float4 diffuse_tint0;
+float4 light_channels0;
+float4 viewtransparency;
+
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{      
+	half4	cDiffuse  = tex2D( hairalphamap,  In.UV.xy );
+	half 	cSpecularMask  = tex2D( specular,  In.UV.xy );
+	
+	GetLightConstants(DoSunLighting(half4(In.vPos,1)));
+	
+	half3  vViewDir = normalize(vViewPos - In.vPos);
+	half glazingangle = dot(In.vNormal, vViewDir);
+		
+	half specangle = spec_multiplier.x + (glazingangle * spec_multiplier.y);
+	half4 cSpec1 = GetSpec1Mask(cSpecularMask)*specangle;
+	half4 cSpec2 = GetSpec2Mask(cSpecularMask)*specangle;
+
+	
+	half	fNdotKL = max(0, dot(In.vNormal, key_light_direction));
+	half	key_ks = In.UV.z * ward_anisotropic1(In.vNormal, vViewDir, key_light_direction, In.vTangent, In.vBinormal, anisotropy.x, anisotropy.y, anisotropy_roughness.x, anisotropy_roughness.z);
+	half   key_ks2 = In.UV.z * ward_anisotropic1(In.vNormal, vViewDir, key_light_direction, In.vTangent, In.vBinormal, anisotropy.z, anisotropy.w, anisotropy_roughness.y, anisotropy_roughness.w);
+	half4	spec_KL = (key_ks * cSpec1 + key_ks2 * cSpec2) * key_light_spec_color * light_spec_intensities.x;
+	half4	d_key_light = fNdotKL * key_light_color * light_intensities.x;
+	
+	half	fNdotSL = max(0, dot(In.vNormal, sec_light_direction));
+	half	sec_ks = In.UV.z * ward_anisotropic1(In.vNormal, vViewDir, sec_light_direction.xyz, In.vTangent, In.vBinormal, anisotropy.x, anisotropy.y, anisotropy_roughness.x, anisotropy_roughness.z);
+  	half   sec_ks2 = In.UV.z * ward_anisotropic1(In.vNormal, vViewDir, sec_light_direction.xyz, In.vTangent, In.vBinormal, anisotropy.z, anisotropy.w, anisotropy_roughness.y, anisotropy_roughness.w);
+  	half4	spec_SL = (sec_ks * cSpec1 + sec_ks2 * cSpec2) * sec_light_spec_color * light_spec_intensities.y;
+   	half4	d_sec_light = fNdotSL * sec_light_color * light_intensities.y;
+	  
+	half4	fill_light = GetFillLight(In.vNormal);
+	half4	rim_light = In.UV.z*GetRimLight(In.vNormal, vViewDir, vLightDir);	
+	
+	half4 diffuse_tint1 = lerp(diffuse_tint0, diffuse_tint, In.UV.z);
+	half4 light_channels1 = lerp(light_channels0, light_channels, In.UV.z);
+	half card_blend_factor = lerp(card_blend.x, 1, In.UV.z);
+	
+	half EdotN = viewtransparency.y * glazingangle + viewtransparency.x;
+#ifdef SHADOWMAP
+	half shadow;
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	half4 outcol =  (
+			rim_light + 
+			ambient_color * light_channels1.x + //ambient
+			cDiffuse * (d_key_light+ d_sec_light + fill_light)*light_channels1.y * diffuse_tint1 * diffuse_tint1.w  + //diffuse
+			(spec_KL + spec_SL)*light_channels1.w //specular
+			)*MakeShadowColor(shadow);
+#else
+	half4 outcol =  (
+			rim_light + 
+			ambient_color * light_channels1.x + //ambient
+			cDiffuse * (d_key_light+ d_sec_light + fill_light)*light_channels1.y * diffuse_tint1 * diffuse_tint1.w  + //diffuse
+			(spec_KL + spec_SL)*light_channels1.w //specular
+			);
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0,0,0, 1), half4(0,0,0,1), half4(0,0,0,1), half4(cSpecularMask.xxx, 1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 
+#endif
+	outcol = lerp(cDiffuse, outcol, card_blend_factor);
+	outcol.a = cDiffuse.a;// * EdotN;
+	
+	return PS_Fog_Tone(outcol, In.Fog);
+}                                             

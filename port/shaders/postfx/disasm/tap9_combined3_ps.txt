@@ -1,0 +1,51 @@
+// tap9_combined3_PS: pixel shader, 99 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sampleOffsets4x4_1                 f0   count 4  matrix_rows float 4x4
+//   sampleOffsets4x4_2                 f4   count 4  matrix_rows float 4x4
+//   sampleOffsets4_1                   f8   count 1  vector float 1x4
+//   g_BloomMultiply                    f9   count 1  vector float 1x4
+//   scene_texture                      s0   count 1  object sampler2D 1x1
+//   scene_texture2                     s1   count 1  object sampler2D 1x1
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 10, vfetch: 0, samplers used: [0, 1], constants read: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+exec  // addr 3 count 6
+     3: add r0.__zw = r0.xxxy, c8.xxxy
+     4: add r1.xy__ = r0.yxxx, c7.yxxx
+     5: add r1.__zw = r0.yyyx, c6.yyyx
+     6: add r7.xy__ = r0.yxxx, c5.yxxx
+     7: add r6.xy__ = r0.yxxx, c4.yxxx
+        maxs r0.____ = r0.yy
+     8: add r4.xy__ = r0.yxxx, c2.yxxx
+        adds_prev r5.x___ = c3.y
+exec  // addr 9 count 6
+     9: add r3.xy__ = r0.yxxx, c1.yxxx
+        maxs r0.____ = r0.xx
+    10: add r2.xy__ = r0.yxxx, c0.yxxx
+        adds_prev r5._y__ = c3.x
+    11: tfetch2D r2.xyzw = r2.yx, tf0, FetchValidOnly
+    12: tfetch2D r3.xyzw = r3.yx, tf0, FetchValidOnly
+    13: tfetch2D r4.xyzw = r4.yx, tf0, FetchValidOnly
+    14: tfetch2D r5.xyzw = r5.yx, tf0, FetchValidOnly
+exec  // addr 15 count 6
+    15: tfetch2D r6.xyzw = r6.yx, tf0, FetchValidOnly
+    16: tfetch2D r7.xyzw = r7.yx, tf0, FetchValidOnly
+    17: tfetch2D r8.xyzw = r1.wz, tf0, FetchValidOnly
+    18: tfetch2D r9.xyzw = r1.yx, tf0, FetchValidOnly
+    19: tfetch2D r1.xyzw = r0.zw, tf0, FetchValidOnly
+    20: tfetch2D r0.xyzw = r0.xy, tf1, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 21 count 6
+    21: mul r0.xyzw = r0.xyzw, c9.yyyy
+    22: mul r1.xyzw = r1.xyzw, c8.zzzz
+    23: mad r1.xyzw = r9.xyzw, c7.zzzz, r1.xyzw
+    24: mad r1.xyzw = r8.xyzw, c6.zzzz, r1.xyzw
+    25: mad r1.xyzw = r7.xyzw, c5.zzzz, r1.xyzw
+    26: mad r1.xyzw = r6.xyzw, c4.zzzz, r1.xyzw
+exece  // addr 27 count 5
+    27: mad r1.xyzw = r5.xyzw, c3.zzzz, r1.xyzw
+    28: mad r1.xyzw = r4.xyzw, c2.zzzz, r1.xyzw
+    29: mad r1.xyzw = r3.xyzw, c1.zzzz, r1.xyzw
+    30: mad r1.xyzw = r2.xyzw, c0.zzzz, r1.xyzw
+    31: mad_sat oC0.xyzw = r1.xyzw, c9.xxxx, r0.xyzw

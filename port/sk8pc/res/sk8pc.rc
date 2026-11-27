@@ -1,0 +1,29 @@
+// sk8.exe's Windows resources (CMake target sk8pc). Icon ID 1 is the first icon resource, the one Explorer shows for
+// the executable and the one the game window's class (port/rhi/src/platform/window_win32.cpp) and SDL windows use.
+// sk8pc.ico: the game's Xbox 360 title image (Skate logo, (c) Electronic Arts), made with tools/extract_xex_icon.py.
+1 ICON "sk8pc.ico"
+
+// Version information: Task Manager and Explorer show FileDescription / ProductName ("Skate").
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Skate"
+      VALUE "ProductName", "Skate"
+      VALUE "InternalName", "sk8"
+      VALUE "OriginalFilename", "sk8.exe"
+      VALUE "FileVersion", "1.0.0.0"
+      VALUE "ProductVersion", "1.0.0.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

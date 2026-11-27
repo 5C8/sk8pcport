@@ -1,0 +1,61 @@
+--- a/src/game/ui/playerui.cpp
++++ b/src/game/ui/playerui.cpp
+@@ -17,7 +17,7 @@
+ ///
+ /// Lane E / input. Hook: src/hooks/e_input.tsv (PlayerUI::Update 0x82A2FC54..0x82A2FCEC).
+ 
+-#include "ui/playerui.h"
++#include "obshared/ui/playerui.h"   // mod: the sk83-shape PlayerUI fragment (Skate 1's ui/PlayerUI.h differs)
+ 
+ #include "sk3_config.h"
+ #include "sk3_fpu.h"
+@@ -77,8 +77,12 @@
+ 
+     if (toSkaterFrame)
+     {
++#if defined(SK3_GUEST)
+         const Physics::PhysOut *physOut = GetLocalActor(mPlayerIndex)->GetPhysOut();
+         const Matrix44Affine root = physOut->mSkeleton->mEffectiveSkeletonRootMatrix;
++#else
++        const Matrix44Affine root = ActorOB::EffectiveSkeletonRootMatrix(*GetLocalActor(mPlayerIndex));
++#endif
+         const Vector3 rootZ = root.GetZ();
+         Vector3 frameX(1.0f, 0.0f, 0.0f);                           // 0x822AB7B0
+         Vector3 frameY(0.0f, 1.0f, 0.0f);                           // 0x822AB7C0
+@@ -118,19 +122,35 @@
+     {
+         return;
+     }
++#if defined(SK3_GUEST)
+     if (actor->IsOffboard())
++#else
++    if (ActorOB::IsOffboard(*actor))
++#endif
+     {
+         if (::Sk8::OB::Physics::ViewOf(actor->GetPhysOut())->mOffBoard->mIsGrabbingObject)
+         {
+             return;
+         }
++#if defined(SK3_GUEST)
+         if (::Sk8::OB::Physics::ViewOf(actor->GetPhysOut())->mState->mPhysicsState == Physics::PHYSICS_STATE_LANDINGONDECK)
++#else
++        if (ActorOB::PhysicsState(*actor) == Physics::PHYSICS_STATE_LANDINGONDECK)
++#endif
+         {
+             return;
+         }
+-        ConvertLeftStickToSkaterFrame(cacheLine, true);
++        // RETAIL (Skate 3 TU default.xex): off board the stick only goes into the camera's level frame (world space);
++        // retail has no skater-frame step and its input listener inserts the world stick (OB_BipedWorldX / Z) for the
++        // stick mapper 0x82D310F8. sk83 passed true here.
++        ConvertLeftStickToSkaterFrame(cacheLine, false);
+     }
++#if defined(SK3_GUEST)
+     else if (actor->IsWipeoutStickInCameraFrame())
++#else
++    // mod (DECISIONS default 7): only for wipeouts that started off board; Skate 1's own wipeouts keep their stick.
++    else if (ActorOB::IsWipeoutStickInCameraFrame(*actor) && ActorOB::WipeoutStartedOffBoard(*actor))
++#endif
+     {
+         ConvertLeftStickToSkaterFrame(cacheLine, false);
+     }

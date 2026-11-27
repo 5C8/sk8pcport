@@ -1,0 +1,104 @@
+// tap9motionblur_PS: pixel shader, 189 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   g_DOFCameraInfoX                   f0   count 1  vector float 1x4
+//   g_DOFCameraInfoY                   f1   count 1  vector float 1x4
+//   g_MotionBlurMatrix_row1            f2   count 1  vector float 1x4
+//   g_MotionBlurMatrix_row2            f3   count 1  vector float 1x4
+//   g_MotionBlurMatrix_row3            f4   count 1  vector float 1x4
+//   g_MotionBlur_Intensity             f5   count 1  vector float 1x4
+//   sampleOffsets4x4_1                 f6   count 4  matrix_rows float 4x4
+//   sampleOffsets4x4_2                 f10  count 4  matrix_rows float 4x4
+//   sampleOffsets4_1                   f14  count 1  vector float 1x4
+//   scene_texture                      s0   count 1  object sampler2D 1x1
+//   depth_texture                      s1   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (0, 0, 0, 0)
+//   c253 = (-2, 0.5, 1, 0.5625)
+//   c254 = (1.51991853e-05, 0.99609381, 0.00389099144, 0.0625)
+//   c255 = (0.000390625006, 0.000694444461, -0.5, 0)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 11, vfetch: 0, samplers used: [0, 1], constants read: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 253, 254, 255]
+
+exec  // addr 6 count 6
+     6: add r3.xyzw = r0.xyxy, c255.xyzz
+     7: tfetch2D r1.xyw_ = r3.xy, tf1
+     8: dp3 r0.__z_ = r1.yzxx, c254.xyzz
+     9: mul r2.x___ = c5.xxxx, c253.wwww
+        subsc r1.x___ = -c1.x, -r0.z
+    10: mul r0.__zw = r3.zzzw, c253.xxxx
+        rcp r2.___w = r1.x
+    11: mul r1.x___ = r2.wwww, c0.xxxx
+        maxs r1.___w = c253.zz
+exec  // addr 12 count 6
+    12: mul r1._yz_ = r0.zzww, r1.xxxx
+        maxs r0.____ = c2.zz
+    13: dp2add r2.__z_ = r1.yzzz, c2.xyyy, c255.wwww
+    14: dp4 r2._y__ = c3.zxyw, r1.xyzw
+        muls_prev r3.x___ = c0.x
+    15: mad r2.__z_ = r3.xxxx, r2.wwww, r2.zzzz
+    16: dp4 r2.___w = c4.zxyw, r1.xyzw
+        mulsc r1.x___ = c253.y, r1.x
+    17: max r1.x___ = r2.wwww, r1.xxxx
+exec  // addr 18 count 6
+    18: add r2.__z_ = r2.zzzz, c2.wwww
+        rcp r1.x___ = r1.x
+    19: mad r0.__zw = -r2.zzzy, r1.xxxx, r0.zzzw
+    20: mul r1.x___ = r2.xxxx, r0.zzzz
+        mulsc r1._y__ = c5.x, r0.w
+    21: mul r1.xy__ = r1.xyyy, c254.wwww
+    22: mad r1.__zw = r1.xxxy, c7.wwww, r0.xxxy
+    23: mul r5.xy__ = r1.xyyy, c11.wwww
+exec  // addr 24 count 6
+    24: mul r3.xy__ = r1.xyyy, c13.wwww
+    25: mul r4.xy__ = r1.xyyy, c9.wwww
+        mulsc r5.___w = c10.w, r1.y
+    26: mul r2.xy__ = r1.xyyy, c6.wwww
+        mulsc r3.___w = c12.w, r1.y
+    27: mul r2.__zw = r1.xxxy, c14.wwww
+        mulsc r4.___w = c8.w, r1.y
+    28: add r2.xyzw = r2.xyzw, r0.xyxy
+        mulsc r4.__z_ = c8.w, r1.x
+    29: add r4.xyzw = r4.xyzw, r0.xyxy
+        mulsc r3.__z_ = c12.w, r1.x
+exec  // addr 30 count 6
+    30: add r3.xyzw = r3.xyzw, r0.xyxy
+        mulsc r5.__z_ = c10.w, r1.x
+    31: add r5.xyzw = r5.xyzw, r0.xyxy
+    32: tfetch2D r0.___w = r0.xy, tf0, FetchValidOnly
+    33: tfetch2D r9.xyzw = r5.zw, tf0, FetchValidOnly
+    34: tfetch2D r10.xyzw = r5.xy, tf0, FetchValidOnly
+    35: tfetch2D r7.xyzw = r3.zw, tf0, FetchValidOnly
+exec  // addr 36 count 6
+    36: tfetch2D r8.xyzw = r4.xy, tf0, FetchValidOnly
+    37: tfetch2D r5.xyzw = r4.zw, tf0, FetchValidOnly
+    38: tfetch2D r6.xyzw = r3.xy, tf0, FetchValidOnly
+    39: tfetch2D r3.xyzw = r2.zw, tf0, FetchValidOnly
+    40: tfetch2D r2.xyzw = r2.xy, tf0, FetchValidOnly
+    41: tfetch2D r4.xyzw = r1.zw, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 42 count 6
+    42: add r0.x___ = r2.wwww, r4.wwww
+    43: mul r1.xyz_ = r3.xyzz, r3.wwww
+    44: mad r1.xyz_ = r6.xyzz, r6.wwww, r1.xyzz
+    45: add r0.x___ = r0.xxxx, r5.wwww
+    46: add r0.x___ = r0.xxxx, r8.wwww
+    47: mad r1.xyz_ = r7.xyzz, r7.wwww, r1.xyzz
+exec  // addr 48 count 6
+    48: mad r1.xyz_ = r10.xyzz, r10.wwww, r1.xyzz
+    49: add r0.x___ = r0.xxxx, r9.wwww
+    50: add r0.x___ = r0.xxxx, r10.wwww
+    51: mad r1.xyz_ = r9.xyzz, r9.wwww, r1.xyzz
+    52: mad r1.xyz_ = r8.xyzz, r8.wwww, r1.xyzz
+    53: add r0.x___ = r0.xxxx, r7.wwww
+exec  // addr 54 count 6
+    54: add r0.x___ = r0.xxxx, r6.wwww
+    55: mad r1.xyz_ = r5.xyzz, r5.wwww, r1.xyzz
+    56: mad r1.xyz_ = r4.xyzz, r4.wwww, r1.xyzz
+    57: add r0.x___ = r0.xxxx, r3.wwww
+    58: rcp r0.x___ = r0.x
+    59: mad r1.xyz_ = r2.xyzz, r2.wwww, r1.xyzz
+exece  // addr 60 count 2
+    60: mul r0.xyz_ = r1.xyzz, r0.xxxx
+    61: max oC0.xyzw = r0.xyzw, r0.xyzw
+cnop

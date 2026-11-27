@@ -1,0 +1,19 @@
+// (c) Electronic Arts. All Rights Reserved.
+
+/// \file
+/// Mask2 header of rwmath (1.04.00\include\rw\math\fpu).
+///
+/// Recreated (files1): the PDB names it in the file lists of 60 modules (AnimCommandSystem_lib.obj,
+/// asset_lib.obj, ...), but no function or line record of the binary comes from it, so no code from it
+/// survives. Its declarations and includes are unknown (the PDB keeps no type source lines). A newer version
+/// is in the references: Extra AE
+/// Stuff\Code\fifa\gameplay\tools\DeepLearning\Lib\rwmath\include\rw\math\fpu\mask2.h.
+
+#ifndef RWMATH_FPU_MASK2_H
+#define RWMATH_FPU_MASK2_H
+
+#if defined _MSC_VER
+    #pragma once
+#endif
+
+#endif // RWMATH_FPU_MASK2_H

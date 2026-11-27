@@ -1,0 +1,16 @@
+--- a/src/physskeleton/physicsskeletonbody.cpp
++++ b/src/physskeleton/physicsskeletonbody.cpp
+@@ -163,6 +163,13 @@
+         EnableCollision(kCore[i]);
+         GetAssembly()->Part(kCore[i]).SetGroup(coreGroup);
+     }
++
++    // PORT-FIX: sk83's rwphysics filters by part group, Skate 1's (5.01) by assembly group only. Every part enabled
++    // above is in group 5 (arms, hands, neck), 17 (legs, feet) or 18 (core), and all three are GR_SKELETON in Skate 1
++    // (MapCollisionGroup); sk83's assembly group 6 (GR_SKELETON_RAGDOLL) only covers parts that are switched off here.
++    // Left at 6, the whole body collided with GR_SKATEBOARD: the board held in the hand pushed the hand 3 cm off its
++    // animated pose (2 mm with the board out of the way), where sk83's arms (group 5) never touch the board.
++    GetAssembly()->SetGroup(kGroup_OffBoardBody);
+ }
+ 
+ } // namespace Physics

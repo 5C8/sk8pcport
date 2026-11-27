@@ -1,0 +1,184 @@
+diff --git a/source/sk8/code/camera/controllers/game/FrameComposer.cpp b/source/sk8/code/camera/controllers/game/FrameComposer.cpp
+--- a/source/sk8/code/camera/controllers/game/FrameComposer.cpp
++++ b/source/sk8/code/camera/controllers/game/FrameComposer.cpp
+@@ -110,6 +110,7 @@
+         {
+             grindPos = boardPos;
+         }
++        SK8_MOD_highcam(::Mods::HighCam::AdjustReferencePoints(this, physOut, boardPos, grindPos);)  // MOD(highcam) HC7: Skate 3's board point (the deck, no ground clamp) + ReferenceBoardOffset
+ 
+         // The weighted sum of the points, divided by the sum of the weights below.
+         referencePoint = headPos * headWeight;
+diff --git a/source/sk8/code/camera/controllers/game/GameCameraController.cpp b/source/sk8/code/camera/controllers/game/GameCameraController.cpp
+--- a/source/sk8/code/camera/controllers/game/GameCameraController.cpp
++++ b/source/sk8/code/camera/controllers/game/GameCameraController.cpp
+@@ -631,6 +631,7 @@
+     mRig->SetVelocityCompassNorth(mCameraCompassOutput->mVelocityBasedHeading);
+     mRig->SetIsInterpolating(updated);
+     mRig->SetRequestedElevation(elevation);
++    SK8_MOD_highcam(if (!shotEditor) ::Mods::HighCam::UpdateDropPredictor(this, dT);)  // MOD(highcam) HC8: Skate 3's drop predictor
+     mRig->SetRequestedHeading(heading);
+     mRig->SetRequestedArmLength(shot->GetFloatParameterValue(ArmLength));
+     mRig->SetIncline(mInclineAngle);
+@@ -1404,6 +1405,7 @@
+     }
+ 
+     mAnchorPos = mAnchorPosPrevious + (pos - mAnchorPosPrevious) * interpolation;
++    SK8_MOD_highcam(::Mods::HighCam::AdjustAnchor(this, static_cast<int>(mCurrentAnchorPointID), mPhysOut->GetSkeleton()->GetSkeletonRootMatrix().GetY(), pos, dT, teleported, mAnchorPos);)  // MOD(highcam) HC6: Skate 3's arm pivot and anchor change (no anchor blend, no velocity on the change)
+     if (dT > 0.0f && !teleported)
+     {
+         mAnchorVelocity = (mAnchorPos - lastAnchorPos) * (1.0f / dT);
+diff --git a/source/sk8/code/camera/controllers/game/Rig.cpp b/source/sk8/code/camera/controllers/game/Rig.cpp
+--- a/source/sk8/code/camera/controllers/game/Rig.cpp
++++ b/source/sk8/code/camera/controllers/game/Rig.cpp
+@@ -37,6 +37,7 @@
+ // variables kbEnableMultithreadedCamera (debug drawing only when the camera runs on the main thread)
+ // and kbShowDebugInfo it uses.
+ 
++SK8_MOD_highcam(namespace Mods { namespace HighCam { bool ElevationCorrection(const Sk8::Camera::Rig *rig, const Sk8::Camera::LogicalCameraPositioner *positioner, float armLength, float &arm, float &bias); } })  // MOD(highcam) HC15
+ namespace Sk8 {
+ namespace Camera {
+ 
+@@ -511,6 +512,7 @@
+     mLogicalCameraPositioner->SetRetryWhilstPositioning(retryWhilstPositioning);
+     mLogicalCameraPositioner->SetRequestedDistance(mArmLength);
+     mLogicalCameraPositioner->SetRequestedElevation(mTrackerElevation->GetValue() );
++    SK8_MOD_highcam({ const float hcDrop = ::Mods::HighCam::RigElevationOffset(this); if (hcDrop != 0.0f) mLogicalCameraPositioner->SetRequestedElevation(mLogicalCameraPositioner->GetElevation() + Math::Angle(hcDrop)); })  // MOD(highcam) HC9: Skate 3's drop predictor offset after the elevation tracker
+     mLogicalCameraPositioner->SetAvoidanceHeading(mAvoidanceHeading);
+     mLogicalCameraPositioner->SetAvoidanceElevation(mAvoidanceElevation);
+     mLogicalCameraPositioner->SetRequestedHeading(mTrackerHeading->GetValue());
+@@ -523,6 +525,7 @@
+         mLogicalCameraPositioner->Teleport();
+     }
+ 
++    SK8_MOD_highcam(::Mods::HighCam::BindPositioner(this, mLogicalCameraPositioner, anchorMtx);)  // MOD(highcam) HC10 / HC14: Skate 3's arm collision starts for this update; its anchor change
+     mLogicalCameraPositioner->Update(actor, dT);
+ 
+     if (!mLogicalCameraPositioner->IsHeadingElevationContinuous())
+@@ -671,6 +674,7 @@
+         const float rate = mSubjectState == SS_GRINDING ? kGrindRate : (targetHeight > mReferenceHeight ? kRiseRate : kFallRate);
+         mReferenceHeight = (targetHeight - mReferenceHeight) * rate + mReferenceHeight;
+     }
++    SK8_MOD_highcam(::Mods::HighCam::ReferenceHeight(this, targetHeight, blending, mReferenceHeight);)  // MOD(highcam) HC16: retail Skate 3's reference height follows at once
+ 
+     if (kbShowDebugInfo)
+     {
+@@ -1296,6 +1300,7 @@
+ // 0x82990C40
+ float Rig::CorrectElevation(const float elevation, const float armLength) const
+ {
++    SK8_MOD_highcam({ float hcArm, hcBias; if (::Mods::HighCam::ElevationCorrection(this, mLogicalCameraPositioner, armLength, hcArm, hcBias)) return CorrectElevation(elevation, hcArm) + hcBias; })  // MOD(highcam) HC15: the arm HC13 tracks, not the requested one; the live switch's bias
+     const float kCrouchElevation = 0.15f;
+ 
+     const rw::math::vpu::VecFloat horizontal = rw::math::vpu::Cos(rw::math::vpu::VecFloat(elevation)) * rw::math::vpu::VecFloat(armLength);
+diff --git a/source/sk8/code/camera/controllers/game/ShotDatabase.cpp b/source/sk8/code/camera/controllers/game/ShotDatabase.cpp
+--- a/source/sk8/code/camera/controllers/game/ShotDatabase.cpp
++++ b/source/sk8/code/camera/controllers/game/ShotDatabase.cpp
+@@ -65,6 +65,7 @@
+         DeleteAllShots();
+         Lua::Binding::gShotDatabase = this;
+         TheSimulation::Get().GetLuaManager().Launch(filename, Lua::Launch_NonTask);
++        SK8_MOD_highcam(::Mods::HighCam::LoadShots();)  // MOD(highcam) HC2: the high shots into the same database
+     }
+ }
+ 
+diff --git a/source/sk8/code/camera/controllers/game/ShotManager.cpp b/source/sk8/code/camera/controllers/game/ShotManager.cpp
+--- a/source/sk8/code/camera/controllers/game/ShotManager.cpp
++++ b/source/sk8/code/camera/controllers/game/ShotManager.cpp
+@@ -14,6 +14,7 @@
+ #include "scaffold/core/confman/consolevar.h"
+ 
+ #include <xboxmath.h>
++SK8_MOD_highcam(namespace Mods { namespace HighCam { const char *ShotNameFor(const char *name, Sk8::Camera::ShotManager *manager); void UpdateShotManager(Sk8::Camera::ShotManager *manager, Sk8::Camera::GameCameraController *controller, float dT); } })  // MOD(highcam) HC3 / HC4
+ 
+ namespace Sk8 {
+ namespace Camera {
+@@ -137,6 +138,7 @@
+     else
+     {
+         mTransitionDuration = mCurrentShot->GetTransitionDuration();
++        SK8_MOD_highcam(mTransitionDuration = ::Mods::HighCam::TransitionTime(this, currentDefinition, newDefinition, mTransitionDuration);)  // MOD(highcam) HC5: Skate 3 high graph transitionOut
+     }
+ 
+     UpdateTime(mGameCameraController, 0.0f, false);
+@@ -172,6 +174,7 @@
+ // 0x829AA040
+ void ShotManager::AddShotChoice(const char *name)
+ {
++    SK8_MOD_highcam(name = ::Mods::HighCam::ShotNameFor(name, this);)  // MOD(highcam) HC3: the high shot for the low one
+     ShotDefinition *shot = mShotDatabase->FindShot(name);
+ 
+     if (shot == NULL)
+@@ -249,6 +252,7 @@
+ // 0x8299ED68
+ bool ShotManager::UpdateTime(GameCameraController *controller, float dT, bool shotEditor)
+ {
++    SK8_MOD_highcam(::Mods::HighCam::UpdateShotManager(this, controller, dT);)  // MOD(highcam) HC4: re-choose when the option changed
+     if (!mPreviousShot || mCurrentShot == NULL)
+     {
+         return false;
+diff --git a/source/sk8/code/camera/controllers/game/logicalcamerapositioner.cpp b/source/sk8/code/camera/controllers/game/logicalcamerapositioner.cpp
+--- a/source/sk8/code/camera/controllers/game/logicalcamerapositioner.cpp
++++ b/source/sk8/code/camera/controllers/game/logicalcamerapositioner.cpp
+@@ -26,6 +26,7 @@
+ 
+ typedef SingletonHolder<Sk8::Debug::DebugOverlay, DynamicMemorySingletonTypeTraits<Sk8::Debug::DebugOverlay> > TheDebugOverlay;
+ 
++SK8_MOD_highcam(namespace Mods { namespace HighCam { bool ArmBeforePositioning(const Sk8::Camera::LogicalCameraPositioner *positioner, float dT, float value, float requested, float &armLength); } })  // MOD(highcam) HC14 / HC13
+ namespace Sk8 {
+ namespace Camera {
+ 
+@@ -107,6 +108,7 @@
+ // 0x8299A9B0
+ void LogicalCameraPositioner::UpdateDistanceTracker(const float dT)
+ {
++    SK8_MOD_highcam({ float hcLength; if (::Mods::HighCam::DistanceTracker(this, dT, mDistanceTracker.GetValue(), mRequestedDistance, hcLength)) { mDistanceTracker.SetInitialSubjectValues(mRequestedDistance); mDistanceTracker.SetInitialTrackerValues(hcLength, 0.0f, 0.0f); return; } })  // MOD(highcam) HC13: Skate 3's arm length tracker
+     if (mDistanceTracker.GetValue() > mRequestedDistance)
+     {
+         UpdateDistanceTrackerInstant();
+@@ -156,6 +158,7 @@
+     }
+ 
+     SetClippingPlaneToMinimum();
++    SK8_MOD_highcam({ float hcArm; if (::Mods::HighCam::ArmBeforePositioning(this, dT, mDistanceTracker.GetValue(), mRequestedDistance, hcArm)) { mDistanceTracker.SetInitialSubjectValues(mRequestedDistance); mDistanceTracker.SetInitialTrackerValues(hcArm, 0.0f, 0.0f); } })  // MOD(highcam) HC14 / HC13: the arm re-derived at an anchor change, else Skate 3's arm tracker, before this update's position
+     PositionCamera(actor);
+ 
+     if (mColliding)
+@@ -203,6 +206,7 @@
+         mColliding = true;
+     }
+ 
++    if (result == ePositionResult_TooClose && mUsesAvoidance SK8_MOD_highcam(&& !::Mods::HighCam::OwnsPositioner(this)))  // MOD(highcam) HC12: Skate 3 has no avoidance move here
+     {
+         mElevation = mAvoidanceElevation;
+         mHeading = mAvoidanceHeading;
+@@ -275,6 +279,7 @@
+     {
+         return ePositionResult_Valid;
+     }
++    SK8_MOD_highcam({ int hcResult; if (::Mods::HighCam::ArmCollision(this, collisionSphereRadius, mMinimumDistance, mRetryWhilstPositioning, mOctreeLineQueryBuffer, mLineQuery, mCameraPosition, hcResult)) return static_cast<ePositionResult>(hcResult); })  // MOD(highcam) HC11: Skate 3's arm test (collision starts apart from the pivot)
+ 
+     const rw::math::vpu::Vector3 start = mAnchorMtx.GetW();
+     const rw::math::vpu::Vector3 end = mCameraPosition;
+diff --git a/source/sk8/code/main/sk8appman.cpp b/source/sk8/code/main/sk8appman.cpp
+--- a/source/sk8/code/main/sk8appman.cpp
++++ b/source/sk8/code/main/sk8appman.cpp
+@@ -365,6 +365,7 @@
+ 
+     TheAttribSys::Instance().LoadAttributeSystemVault("data\\db/skater.vlt");
+     TheAttribSys::Instance().InitAttributeSystemSupport();
++    SK8_MOD_highcam(Mods::HighCam::OnBoot();)  // MOD(highcam) HC1: mods.ini, data overlay
+ 
+     TheGlobalAttributeCollection::Instance();
+ 
+diff --git a/source/sk8/code/camera/controllers/game/shotinstance.cpp b/source/sk8/code/camera/controllers/game/shotinstance.cpp
+--- a/source/sk8/code/camera/controllers/game/shotinstance.cpp
++++ b/source/sk8/code/camera/controllers/game/shotinstance.cpp
+@@ -446,6 +446,7 @@
+             {
+                 speed *= -1.0f;
+             }
++            SK8_MOD_highcam(speed = ::Mods::HighCam::BlendSpeed(GetName(), rig, speed);)  // MOD(highcam) HC17: retail's speed blend (|velocity . forward|)
+             return speed;
+         }
+ 

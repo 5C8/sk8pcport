@@ -1,0 +1,36 @@
+// Variance_VBlur_3_PS: pixel shader, 54 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sourceSampler                      s0   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (0, 0, 0, 0)
+//   c253 = (0, 0, 0, 0)
+//   c254 = (0.0029296875, -0.0009765625, 0.0009765625, 0.0714285746)
+//   c255 = (10, 0, 0, 0)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 3, vfetch: 0, samplers used: [0], constants read: [254, 255]
+
+exec  // addr 2 count 5
+     2: add r1.xyz_ = r0.yyxx, c254.xyzz
+        maxs r0.____ = r0.yy
+     3: max r0.__z_ = r1.zzzz, r1.zzzz
+        adds_prev r0.___w = c254.z
+     4: tfetch2D r2.xy__ = r1.zx, tf0, FetchValidOnly
+     5: tfetch2D r0.xy__ = r1.zy, tf0, FetchValidOnly
+     6: tfetch2D r0.__xy = r0.zw, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 7 count 6
+     7: mul r2.__zw = r0.xxxy, r0.yyyy
+     8: add r1._yzw = r2.zzwy, r2.zzwy
+        muls r3.x___ = r0.zw
+     9: dp2add r0._y__ = r2.yyyy, r2.yyyy, r1.zzzz
+    10: max r0.x___ = r1.yyyy, r1.yyyy
+        muls r3._y__ = r0.ww
+    11: mad r0.xy__ = r3.yxxx, c255.xxxx, r0.yxxx
+    12: mulsc oC0._y__ = c254.w, r0.x
+        oC0.x_zw = 0
+exece  // addr 13 count 4
+    13: rcp r1.x___ = r0.x
+    14: mad r0.x___ = r1.wwww, r2.xxxx, r0.yyyy
+    15: mul r0.x___ = r0.xxxx, r1.xxxx
+    16: cndgt oC0.x___ = r0.wwww, r0.zzzz, r0.xxxx

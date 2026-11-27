@@ -1,0 +1,40 @@
+--- a/src/game/audio/audiosystem_b2.cpp
++++ b/src/game/audio/audiosystem_b2.cpp
+@@ -53,6 +53,12 @@
+ void AudioSystem::FreeSubmixVoice(rw::audio::core::Voice *&voice)
+ {
+     SK3_NESTED_FRAME(0x825EEBA8);
++    // PORT-FIX: the mod's footstep "voice" stand-in (sk83_audio_decls.h FootStepSubmixVoiceStandIn) is not a voice.
++    if (voice == FootStepSubmixVoiceStandIn())
++    {
++        voice = NULL;
++        return;
++    }
+     // the singleton is read inline in sk83 (singletonholder.h:130 assert); AudioCore::Get() is its out-of-line copy
+     AudioCore::Get().mpSystem->Lock();
+     if (voice != NULL)
+@@ -76,13 +82,17 @@
+ {
+     SK3_NESTED_FRAME(0x825F4CB0);
+     const int index = (audioMaterial < kNumSurfaceMaps && audioMaterial >= 0) ? audioMaterial : kNumSurfaceMaps;
+-    const Attrib::Instance *attribs = GlobalAttributeCollection::Get().aud_surface_map;
+-    const void *map = attribs->GetAttributePointer(kSfxMapKey, index);
+-    if (map == NULL)
+-    {
+-        map = Attrib::DefaultDataArea(sizeof(AudioSurfaceMap));
+-    }
+-    return static_cast<eFootStepSurface>(static_cast<int>(static_cast<const AudioSurfaceMap *>(map)->mFootStepSurface));
++    // PORT-FIX: sk83 reads aud_general "mapping".sfx_map[index] (+0x18) through GlobalAttributeCollection
++    // (aud_surface_map). Neither that row nor the sk83 Sk8::AudioSurfaceMap values are in the mod's vault (lane F
++    // carries aud_general "footstep" only, and Skate 1's own sfx_map is a different, 4-surface type), so the 95
++    // footstep surfaces of sk83's row are copied here (read from sk83_na_m db.big skatercollections.vlt,
++    // aud_general "mapping", field sfx_map 0x4CA607558B1CF440, element +0x18).
++    static const unsigned char kSk83FootStepSurface[kNumSurfaceMaps + 1] = {
++        1, 2, 1, 2, 2, 4, 4, 6, 5, 7, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 1, 1, 5, 1,
++        1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 2, 1, 7, 6, 1, 1, 1, 1, 1, 1, 1, 1,
++        1, 2, 5, 5, 5, 1, 1, 1, 2, 1, 1, 1, 2, 1, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1 };
++    (void)kSfxMapKey;
++    return static_cast<eFootStepSurface>(static_cast<int>(kSk83FootStepSurface[index]));
+ }
+ 
+ } // namespace Audio

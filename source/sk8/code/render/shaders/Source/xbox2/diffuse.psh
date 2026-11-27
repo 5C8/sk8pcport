@@ -1,0 +1,30 @@
+#include "environment_defines.h"
+
+sampler diffuse;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+float4 main( VS_OUT_UV In ) : COLOR               
+{                                             
+	half4	vColour = GetDiffuseTexture( diffuse, In.UV );
+	vColour.xyz = vColour.xyz;
+	
+#ifdef SHADOWMAP
+	half shadow;
+
+	    ShadowJitter4_PS(	float4(0,0,0,1), 1, shadow ); // NO VPOS - JW
+
+    half4 outcol = (ambient_color + vColour)*MakeShadowColor(shadow);
+#else	// SHADOWMAP
+    half4 outcol = (ambient_color + vColour);
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(1, 1, 1, 1.0), half4(1, 1, 1, 1), half4(1, 1, 1, 1), outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), vColour, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), outcol);
+//	outcol = GetTextureDensity(In.UV,outcol);
+#endif	
+    return PS_Fog_Bloom_Tone(outcol, In.Fog);
+   
+}                                             

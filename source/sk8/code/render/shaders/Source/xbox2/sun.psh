@@ -1,0 +1,16 @@
+#include "common_defines.h"
+
+sampler diffuse;
+
+float4 sun_radius;
+
+float4 main( VS_OUT_UV_NOSHADOW In ) : COLOR               
+{                
+	float2 Dist2 = In.UV.xy-0.5f;
+	
+	float len = length(Dist2);
+	if(len<=sun_radius.x)
+		return float4(1,1,1,1);
+	else
+		return float4(0,0,0,0);
+}                                             

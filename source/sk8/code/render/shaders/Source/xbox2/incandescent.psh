@@ -1,0 +1,20 @@
+#include "common_defines.h"
+
+sampler diffuse;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+     
+
+float4	fake_bloom_color_dot;    
+                  
+                             
+float4 main( VS_OUT_UV_NOSHADOW In ) : COLOR               
+{                                             
+	half4 outcol = tex2D( diffuse, In.UV );
+	float  alpha = dot(fake_bloom_color_dot,outcol.rgb); 
+    outcol.a = alpha;
+    outcol =  PS_Fog_Tone(outcol, In.Fog);
+    return outcol;
+}                                             

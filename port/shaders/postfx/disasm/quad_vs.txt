@@ -1,0 +1,16 @@
+// quad_VS: vertex shader, 24 microcode dwords, target vs_3_0
+// constant table (CTAB):
+// vertex inputs: POSITION0 (fetch instr 3), TEXCOORD0 (fetch instr 4)
+// outputs: o0=TEXCOORD0.xy__
+// tfetch instructions: 0, vfetch: 2, samplers used: [], constants read: []
+
+exec  // addr 3 count 2
+     3: vfetch r1.xyz1 = r0.x, vf95, format=0, normalized, stride=0, offset=0
+     4: vfetch r0.xy__ = r0.x, vf95, format=0, normalized, stride=0, offset=0
+alloc position 1
+exec  // addr 5 count 1
+     5: max oPos.xyzw = r1.xyzw, r1.xyzw
+alloc interpolators/colors 1
+exece  // addr 6 count 1
+     6: max o0.xy__ = r0.xyyy, r0.xyyy
+cnop

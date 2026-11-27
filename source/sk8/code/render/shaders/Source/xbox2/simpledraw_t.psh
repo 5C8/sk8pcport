@@ -1,0 +1,18 @@
+#include "common_defines.h"
+
+sampler textureSampler;
+//half4	textureSize; 
+                                             
+float4 main( VS_OUT_COLOR_UV In ) : COLOR               
+{                             
+	/*
+	//russell mipmap test
+	half2 dx = ddx(In.UV * textureSize.x);
+	half2 dy = ddy(In.UV * textureSize.y);
+	half d = max( sqrt( dot( dx.x, dx.x ) + dot( dx.y, dx.y ) ) ,
+	sqrt( dot( dy.x, dy.x ) + dot( dy.y, dy.y ) ) );
+	half mipLevel = log2( d );			                  
+    return tex2Dlod( textureSampler, half4(In.UV, 0.0f, mipLevel) ) * In.Color;
+    */
+    return tex2D( textureSampler, In.UV ) * In.Color;
+}                                             

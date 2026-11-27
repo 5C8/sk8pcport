@@ -1,0 +1,17 @@
+sampler textureSampler;
+float4	colour		: COLOR;
+
+
+struct PS_IN
+{
+	float4 Pos		: POSITION;
+	float2 UV		: TEXCOORD0;
+};
+
+
+float4 main( PS_IN In ) : COLOR
+{
+	half4 texcol = tex2D( textureSampler, In.UV );
+	texcol *= colour;
+	return texcol;
+}

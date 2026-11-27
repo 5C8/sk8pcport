@@ -1,0 +1,13 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+
+sampler sourceSampler;
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    // The source is read as four 8-bit channels; w, x, y are the high, middle and low byte of a 24-bit value.
+    float4 t = tex2D(sourceSampler, uv);
+    float3 b = floor(t.wxy * 255.0 + 0.5);
+    float d = dot(b.zxy, float3(5.96046519e-08, 0.00390625047, 1.52587909e-05));
+    return float4(d, t.z, 0.0, 0.0);
+}

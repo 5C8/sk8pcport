@@ -1,0 +1,398 @@
+// (c) Electronic Arts. All Rights Reserved.
+
+/// \file
+/// The error codes of the Fesl services: negative codes are the client's own (connection, game manager, game browser,
+/// communicator, ...), positive ones come from the FESL and theater servers.
+///
+/// The generator never wrote this header; the PDB module file lists name it (fesl/error.h, included by every PlasmaSDK
+/// unit and by the game's network code). Rebuilt from the PDB's S_CONSTANT records (const int, names and values as
+/// the PDB has them; every *_ERR_* constant of Fesl's error families). Their order and the namespace are
+/// reconstructions (the PDB keeps neither; the order here is by family, then by value).
+
+#ifndef FESL_ERROR_H
+#define FESL_ERROR_H
+
+#if defined _MSC_VER
+    #pragma once
+#endif
+
+namespace Fesl {
+
+// FIELD_ERR_*
+const int FIELD_ERR_INVALID_CHARS          = 0;
+const int FIELD_ERR_NO_ERR                 = -1;
+const int FIELD_ERR_TOO_SHORT              = 2;
+const int FIELD_ERR_TOO_LONG               = 3;
+const int FIELD_ERR_MUST_BEGIN_WITH_LETTER = 4;
+const int FIELD_ERR_MISSING                = 5;
+const int FIELD_ERR_INVALID                = 6;
+const int FIELD_ERR_NOT_ALLOWED            = 7;
+const int FIELD_ERR_NEEDS_SPECIAL_CHARS    = 8;
+const int FIELD_ERR_ALREADY_EXISTS         = 12;
+
+// DATE_ERR_*
+const int DATE_ERR_MONTH_OUT_OF_RANGE  = -2;
+const int DATE_ERR_DAY_OUT_OF_RANGE    = -3;
+const int DATE_ERR_YEAR_OUT_OF_RANGE   = -4;
+const int DATE_ERR_HOUR_OUT_OF_RANGE   = -5;
+const int DATE_ERR_MINUTE_OUT_OF_RANGE = -6;
+const int DATE_ERR_SECOND_OUT_OF_RANGE = -7;
+
+// CONN_ERR_*
+const int CONN_ERR_CONNECT_FAILED             = -201;
+const int CONN_ERR_SOCKET_CREATE_FAILED       = -202;
+const int CONN_ERR_NAME_LOOKUP_FAILED         = -203;
+const int CONN_ERR_SERVER_FORCED_LOGOFF       = -204;
+const int CONN_ERR_DISCONNECTED               = -205;
+const int CONN_ERR_ACTIVITY_TIMEOUT           = -206;
+const int CONN_ERR_MEMORY_AUTH_FAILED         = -207;
+const int CONN_ERR_BANNED                     = -208;
+const int CONN_ERR_COMMUNICATOR_INIT_FAILED   = -210;
+const int CONN_ERR_GAMEBROWSER_INIT_FAILED    = -211;
+const int CONN_ERR_CLUBMANAGER_INIT_FAILED    = -212;
+const int CONN_ERR_ACHIEVEMENT_INIT_FAILED    = -213;
+const int CONN_ERR_SILENT_LOGIN_FAILED        = -220;
+const int CONN_ERR_MIN_PING_SITE_CHECK_FAILED = -230;
+const int CONN_ERR_XBL_NOT_AVAILABLE          = -250;
+const int CONN_ERR_XBL_INVITE_USER_NOT_FOUND  = -251;
+const int CONN_ERR_XBL_NO_VALID_PROFILE       = -252;
+const int CONN_ERR_XBL_SERVICE_BUSY           = -253;
+const int CONN_ERR_XBL_UPDATE_REQUIRED        = -254;
+const int CONN_ERR_PS3NP_NOT_AVAILABLE        = -260;
+const int CONN_ERR_PS3NP_NO_VALID_PROFILE     = -261;
+const int CONN_ERR_PS3_NO_NETWORK_CONNECTION  = -262;
+
+// GAMEBROWSER_ERR_*
+const int GAMEBROWSER_ERR_SERVER                  = -301;
+const int GAMEBROWSER_ERR_SYSTEM                  = -302;
+const int GAMEBROWSER_ERR_GAME_NOT_FOUND          = -303;
+const int GAMEBROWSER_ERR_ALREADY_IN_GAME         = -304;
+const int GAMEBROWSER_ERR_TOO_MANY_ENTRY_REQUESTS = -306;
+
+// COMMUNICATOR_ERR_*
+const int COMMUNICATOR_ERR_SERVER                        = -401;
+const int COMMUNICATOR_ERR_SYSTEM                        = -402;
+const int COMMUNICATOR_ERR_STATE                         = -403;
+const int COMMUNICATOR_ERR_CONNECTION_LOST               = -404;
+const int COMMUNICATOR_ERR_VOICE_MESSAGE_DOWNLOAD_FAILED = -406;
+const int COMMUNICATOR_ERR_EMPTY_LIST                    = -407;
+const int COMMUNICATOR_ERR_GAGGED                        = -408;
+
+// HTTP_ERR_*
+const int HTTP_ERR_FAILED_REQUEST           = -501;
+const int HTTP_ERR_REQUEST_BUFFER_TOO_SMALL = -502;
+const int HTTP_ERR_TOO_MANY_TRANSACTIONS    = -503;
+
+// GAMEMANAGER_ERR_*
+const int GAMEMANAGER_ERR_SERVER                      = -601;
+const int GAMEMANAGER_ERR_SYSTEM                      = -602;
+const int GAMEMANAGER_ERR_GAME_NOT_FOUND              = -603;
+const int GAMEMANAGER_ERR_FAILED_TO_CONNECT_TO_HOST   = -604;
+const int GAMEMANAGER_ERR_JOIN_DENIED                 = -605;
+const int GAMEMANAGER_ERR_USER_CANCELLED_ENTRY        = -606;
+const int GAMEMANAGER_ERR_ATTRIBUTE_NOT_FOUND         = -607;
+const int GAMEMANAGER_ERR_TIMEOUT_TOO_LONG            = -608;
+const int GAMEMANAGER_ERR_BAD_SECRET                  = -609;
+const int GAMEMANAGER_ERR_ARBITRATION_FAILED          = -610;
+const int GAMEMANAGER_ERR_ZERO_PARTICIPANT_GAME       = -611;
+const int GAMEMANAGER_ERR_TOO_MANY_PLAYERS            = -612;
+const int GAMEMANAGER_ERR_PLAYER_NOT_ELIGIBLE_TO_HOST = -613;
+const int GAMEMANAGER_ERR_HOST_MIGRATION_DISABLED     = -614;
+const int GAMEMANAGER_ERR_GAMENAME_EMPTY              = -615;
+const int GAMEMANAGER_ERR_NOT_AUTHORIZED              = -616;
+const int GAMEMANAGER_ERR_PLAYER_NOT_FOUND            = -617;
+const int GAMEMANAGER_ERR_ALREADY_HOSTING_GAME        = -618;
+const int GAMEMANAGER_ERR_HOST_DEQUEUE_NOT_ALLOWED    = -619;
+const int GAMEMANAGER_ERR_INVALID_PLAYER_STATE        = -650;
+const int GAMEMANAGER_ERR_INVALID_TICKET              = -651;
+const int GAMEMANAGER_ERR_DEMANGLER_CANCEL            = -652;
+
+// ACHIEVEMENT_MGR_ERR_*
+const int ACHIEVEMENT_MGR_ERR_SERVER                       = -701;
+const int ACHIEVEMENT_MGR_ERR_SYSTEM                       = -702;
+const int ACHIEVEMENT_MGR_ERR_LOCAL_DATA_CORRUPTED         = -703;
+const int ACHIEVEMENT_MGR_ERR_NOT_INITIALIZED              = -706;
+const int ACHIEVEMENT_MGR_ERR_NOT_CONNECTED_TO_EA          = -707;
+const int ACHIEVEMENT_MGR_ERR_ALREADY_INITIALIZED          = -708;
+const int ACHIEVEMENT_MGR_ERR_UNKNOWN_ACHIEVEMENT          = -709;
+const int ACHIEVEMENT_MGR_ERR_ONLY_SERVER_CAN_GRANT        = -710;
+const int ACHIEVEMENT_MGR_ERR_ONLY_SERVER_CAN_REMOVE       = -711;
+const int ACHIEVEMENT_MGR_ERR_ALREADY_AT_MAX_LEVEL         = -712;
+const int ACHIEVEMENT_MGR_ERR_ALREADY_AT_MIN_LEVEL         = -713;
+const int ACHIEVEMENT_MGR_ERR_NO_VALID_PROMOTIONS          = -714;
+const int ACHIEVEMENT_MGR_ERR_NO_VALID_DEMOTIONS           = -715;
+const int ACHIEVEMENT_MGR_ERR_INCOMPATIBLE_VERSIONS        = -716;
+const int ACHIEVEMENT_MGR_ERR_NOT_AWARDED_TO_CURRENT_OWNER = -717;
+const int ACHIEVEMENT_MGR_ERR_FAILED_360_GRANT             = -718;
+const int ACHIEVEMENT_MGR_ERR_NO_SIGNED_IN_360_PROFILE     = -719;
+const int ACHIEVEMENT_MGR_ERR_BAD_OFFLINE_TUPLES           = -720;
+const int ACHIEVEMENT_MGR_ERR_GENERAL_GRANT_LIMIT_EXCEEDED = -721;
+const int ACHIEVEMENT_MGR_ERR_GROUP_NOT_FOUND              = -722;
+
+// PLAYGROUP_ERR_*
+const int PLAYGROUP_ERR_SERVER                     = -801;
+const int PLAYGROUP_ERR_SYSTEM                     = -802;
+const int PLAYGROUP_ERR_GROUP_NOT_FOUND            = -803;
+const int PLAYGROUP_ERR_JOIN_DENIED                = -804;
+const int PLAYGROUP_ERR_FAILED_TO_CONNECT_TO_OWNER = -805;
+const int PLAYGROUP_ERR_USER_CANCELLED_JOIN        = -806;
+
+// ATTRIBUTE_ERR_*
+const int ATTRIBUTE_ERR_READ_ONLY                  = -901;
+const int ATTRIBUTE_ERR_MAP_FULL                   = -902;
+const int ATTRIBUTE_ERR_KEY_TOO_LARGE              = -903;
+const int ATTRIBUTE_ERR_VALUE_TOO_LARGE            = -904;
+const int ATTRIBUTE_ERR_KEY_CONTAINS_ILLEGAL_CHARS = -905;
+const int ATTRIBUTE_ERR_KEY_IS_EMPTY               = -906;
+
+// ASSOCIATION_MGR_ERR_*
+const int ASSOCIATION_MGR_ERR_LIST_ALREADY_LOADED                = -1001;
+const int ASSOCIATION_MGR_ERR_PARTIAL_UPDATE                     = -1002;
+const int ASSOCIATION_MGR_ERR_INVALID_LIST_TYPE_NAME             = -1003;
+const int ASSOCIATION_MGR_ERR_INVALID_LIST_TYPE_DOMAIN_PARTITION = -1004;
+const int ASSOCIATION_MGR_ERR_INVALID_LIST_OWNER                 = -1005;
+const int ASSOCIATION_MGR_ERR_INVALID_LIST_ASSOCIATE             = -1006;
+const int ASSOCIATION_MGR_ERR_LIST_FULL                          = -1007;
+const int ASSOCIATION_MGR_ERR_SYSTEM_ERROR                       = -1008;
+const int ASSOCIATION_MGR_ERR_INVALID_LIST_TYPE                  = -1009;
+const int ASSOCIATION_MGR_ERR_MUST_SUBSCRIBE                     = -1010;
+const int ASSOCIATION_MGR_ERR_MUST_LOOKUP                        = -1011;
+const int ASSOCIATION_MGR_ERR_LIST_ALREADY_LOADING               = -1012;
+const int ASSOCIATION_MGR_ERR_CANNOT_ADD_LIST_OWNER              = -1013;
+
+// TELEMETRY_MGR_ERR_*
+const int TELEMETRY_MGR_ERR_TELEMETRY_DISABLED = -1101;
+
+// ACCOUNT_ERR_*
+const int ACCOUNT_ERR_AUTH_FAIL                           = 100;
+const int ACCOUNT_ERR_ACCOUNT_NOT_FOUND                   = 101;
+const int ACCOUNT_ERR_ACCOUNT_DISABLED                    = 102;
+const int ACCOUNT_ERR_ACCOUNT_BANNED                      = 103;
+const int ACCOUNT_ERR_NO_DATA                             = 104;
+const int ACCOUNT_ERR_ACCOUNT_PENDING                     = 105;
+const int ACCOUNT_ERR_NOT_ENTITLED                        = 120;
+const int ACCOUNT_ERR_TOO_MANY_LOGIN_ATTEMPTS             = 121;
+const int ACCOUNT_ERR_INVALID_PASSWORD                    = 122;
+const int ACCOUNT_ERR_GAME_NOT_REGISTERED                 = 123;
+const int ACCOUNT_ERR_TOO_MANY_PASSWORD_RECOVERIES        = 140;
+const int ACCOUNT_ERR_TOO_MANY_NAME_RECOVERIES            = 141;
+const int ACCOUNT_ERR_EMAIL_NOT_FOUND                     = 142;
+const int ACCOUNT_ERR_PASSWORD_NOT_FOUND                  = 143;
+const int ACCOUNT_ERR_NAME_ALREADY_IN_USE                 = 160;
+const int ACCOUNT_ERR_EMAIL_BLOCKED                       = 161;
+const int ACCOUNT_ERR_PASSWORD_NOT_CHANGED                = 162;
+const int ACCOUNT_ERR_TOO_MANY_SUBACCOUNTS                = 163;
+const int ACCOUNT_ERR_SUBACCOUNT_DISABLED_BY_CSR          = 164;
+const int ACCOUNT_ERR_INVALID_BIRTHDATE                   = -165;
+const int ACCOUNT_ERR_REG_CODE_ALREADY_IN_USE             = 180;
+const int ACCOUNT_ERR_INVALID_REG_CODE                    = 181;
+const int ACCOUNT_ERR_GAME_ALREADY_REGISTERD              = 182;
+const int ACCOUNT_ERR_ACCOUNT_NOT_AUTHENTICATED           = 183;
+const int ACCOUNT_ERR_CREDIT_CARDS_NOT_AVAILABLE          = 191;
+const int ACCOUNT_ERR_XBL_BILLING_IS_NOT_AVAILABLE        = 192;
+const int ACCOUNT_ERR_PS3NP_SERVICE_FAILURE               = 193;
+const int ACCOUNT_ERR_SEARCH_OWNER_NAME_PREFIX_EMPTY      = 221;
+const int ACCOUNT_ERR_SEARCH_OWNER_NAME_PREFIX_TOO_SHORT  = 222;
+const int ACCOUNT_ERR_SEARCH_OWNER_TOO_MANY_RESULTS_FOUND = 223;
+const int ACCOUNT_ERR_SEARCH_OWNER_INVALID_NAMESPACEID    = 226;
+const int ACCOUNT_ERR_SEARCH_OWNER_INVALID_SEARCH_TYPE    = 227;
+const int ACCOUNT_ERR_ACCOUNT_DEACTIVATED                 = 250;
+const int ACCOUNT_ERR_ACCOUNT_MERGED                      = 251;
+
+// CLUB_ERR_*
+const int CLUB_ERR_INVALID_CLUB_STATE              = 2001;
+const int CLUB_ERR_INVALID_CLUB_ACCESS_TYPE        = 2002;
+const int CLUB_ERR_USER_ALREADY_MEMBER             = 2003;
+const int CLUB_ERR_INVALID_MEMBER_STATE            = 2005;
+const int CLUB_ERR_CLUB_NOT_FOUND                  = 2006;
+const int CLUB_ERR_MEMBER_NOT_FOUND                = 2007;
+const int CLUB_ERR_INVALID_MEMBER_STATE_TRANSITION = 2008;
+const int CLUB_ERR_NAME_ALREADY_IN_USE             = 2009;
+const int CLUB_ERR_USER_BANNED                     = 2011;
+const int CLUB_ERR_DELETED                         = 2012;
+const int CLUB_ERR_CLOSED                          = 2013;
+const int CLUB_ERR_FULL                            = 2014;
+const int CLUB_ERR_NOT_AUTHORIZED                  = 2018;
+const int CLUB_ERR_OWNER_CANNOT_REMOVE_SELF        = 2019;
+const int CLUB_ERR_MAX_CLUBS_REACHED               = -2020;
+const int CLUB_ERR_SERVER                          = -2021;
+const int CLUB_ERR_SYSTEM                          = -2022;
+const int CLUB_ERR_INVALID_USER                    = -2025;
+const int CLUB_ERR_NO_PERMISSION                   = 15009;
+const int CLUB_ERR_PROPERTY_VALUE_ERROR            = 15013;
+
+// SUBSCRIPTION_ERR_*
+const int SUBSCRIPTION_ERR_REG_CODE_NOT_FOUND        = 3002;
+const int SUBSCRIPTION_ERR_REG_CODE_UNAVAILABLE      = 3004;
+const int SUBSCRIPTION_ERR_BILLING_ACCOUNT_NOT_FOUND = 3016;
+
+// RANKING_ERR_*
+const int RANKING_ERR_INVALID_SESSION         = 4001;
+const int RANKING_ERR_SESSION_ALREADY_STARTED = 4002;
+const int RANKING_ERR_SESSION_ALREADY_ENDED   = 4003;
+const int RANKING_ERR_MAX_REPORTERS_REACHED   = 4004;
+const int RANKING_ERR_INVALID_STATISTIC       = 4005;
+const int RANKING_ERR_INVALID_TOPN_MINIMUM    = 4006;
+
+// RECORD_ERR_*
+const int RECORD_ERR_NOT_FOUND             = 5000;
+const int RECORD_ERR_ALREADY_EXISTS        = 5001;
+const int RECORD_ERR_ERROR                 = 5002;
+const int RECORD_ERR_NON_PLAYER_OWNER_TYPE = -5003;
+
+// FEEDBACK_ERR_*
+const int FEEDBACK_ERR_TARGET_NOT_FOUND      = 6000;
+const int FEEDBACK_ERR_INVALID_FEEDBACK_TYPE = 6001;
+const int FEEDBACK_ERR_INVALID_TARGET_TYPE   = 6002;
+
+// BLOB_ERR_*
+const int BLOB_ERR_MISSING_INPUT                    = 7001;
+const int BLOB_ERR_ID_NOT_FOUND                     = 7002;
+const int BLOB_ERR_OWNER_NOT_FOUND                  = 7003;
+const int BLOB_ERR_INVALID_OWNER_TYPE               = 7004;
+const int BLOB_ERR_INVALID_BLOB_TYPE                = 7005;
+const int BLOB_ERR_INVALID_FORMAT_TYPE              = 7006;
+const int BLOB_ERR_NAME_ALREADY_IN_USE              = 7007;
+const int BLOB_ERR_BLOB_NOT_FOUND_FOR_THUMBNAIL     = 7008;
+const int BLOB_ERR_INVALID_LOCALE                   = 7009;
+const int BLOB_ERR_PERMISSION_DENIED                = 7010;
+const int BLOB_ERR_SEARCH_CREATE_START_DATE_INVALID = 7011;
+const int BLOB_ERR_SEARCH_CREATE_END_DATE_INVALID   = 7012;
+const int BLOB_ERR_SEARCH_CREATE_END_DATE_TOO_EARLY = 7013;
+const int BLOB_ERR_SEARCH_UPDATE_START_DATE_INVALID = 7014;
+const int BLOB_ERR_SEARCH_UPDATE_END_DATE_INVALID   = 7015;
+const int BLOB_ERR_SEARCH_UPDATE_END_DATE_TOO_EARLY = 7016;
+const int BLOB_ERR_INVALID_CONTENT                  = 7017;
+const int BLOB_ERR_CONTENT_TOO_LARGE                = 7018;
+const int BLOB_ERR_OWNER_HAS_TOO_MANY_BLOBS         = 7019;
+
+// CHUNK_ERR_*
+const int CHUNK_ERR_UNSUPPORTED_OPERATION = 10001;
+const int CHUNK_ERR_UNKNOWN_CHUNK         = 10002;
+const int CHUNK_ERR_NO_MORE_CHUNKS        = 10003;
+
+// CONTENT_ERR_*
+const int CONTENT_ERR_TOO_MANY_KEY_REQUESTS       = 14001;
+const int CONTENT_ERR_TOO_MANY_AUTHTOKEN_REQUESTS = 14002;
+const int CONTENT_ERR_NOT_DOWNLOADABLE_YET        = 14003;
+const int CONTENT_ERR_NOT_UNLOCKABLE_YET          = 14004;
+const int CONTENT_ERR_NOT_ENTITLED_FOR_DOWNLOAD   = 14005;
+
+// PLAYNOW_ERR_*
+const int PLAYNOW_ERR_SESSION_EXISTS               = 15001;
+const int PLAYNOW_ERR_NO_SUCH_SESSION              = 15002;
+const int PLAYNOW_ERR_TOO_MANY_SESSIONS            = 15003;
+const int PLAYNOW_ERR_INVALID_SESSION_UPDATE       = 15004;
+const int PLAYNOW_ERR_INVALID_CLIENT_CONFIGURATION = 15005;
+const int PLAYNOW_ERR_WORKING_MEMORY_ERROR         = 15006;
+const int PLAYNOW_ERR_INTERNAL_ERROR               = 15007;
+const int PLAYNOW_ERR_INVALID_PARTITION            = 15008;
+
+// GAME_SUMMARY_ERR_*
+const int GAME_SUMMARY_ERR_GAME_SESSION_INVALID             = 16001;
+const int GAME_SUMMARY_ERR_CLIENT_ALREADY_STARTED_REPORTING = 16002;
+const int GAME_SUMMARY_ERR_CLIENT_ALREADY_ENDED_REPORTING   = 16003;
+const int GAME_SUMMARY_ERR_TOO_MANY_REPORTERS               = 16004;
+const int GAME_SUMMARY_ERR_SUMMARY_NOT_FOUND                = 16005;
+const int GAME_SUMMARY_ERR_OWNER_INVALID                    = 16006;
+const int GAME_SUMMARY_ERR_CLIENT_NOT_REPORTING             = 16007;
+const int GAME_SUMMARY_ERR_MAX_GAMES_LIMIT_EXCEEDED         = 16008;
+const int GAME_SUMMARY_ERR_GAME_NOT_FOUND                   = 16009;
+const int GAME_SUMMARY_ERR_PLAYER_NOT_FOUND                 = 16010;
+const int GAME_SUMMARY_ERR_TEAM_NOT_FOUND                   = 16011;
+const int GAME_SUMMARY_ERR_DATA_NOT_FOUND                   = 16012;
+
+// FINDPLAYER_ERR_*
+const int FINDPLAYER_ERR_OTHER_SESSION_EXISTS = 18001;
+const int FINDPLAYER_ERR_NO_SESSION_EXISTS    = 18002;
+const int FINDPLAYER_ERR_SESSION_REGISTRATION = 18003;
+
+// ACHIEVEMENT_ERR_*
+const int ACHIEVEMENT_ERR_GENERAL_LIMIT_EXCEEDED          = 19001;
+const int ACHIEVEMENT_ERR_ACHIEVEMENT_CANNOT_BE_ADDED     = 19020;
+const int ACHIEVEMENT_ERR_ACHIEVEMENT_CANNOT_BE_REMOVED   = 19021;
+const int ACHIEVEMENT_ERR_ACHIEVEMENT_CANNOT_BE_EVALUATED = 19022;
+const int ACHIEVEMENT_ERR_ACHIEVEMENT_NOT_FOUND           = 19023;
+const int ACHIEVEMENT_ERR_DEFINITION_VERSION_MISMATCHED   = 19041;
+const int ACHIEVEMENT_ERR_DEFINITION_NOT_FOUND            = 19042;
+const int ACHIEVEMENT_ERR_GROUP_VERSION_MISMATCHED        = 19051;
+const int ACHIEVEMENT_ERR_GROUP_NOT_FOUND                 = 19052;
+
+// FILTER_ERR_*
+const int FILTER_ERR_CATEGORY_NOT_FOUND = 21001;
+
+// EXTENSIBLE_MESSAGE_ERR_*
+const int EXTENSIBLE_MESSAGE_ERR_MESSAGE_TYPE_INVALID    = 22000;
+const int EXTENSIBLE_MESSAGE_ERR_ADDRESS_ERROR           = 22001;
+const int EXTENSIBLE_MESSAGE_ERR_ATTACHMENT_TYPE_INVALID = 22002;
+const int EXTENSIBLE_MESSAGE_ERR_DELIVERY_TYPE_INVALID   = 22003;
+const int EXTENSIBLE_MESSAGE_ERR_PURGE_STRATEGY_INVALID  = 22004;
+const int EXTENSIBLE_MESSAGE_ERR_BOX_INVALID             = 22005;
+const int EXTENSIBLE_MESSAGE_ERR_RECIPIENT_INVALID       = 22006;
+const int EXTENSIBLE_MESSAGE_ERR_ATTACHMENT_INVALID      = 22007;
+const int EXTENSIBLE_MESSAGE_ERR_MSG_NOT_FOUND           = 22008;
+
+// ASSOCIATION_ERR_*
+const int ASSOCIATION_ERR_INVALID_OWNER            = 23001;
+const int ASSOCIATION_ERR_INVALID_MEMBER           = 23002;
+const int ASSOCIATION_ERR_INVALID_ASSOCIATION_TYPE = 23003;
+const int ASSOCIATION_ERR_INVALID_DOMAIN_PARTITION = 23004;
+const int ASSOCIATION_ERR_OWNER_LIST_FULL          = 23005;
+const int ASSOCIATION_ERR_MEMBER_LIST_FULL         = 23006;
+
+// PRESENCE_ERR_*
+const int PRESENCE_ERR_INVALID_USER = 24001;
+
+// GBPN_ERR_*
+const int GBPN_ERR_REASON_INTERNAL_ERROR = 93007;
+const int GBPN_ERR_REASON_PROPERTY_ERROR = 93013;
+
+// MESSENGER_ERR_*
+const int MESSENGER_ERR_INVALID_EMAIL      = 1633969266;
+const int MESSENGER_ERR_AUTH_FAILED        = 1635087464;
+const int MESSENGER_ERR_BLOCKED            = 1651270507;
+const int MESSENGER_ERR_BROADCAST_FAILED   = 1651663973;
+const int MESSENGER_ERR_SYSTEM_ERROR       = 1651732324;
+const int MESSENGER_ERR_ALREADY_EXISTS     = 1702392692;
+const int MESSENGER_ERR_MAILBOX_FULL       = 1718971500;
+const int MESSENGER_ERR_ROSTER_FULL        = 1718971500;
+const int MESSENGER_ERR_HACK_DETECTED      = 1751212907;
+const int MESSENGER_ERR_MISSING_PARAMETER  = 1835627379;
+const int MESSENGER_ERR_NETWORK_ERROR      = 1852142711;
+const int MESSENGER_ERR_INVALID_PASSWORD   = 1885434739;
+const int MESSENGER_ERR_RATE               = 1918989413;
+const int MESSENGER_ERR_INVALID_RESOURCE   = 1920168547;
+const int MESSENGER_ERR_INVALID_SESSION_ID = 1936028531;
+const int MESSENGER_ERR_INVALID_USER       = 1970496882;
+
+// THEATER_ERR_*
+const int THEATER_ERR_AUTH_FAILED      = 1635087464;
+const int THEATER_ERR_BANNED           = 1650552420;
+const int THEATER_ERR_BAD_BRACKET      = 1650618977;
+const int THEATER_ERR_BAD_CRC          = 1650684515;
+const int THEATER_ERR_BAD_PARAM        = 1651532146;
+const int THEATER_ERR_BAD_RESPONSE     = 1651664243;
+const int THEATER_ERR_BAD_SECRET       = 1651729763;
+const int THEATER_ERR_BAD_UID          = 1651861860;
+const int THEATER_ERR_GAME_RETIRED     = 1735550324;
+const int THEATER_ERR_IN_GAME          = 1768843117;
+const int THEATER_ERR_JOIN_DENIED      = 1784964462;
+const int THEATER_ERR_LOBBY_FULL       = 1818388076;
+const int THEATER_ERR_TIMEOUT_TOO_LONG = 1819242087;
+const int THEATER_ERR_MISC             = 1835627363;
+const int THEATER_ERR_NO_GAME          = 1852268909;
+const int THEATER_ERR_NOT_HOSTING      = 1852338035;
+const int THEATER_ERR_NOT_IN_GAME      = 1852401517;
+const int THEATER_ERR_NOT_JOINING      = 1852469097;
+const int THEATER_ERR_NOT_QUEUED       = 1852929381;
+const int THEATER_ERR_NO_ROOM          = 1852993389;
+const int THEATER_ERR_NOT_FOUND        = 1853122158;
+const int THEATER_ERR_PLATFORM         = 1886151028;
+const int THEATER_ERR_PROTOCOL         = 1886547828;
+const int THEATER_ERR_QUEUED           = 1903519093;
+const int THEATER_ERR_TOO_OLD          = 1953459300;
+const int THEATER_ERR_UNSUPPORTED      = 1970172784;
+
+} // namespace Fesl
+
+#endif // FESL_ERROR_H

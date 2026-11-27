@@ -1,0 +1,30 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+
+row_major float4x4 sampleOffsets_1;      // 4 taps, one per row: xy = uv offset, z = weight
+row_major float4x4 sampleOffsets_2;      // 4 taps, one per row: xy = uv offset, z = weight
+row_major float4x4 sampleOffsets_3;      // 4 taps, one per row: xy = uv offset, z = weight
+row_major float4x4 sampleOffsets_4;      // 4 taps, one per row: xy = uv offset, z = weight
+sampler scene_texture;
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    float3 c = float3(0, 0, 0);
+    c += tex2D(scene_texture, uv + sampleOffsets_1[0].xy).xyz * sampleOffsets_1[0].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_1[1].xy).xyz * sampleOffsets_1[1].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_1[2].xy).xyz * sampleOffsets_1[2].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_1[3].xy).xyz * sampleOffsets_1[3].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_2[0].xy).xyz * sampleOffsets_2[0].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_2[1].xy).xyz * sampleOffsets_2[1].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_2[2].xy).xyz * sampleOffsets_2[2].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_2[3].xy).xyz * sampleOffsets_2[3].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_3[0].xy).xyz * sampleOffsets_3[0].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_3[1].xy).xyz * sampleOffsets_3[1].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_3[2].xy).xyz * sampleOffsets_3[2].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_3[3].xy).xyz * sampleOffsets_3[3].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_4[0].xy).xyz * sampleOffsets_4[0].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_4[1].xy).xyz * sampleOffsets_4[1].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_4[2].xy).xyz * sampleOffsets_4[2].z;
+    c += tex2D(scene_texture, uv + sampleOffsets_4[3].xy).xyz * sampleOffsets_4[3].z;
+    return float4(c, 1.0);
+}

@@ -1,0 +1,12 @@
+--- a/inc/physics/states/biped_air.h
++++ b/inc/physics/states/biped_air.h
+@@ -56,6 +56,9 @@
+     SK3_F(bool) mBounced;                                           // +0x192 relaunched off a wall
+     SK3_F(bool) mRequestWipeout;                                    // +0x193 (Skate 2 name) wall-hit wipeout
+     unsigned char mPad_194[0xC];
++    // RETAIL (default.xex TU, Phase C): [+550] Enter saw RunoutDismountHeading; BuildTargetTransform then aims the landing
++    // orientation at the flat landing velocity turned by -BipedStartAngle (0x82D2E968 / 0x82D2E7C8).
++    SK3_F(bool) mRunoutAir;
+ 
+ public:
+     PhysState_Biped_Air(ProcessedPhysIn *input, Skateboard *skateboard, Skeleton *skeleton, const PhysicsSystems &physicsSystems);

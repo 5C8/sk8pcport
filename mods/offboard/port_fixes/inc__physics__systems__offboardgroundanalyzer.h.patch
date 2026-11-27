@@ -1,0 +1,42 @@
+--- a/inc/physics/systems/offboardgroundanalyzer.h
++++ b/inc/physics/systems/offboardgroundanalyzer.h
+@@ -232,10 +232,12 @@
+ 
+     rw::math::vpu::Vector3 ToLocal(const rw::math::vpu::Vector3 &p) const;
+ 
++public:   // PORT-FIX: the file-local sort helpers of offboardgroundanalyzer.cpp pass these to eastl::sort
+     // 0x8305C838
+     static bool FeatureLess(const Feature &a, const Feature &b);
+     // 0x8305C858
+     static bool TargetLess(const Target &a, const Target &b);
++private:
+ 
+     SK3_F(OBGroundQuery) mQuery;                                 // +0x0000
+     SK3_F(OBGroundResult) mResult;                               // +0x0060
+@@ -243,6 +245,8 @@
+     SK3_F(TrajectoryBatch *) mTrajectoryBatch;                   // +0x0114 between StartQuery and ProcessResults
+     SK3_F(LineBatch *) mLineBatch;                               // +0x0118
+     SK3_F(int) mResultFrames;                                    // +0x011C 30 after ProcessResults, 0 after Flush; GetResult asserts > 0
++public: int GetResultFramesOB() const { return mResultFrames; }   // PORT-FIX: Biped_Ground reads it (sk83: a friend access)
++private:
+     SK3_F(LineTest) mWallLines[kMaxLines];                       // +0x0120 horizontal casts (wall features)
+     SK3_F(LineTest) mGroundLines[kMaxLines];                     // +0x0D20 vertical casts (ground features)
+     SK3_F(LineTest) mProbeLines[2];                              // +0x1920 one diagonal line, forward and reverse
+@@ -260,6 +264,17 @@
+     SK3_F(Target) mTargets[kMaxTargets];                         // +0x51E0
+     SK3_F(Target) mSelectedTarget;                               // +0x65E0
+     SK3_F(int) mNumTargets;                                      // +0x6630
++    // RETAIL (ClassifySlope 0x82D848D0; retail +30452 .. +30468): the stable slope type, the last 3 types, the ring index
++    int mSlopeStable;
++    int mSlopeRing[3];
++    int mSlopeRingIndex;
++    void DebounceSlopeType();
++    // RETAIL (StripFeatures 0x82D830A8, result field R+284 / Biped_Ground +364): the forward distance to the first high
++    // feature the strip stops at, 1e10 when there is none. Read by the edge classifier 0x82D31620 (session 26).
++    float mStripDistance;
++public:
++    float GetStripDistance() const { return mStripDistance; }
++private:
+ };
+ SK3_CHECK_OFFSET(OffboardGroundAnalyzer, mResult, 0x60);
+ SK3_CHECK_OFFSET(OffboardGroundAnalyzer, mWorld, 0x110);

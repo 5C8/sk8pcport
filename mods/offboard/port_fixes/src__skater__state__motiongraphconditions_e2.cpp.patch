@@ -1,0 +1,24 @@
+--- a/src/skater/state/motiongraphconditions_e2.cpp
++++ b/src/skater/state/motiongraphconditions_e2.cpp
+@@ -82,10 +82,17 @@
+ }
+ 
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredApexReached = tConditionFactorySingleton::Instance().RegisterNewClass<ApexReached>("ApexReached");
+-static bool RegisteredIsDroppingIn = tConditionFactorySingleton::Instance().RegisterNewClass<IsDroppingIn>("IsDroppingIn");
+-static bool RegisteredIsHippyHurdling = tConditionFactorySingleton::Instance().RegisterNewClass<IsHippyHurdling>("IsHippyHurdling");
+-static bool RegisteredOBTimeToLand = tConditionFactorySingleton::Instance().RegisterNewClass<OBTimeToLand>("OBTimeToLand");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_ConditionsE2()
++{
++    int n = 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<ApexReached>("ApexReached") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsDroppingIn>("IsDroppingIn") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsHippyHurdling>("IsHippyHurdling") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<OBTimeToLand>("OBTimeToLand") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Conditions

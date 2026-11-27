@@ -1,0 +1,14 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+
+float4 sampleOffsets[4];                // xy = uv offset
+sampler scene_texture;
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    float4 sum = tex2D(scene_texture, uv + sampleOffsets[0].xy)
+               + tex2D(scene_texture, uv + sampleOffsets[1].xy)
+               + tex2D(scene_texture, uv + sampleOffsets[2].xy)
+               + tex2D(scene_texture, uv + sampleOffsets[3].xy);
+    return saturate(sum * 0.25);
+}

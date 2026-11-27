@@ -1,0 +1,594 @@
+# Code-derived table of the OffBoard graph build (graph_tables.py --write); do not edit by hand.
+# Origin: Skate1PC source/sk8: attribute keys (attr.GetString/GetFloat/.../HasAttribute("key")) read in the body of each registered class (key '' = none)
+# Program-code names only (no EA game data): the build reads this instead of scanning sources.
+kind	name	src	key
+behaviour	actortrackerspectate	sk8\code\livingworld_ai\transferable\transferablecontent.cpp	
+behaviour	applyingbodytilt	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	attachfilteredintent	sk8\code\state\content\MotionGraphBehaviours.cpp	as
+behaviour	attachfilteredintent	sk8\code\state\content\MotionGraphBehaviours.cpp	intent
+behaviour	attachintent	sk8\code\state\content\MotionGraphBehaviours.cpp	attr
+behaviour	attachintent	sk8\code\state\content\MotionGraphBehaviours.cpp	intent
+behaviour	attempttakedown	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	targetAheadTime
+behaviour	attempttakedown	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	tripChance
+behaviour	avoidskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	lookBackTime
+behaviour	avoidskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	timeToFast
+behaviour	avoidskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	velocityTagFast
+behaviour	avoidskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	velocityTagInitial
+behaviour	bigblackpatrol	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	boardadjust	sk8\code\state\content\ActionGraphBehaviours.cpp	MGIntentAngle
+behaviour	boardadjust	sk8\code\state\content\ActionGraphBehaviours.cpp	MGIntentMag
+behaviour	boardadjust	sk8\code\state\content\ActionGraphBehaviours.cpp	angleFilter
+behaviour	boardadjust	sk8\code\state\content\ActionGraphBehaviours.cpp	negateOnMirror
+behaviour	bodyflippingsignal	sk8\code\state\content\ActionGraphBehaviours.cpp	
+behaviour	bodyspin	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	breakoffchase	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	camerachooseshot	sk8\code\camera\controllers\game\CameraGraph.cpp	
+behaviour	catchskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	cell_sink	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	channelwarn	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	charactergesture	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	chasetargetleadtime
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	glue_activationrange
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	glue_maxspeed
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	glue_optimaldistance
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	glue_timer
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	initialoutofviewtimeout
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	setexhausttimeoutseconds
+behaviour	chaseskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	targetaheadradius
+behaviour	chooserandomsketchylanding	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	clearbeginchasetimer	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	cleartrickattr	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	collisionnearbyreaction	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	computefirstpushstrength	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	computerepushdeadline	sk8\code\state\content\MotionGraphBehaviours.cpp	regularAttributes
+behaviour	computetargetcoefsfromspeedandstrength	sk8\code\state\content\MotionGraphBehaviours.cpp	regularAttributes
+behaviour	continuechanginglane	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	continuefollowinglane	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	continueimpatience	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	continuepassingintersection	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	continuepullingout	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	continuepullingover	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	continuestayingparked	sk8\code\livingworld_ai\state\VehicleBehaviours.cpp	
+behaviour	controlairlegextension	sk8\code\state\content\MotionGraphBehaviours.cpp	driveDistToCom
+behaviour	controlgrindcrouch	sk8\code\state\content\MotionGraphBehaviours.cpp	driveDistToCom
+behaviour	converse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	audiodistance
+behaviour	converse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	maxTime
+behaviour	converse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	minTime
+behaviour	conversegreet	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	EyeHeight
+behaviour	conversegreet	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	FOVAngleCos
+behaviour	conversegreet	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	distance
+behaviour	createattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	always
+behaviour	createattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	attName
+behaviour	createattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	begin
+behaviour	createattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	end
+behaviour	createattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	update
+behaviour	createconstmgintent	sk8\code\state\content\ActionGraphBehaviours.cpp	MGIntent
+behaviour	createconstmgintent	sk8\code\state\content\ActionGraphBehaviours.cpp	onUpdate
+behaviour	createconstmgintent	sk8\code\state\content\ActionGraphBehaviours.cpp	value
+behaviour	creategrindattributes	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	AGIntent
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	MGIntent
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	defaultValue
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	fakieFilter
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	filter
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	filter1
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	filter2
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	mirrorFilter
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	onUpdate
+behaviour	createmgintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	scale
+behaviour	createmgtimeintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	AGIntent
+behaviour	createmgtimeintentfromagintent	sk8\code\state\content\ActionGraphBehaviours.cpp	MGIntent
+behaviour	createslide	sk8\code\state\content\MotionGraphBehaviours.cpp	right
+behaviour	createtrickintentfromgesture	sk8\code\state\content\ActionGraphBehaviours.cpp	group
+behaviour	createtrickintentfromgesture	sk8\code\state\content\ActionGraphBehaviours.cpp	override
+behaviour	crouching	sk8\code\state\content\MotionGraphBehaviours.cpp	crouchName
+behaviour	debugpush	sk8\code\state\content\MotionGraphBehaviours.cpp	inState
+behaviour	disablecollisionsliding	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	disableheavycollision	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	disablenavigation	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	disablenavrigoverrides	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	disabletricks	sk8\code\state\content\MotionGraphBehaviours.cpp	length
+behaviour	disappoint	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	dogather	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	timeout
+behaviour	dotakedownpredictions	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	endgesture	sk8\code\state\content\MotionGraphBehaviours.cpp	hand
+behaviour	endpumping	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	exit_cell	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	exitconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	exitplugin	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	faceinterimtarget	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	fakieheadchannel	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	blend
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	blendFalling
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	blendOut
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	blendRising
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	clampAcc
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	clampVel
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	defaultValue
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	fakieFilter
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	filter
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	filter1
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	filter2
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	filteredIntent
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	intent
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	mirrorFilter
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	rampTime
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	scale
+behaviour	filtermotiongraphintent	sk8\code\state\content\MotionGraphBehaviours.cpp	startingValue
+behaviour	forcephysics	sk8\code\state\content\MotionGraphBehaviours.cpp	force
+behaviour	gatherbehaviourgeneric	sk8\code\livingworld_ai\transferable\transferablecontent.cpp	
+behaviour	greet_sink	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	grindcontrolfade	sk8\code\state\content\MotionGraphBehaviours.cpp	distBoardToCogAnimAttribute
+behaviour	grindcontrolfade	sk8\code\state\content\MotionGraphBehaviours.cpp	twistAnimAttribute
+behaviour	grindcontrolfade	sk8\code\state\content\MotionGraphBehaviours.cpp	twistMGIntent
+behaviour	guardarea	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	handbusy	sk8\code\state\content\MotionGraphBehaviours.cpp	hand
+behaviour	ignorecollision	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	incandidateslidingstate	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	initpush	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	intentstagecomplete	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	decrement
+behaviour	isanticipating	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	isdoingtrick	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	islanding	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	ismanualing	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	ispowersliding	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	juicehook	sk8\code\state\content\ActionGraphBehaviours.cpp	
+behaviour	jumpinto	sk8\code\state\content\MotionGraphBehaviours.cpp	attribute
+behaviour	kickturnsteering	sk8\code\state\content\MotionGraphBehaviours.cpp	maxHeight
+behaviour	kickturnsteering	sk8\code\state\content\MotionGraphBehaviours.cpp	spinScale
+behaviour	lockandtargetwaypoint	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	locktocurrentposition	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	locomotiontransitioncomplete	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	
+behaviour	locomotiontransitionstart	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	
+behaviour	locomotionturncomplete	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	
+behaviour	lookat	sk8\code\livingworld_ai\transferable\transferablecontent.cpp	
+behaviour	majorintentcomplete	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	
+behaviour	manualsignal	sk8\code\state\content\ActionGraphBehaviours.cpp	
+behaviour	mirrorblock	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	mirrorPercentage
+behaviour	noroadwander	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	overidenextanimtransition	sk8\code\state\content\MotionGraphBehaviours.cpp	blendWithCurrentFrame
+behaviour	overidenextanimtransition	sk8\code\state\content\MotionGraphBehaviours.cpp	time
+behaviour	overidenextanimtransition	sk8\code\state\content\MotionGraphBehaviours.cpp	transType
+behaviour	overidenextanimtransition	sk8\code\state\content\MotionGraphBehaviours.cpp	transitionUnder
+behaviour	overidenextanimtransition	sk8\code\state\content\MotionGraphBehaviours.cpp	useChannelFromWeights
+behaviour	overrideanimdata	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	overrideEntityName
+behaviour	overridepluginavoid	sk8\code\livingworld_ai\state\plugin\pluginoverridebehaviours.cpp	
+behaviour	overrideplugincollision	sk8\code\livingworld_ai\state\plugin\pluginoverridebehaviours.cpp	
+behaviour	patrol	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	pausechasetimer	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	pedestrianalert	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	pedestrianchaseskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	exhaustedtime
+behaviour	pedestriancolliding	sk8\code\livingworld_ai\state\collision\collidingbehaviour.cpp	broadcastradius
+behaviour	pedestriancolliding	sk8\code\livingworld_ai\state\collision\collidingbehaviour.cpp	warnChance
+behaviour	pedestriandotakedown	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	pedestrianwarn	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	timeout
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	anim
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	attribute
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	blendWithCurrentFrame
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	filteredIntent
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	from
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	intent
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	mirrorAnim
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	normalize
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	playBackSpeed
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	rename
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	switchAnim
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	time
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	transType
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	transitionUnder
+behaviour	playanimation	sk8\code\state\content\MotionGraphBehaviours.cpp	useChannelFromWeights
+behaviour	playerrecognition	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	anim
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	blendTime
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	cycleSwappingPercentage
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	cycleSwappingPercentageTag
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	frameOffset
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	frameOffsetTag
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	playBackSpeed
+behaviour	playremappedanimation	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	transType
+behaviour	playwipeoutrecoveranim	sk8\code\state\content\MotionGraphBehaviours.cpp	transTime
+behaviour	plugin	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	powerslidedecel	sk8\code\state\content\MotionGraphBehaviours.cpp	right
+behaviour	powerslidemanualatt	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	powerslidespin	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	powersliding	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	preventavoidskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	printanimattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	attribute
+behaviour	printanimattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	x
+behaviour	printanimattribute	sk8\code\state\content\MotionGraphBehaviours.cpp	y
+behaviour	printfacingdirection	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	printfilteredintent	sk8\code\state\content\MotionGraphBehaviours.cpp	intent
+behaviour	printfilteredintent	sk8\code\state\content\MotionGraphBehaviours.cpp	x
+behaviour	printfilteredintent	sk8\code\state\content\MotionGraphBehaviours.cpp	y
+behaviour	printheightofcom	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	printoverlay	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	printtext2d	sk8\code\state\content\commonbehaviours.cpp	numFrames
+behaviour	printtext2d	sk8\code\state\content\commonbehaviours.cpp	text
+behaviour	printtext2d	sk8\code\state\content\commonbehaviours.cpp	x
+behaviour	printtext2d	sk8\code\state\content\commonbehaviours.cpp	y
+behaviour	printtimeinstate	sk8\code\state\content\MotionGraphBehaviours.cpp	when
+behaviour	protrackskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	RecTimer
+behaviour	prowaitingforskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	pumping	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	pushcycle	sk8\code\state\content\MotionGraphBehaviours.cpp	newPushName
+behaviour	pushout	sk8\code\state\content\MotionGraphBehaviours.cpp	isRightFoot
+behaviour	recordskaternoskatezoneposition	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	registerclipblock	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	BlockName
+behaviour	registerrecognizer	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	registertransitioninfo	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	InfoName
+behaviour	resetskateranimation	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	resettimesincekickturn	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	resettogivenstance	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	restfromchase	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	setresttimeoutseconds
+behaviour	returntoguardarea	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	reviewingpictures	sk8\code\livingworld_ai\state\photographer\photographerbehaviours.cpp	
+behaviour	rumble	sk8\code\state\content\MotionGraphBehaviours.cpp	rumbleIntensity
+behaviour	runfromhonker	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	timeout
+behaviour	scanforleadpedestrian	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	angle
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	down
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	grabName
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	intentX
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	intentY
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	invertY
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	left
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	magnitude
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	right
+behaviour	scoringgrabs	sk8\code\state\content\MotionGraphBehaviours.cpp	up
+behaviour	scoringtrick	sk8\code\state\content\MotionGraphBehaviours.cpp	trick
+behaviour	securityguardalert	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	securityguardcollidestate	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	securityguardfollowskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	maxSpeed
+behaviour	securityguardfollowskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	walkDistance
+behaviour	securityguardinvestigate	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	radio
+behaviour	securityguardinvestigate	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	speed
+behaviour	securityguardinvestigate	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	timeout
+behaviour	securityguardissuewarning	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	timebeforenextwarn
+behaviour	securitywaitforskatertoleavebuffer	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	timeout
+behaviour	securitywatchwarnedskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	timeout
+behaviour	sendspeechevent	sk8\code\state\content\commonbehaviours.cpp	speechevent
+behaviour	setbumpcoefficients	sk8\code\state\content\MotionGraphBehaviours.cpp	X
+behaviour	setbumpcoefficients	sk8\code\state\content\MotionGraphBehaviours.cpp	Y
+behaviour	setdeckpitchandyaw	sk8\code\state\content\MotionGraphBehaviours.cpp	skatepitch
+behaviour	setdeckpitchandyaw	sk8\code\state\content\MotionGraphBehaviours.cpp	skateyaw
+behaviour	setdistcomtoboard	sk8\code\state\content\MotionGraphBehaviours.cpp	adjustForVel
+behaviour	setdistcomtoboard	sk8\code\state\content\MotionGraphBehaviours.cpp	attribute
+behaviour	setdistcomtoboard	sk8\code\state\content\MotionGraphBehaviours.cpp	setManually
+behaviour	setisdangerous	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	
+behaviour	setlandingdata	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	setmanualangle	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	setpushcoefs	sk8\code\state\content\MotionGraphBehaviours.cpp	onFirstUpdateOnly
+behaviour	setscoreaugmentation	sk8\code\state\content\MotionGraphBehaviours.cpp	augment
+behaviour	setscoreaugmentation	sk8\code\state\content\MotionGraphBehaviours.cpp	mirrorAugment
+behaviour	setspeed	sk8\code\state\content\MotionGraphBehaviours.cpp	attribute
+behaviour	setspeed	sk8\code\state\content\MotionGraphBehaviours.cpp	setToValue
+behaviour	setstandardmotionintent	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	intent
+behaviour	settingbodytilt	sk8\code\state\content\MotionGraphBehaviours.cpp	tilt_x
+behaviour	settrickattr	sk8\code\state\content\MotionGraphBehaviours.cpp	trick
+behaviour	settrickheight	sk8\code\state\content\MotionGraphBehaviours.cpp	from
+behaviour	settrickheight	sk8\code\state\content\MotionGraphBehaviours.cpp	intent
+behaviour	settrickheight	sk8\code\state\content\MotionGraphBehaviours.cpp	rename
+behaviour	settrickheight	sk8\code\state\content\MotionGraphBehaviours.cpp	setToValue
+behaviour	setturning	sk8\code\state\content\MotionGraphBehaviours.cpp	angleName
+behaviour	setturning	sk8\code\state\content\MotionGraphBehaviours.cpp	dirName
+behaviour	setturning	sk8\code\state\content\MotionGraphBehaviours.cpp	holdingName
+behaviour	setturning	sk8\code\state\content\MotionGraphBehaviours.cpp	quicknessName
+behaviour	setturning	sk8\code\state\content\MotionGraphBehaviours.cpp	speedName
+behaviour	sit	sk8\code\livingworld_ai\transferable\transferablecontent.cpp	
+behaviour	slowmotioncontroller	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	boredomTime
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	longCheerThreshold
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	maxCheerTime
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	minCheerTime
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	shortCheerThreshold
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	useAudioThresholds
+behaviour	spectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	waitTimeAfterCheer
+behaviour	spectatorwaypointgeneric	sk8\code\livingworld_ai\transferable\transferablecontent.cpp	
+behaviour	standandwatchskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	maxAngle
+behaviour	standandwatchskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	predictTime
+behaviour	startbeginchasetimer	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	timebeforechase
+behaviour	startforcewarntimer	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	timebeforewarn
+behaviour	stopchannel	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	blendOutTime
+behaviour	stopspectate	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	storelandingdata	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	suggestmusicstate	sk8\code\state\content\commonbehaviours.cpp	state
+behaviour	suggestvelocity	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	linear
+behaviour	suggestvelocity	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	overrideAnimation
+behaviour	suggestvelocity	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	overrideRamp
+behaviour	takedownfailure	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	takedownsuccess	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	targetconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	entityanglecos
+behaviour	targetconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	entitydistance
+behaviour	targetconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	oddsnegative
+behaviour	targetconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	oddsneutral
+behaviour	targetconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	oddspositive
+behaviour	targetconverse	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	timeout
+behaviour	targetedgeofpathboundary	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	targetprop	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	timeout
+behaviour	tauntskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	tauntunreachableskater	sk8\code\livingworld_ai\state\securityguardbehaviours.cpp	warnTimer
+behaviour	tracklocalskater	sk8\code\livingworld_ai\state\photographer\photographerbehaviours.cpp	
+behaviour	turntofaceskater	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	tweakproject	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	unlockwaypoint	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	updateisweightonnose	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	updateridingfakie	sk8\code\state\content\MotionGraphBehaviours.cpp	highSpeedThreshold
+behaviour	updateridingfakie	sk8\code\state\content\MotionGraphBehaviours.cpp	lowSpeedThreshold
+behaviour	updateridingfakie	sk8\code\state\content\MotionGraphBehaviours.cpp	timeFromTeleportThreshold
+behaviour	updateridingfakie	sk8\code\state\content\MotionGraphBehaviours.cpp	timeSlowlyRollingBackwardsThreshold
+behaviour	updatetimesincekickturn	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	updatetimesinceteleport	sk8\code\state\content\MotionGraphBehaviours.cpp	
+behaviour	usecrosswalk	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	viewerresetsequence	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	
+behaviour	viewerwaitfor	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	time
+behaviour	waitforcrosswalk	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	wander	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	setSpeed
+behaviour	wander	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	velocity
+behaviour	wander	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	velocityTag
+behaviour	wanderambience	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	ambiencetestinterval
+behaviour	wanderambience	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	cellphonelength
+behaviour	wanderambience	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	oddsofdoingambienceontest
+behaviour	wanderfollow	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	wanderonroad	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	wanderwait	sk8\code\livingworld_ai\state\PedestrianBehaviours.cpp	
+behaviour	wipeout	sk8\code\state\content\MotionGraphBehaviours.cpp	blendLean
+behaviour	wipeout	sk8\code\state\content\MotionGraphBehaviours.cpp	blendTwist
+behaviour	wipeout	sk8\code\state\content\MotionGraphBehaviours.cpp	cycle
+condition	agintenthasmagnitude	sk8\code\state\content\ActionGraphConditions.cpp	intentX
+condition	agintenthasmagnitude	sk8\code\state\content\ActionGraphConditions.cpp	intentY
+condition	agintentinangle	sk8\code\state\content\ActionGraphConditions.cpp	endAngle
+condition	agintentinangle	sk8\code\state\content\ActionGraphConditions.cpp	intentX
+condition	agintentinangle	sk8\code\state\content\ActionGraphConditions.cpp	intentY
+condition	agintentinangle	sk8\code\state\content\ActionGraphConditions.cpp	startAngle
+condition	alertcomplete	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	allowedtotrick	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	alternatepathingtimedout	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	aresameentityclass	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	astartargetunreachable	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	distance
+condition	atgatherdistance	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	allowance
+condition	attempttakedowntimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	bothentitiesinconverseposition	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	breakoutofpush	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	camerasubjectacceleration	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	camerasubjectspeed	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	camerasubjectspeedy	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	canattempttakedown	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	canentergatheringarea	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	canenterslide	sk8\code\state\content\MotionGraphConditions.cpp	right
+condition	canhearskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	distance
+condition	canplaypedestrianchannel	sk8\code\livingworld_ai\state\channel\channelconditions.cpp	
+condition	canrecognizeplayer	sk8\code\livingworld_ai\transferable\transferconditions.cpp	maxrecognizers
+condition	canseeskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	EyeHeight
+condition	canseeskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	FOVAngle
+condition	canseeskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	distance
+condition	collidernearby	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	comvelcompare	sk8\code\state\content\CommonConditions.cpp	axis
+condition	conversationentitymaptrue	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	currentstate	sk8\code\state\content\CommonConditions.cpp	state
+condition	didcollidewithskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	disablepushbrake	sk8\code\state\content\CommonConditions.cpp	
+condition	distance	sk8\code\livingworld_ai\transferable\transferconditions.cpp	op
+condition	distance	sk8\code\livingworld_ai\transferable\transferconditions.cpp	value
+condition	distancefromchasestart	sk8\code\livingworld_ai\state\securityguardconditions.cpp	distance
+condition	distancefromchasestart	sk8\code\livingworld_ai\state\securityguardconditions.cpp	op
+condition	distancefromprop	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	distance
+condition	distancefromprop	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	op
+condition	distancefromskater	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	enableanimtrickwipeouts	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	entitycount	sk8\code\livingworld_ai\transferable\transferconditions.cpp	count
+condition	entitycount	sk8\code\livingworld_ai\transferable\transferconditions.cpp	op
+condition	entityequals	sk8\code\livingworld_ai\transferable\transferconditions.cpp	censustargetkey
+condition	entitytypesaresame	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	facingforwards	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	forcefirstwarninghasexpired	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	frontsideangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	gathertimedout	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	guardisinownguardarea	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	hasagintent	sk8\code\state\content\ActionGraphConditions.cpp	intent
+condition	hasanimattribute	sk8\code\state\content\MotionGraphConditions.cpp	attribute
+condition	hasarrivedattarget	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	arrivalradius
+condition	hasavailablewaypoint	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	hascollidewithskater	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	hascrossedcrosswalk	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	hasfilteredmotiongraphintent	sk8\code\state\content\MotionGraphConditions.cpp	intent
+condition	hasgestureintent	sk8\code\state\content\ActionGraphConditions.cpp	group
+condition	hasintent	sk8\code\state\content\MotionGraphConditions.cpp	intent
+condition	haslandingtype	sk8\code\state\content\MotionGraphConditions.cpp	landingType
+condition	hasleadpedestrian	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	haslineofsighttoprop	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	hasplugin	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	hastilttolargeforpreland	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	hastweak	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	haswaypointlocked	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	heightrelativetotakeoff	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	inbranchwindow	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	BranchAnimInfo
+condition	inclinealignmentangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	inclineangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	inclineangleabs	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	ingatherarea	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	inparentstatefortime	sk8\code\state\content\CommonConditions.cpp	
+condition	inskaterradius	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	radius
+condition	instatefortime	sk8\code\state\content\CommonConditions.cpp	state
+condition	intimewindow	sk8\code\state\content\MotionGraphConditions.cpp	StartTime
+condition	intimewindow	sk8\code\state\content\MotionGraphConditions.cpp	WindowFrameLength
+condition	intransitioninfowindow	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	TransitionInfo
+condition	investigatetimeexceeded	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isatwaypoint	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	radius
+condition	isbeinghonkedat	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isbodyflipping	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	isbreakoffchaseforced	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	isbumped	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	ischasingskater	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	iscollisionwithactor	sk8\code\livingworld_ai\state\collision\collidingconditions.cpp	
+condition	iscollisionwithlocalskater	sk8\code\livingworld_ai\state\collision\collidingconditions.cpp	
+condition	isdonewipingout	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	isenteringcrosswalk	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isentitycategory	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	category
+condition	isexhausted	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isfacinginterimtarget	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	FOVAngle
+condition	isfacingskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	Distance
+condition	isfacingskater	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	FOVAngle
+condition	isfrontside	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isgathering	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isgrindforwards	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isgrinding	sk8\code\state\content\CommonConditions.cpp	grindName
+condition	isgrindledgeleft	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isgrindledgeright	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isgrindtype5050	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isgrindtype5o	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isgrindtypeboardslide	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	ishighalert	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	isimpatiencecomplete	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isinmanual	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isintersectionpassagecomplete	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isinvolume	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	islanechangepassagecomplete	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	islocomotiontransitioning	sk8\code\livingworld_ai\state\locomotion\locomotionconditions.cpp	
+condition	islocomotionturning	sk8\code\livingworld_ai\state\locomotion\locomotionconditions.cpp	
+condition	ismirrored	sk8\code\state\content\CommonConditions.cpp	
+condition	isnearcrosswalk	sk8\code\livingworld_ai\transferable\transferconditions.cpp	distance
+condition	isnoseslide	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isonintersection	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isonroad	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	ispatrolling	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	ispedestrian	sk8\code\livingworld_ai\transferable\transferconditions.cpp	
+condition	ispedestrianchannelcomplete	sk8\code\livingworld_ai\state\channel\channelconditions.cpp	
+condition	ispedestriancolliding	sk8\code\livingworld_ai\state\collision\collidingconditions.cpp	
+condition	ispedrequiredtobegincolliding	sk8\code\livingworld_ai\state\collision\collidingconditions.cpp	
+condition	isphotographerreviewingpictures	sk8\code\livingworld_ai\state\photographer\photographerconditions.cpp	
+condition	isphotographertakingpictures	sk8\code\livingworld_ai\state\photographer\photographerconditions.cpp	
+condition	isphysicswiping	sk8\code\state\content\CommonConditions.cpp	
+condition	isplayerskateboardonground	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	ispluginavoidoverride	sk8\code\livingworld_ai\state\plugin\pluginoverrideconditions.cpp	
+condition	isplugincollisionoverride	sk8\code\livingworld_ai\state\plugin\pluginoverrideconditions.cpp	
+condition	ispreparingtojump	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isproskater	sk8\code\state\content\MotionGraphConditions.cpp	skater
+condition	isreentry	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	isrequiredtobeimpatient	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtochangelane	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtopassintersection	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtopullout	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtopullover	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtoregistertointersection	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtostopalarming	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrequiredtounregisterfromintersection	sk8\code\livingworld_ai\state\vehicleconditions.cpp	
+condition	isrested	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	isreturningtoguardarea	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	isridingfakie	sk8\code\state\content\CommonConditions.cpp	
+condition	isridingswitch	sk8\code\state\content\CommonConditions.cpp	
+condition	isrollingbackwards	sk8\code\state\content\CommonConditions.cpp	threshold
+condition	isstopped	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	istailslide	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	istargetingwaypoint	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	istimetoprepareland	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	isupcominggrindvalid	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	iswipingout	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	landinginclineangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	laststate	sk8\code\state\content\CommonConditions.cpp	state
+condition	launchinclineangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	leavenoskaterbuffertimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	lookattimeout	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	maxrecognizersexceeded	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	maxrecognizers
+condition	memberofgroup	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	mintimeafterwarn	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	mongopushfoottofar	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	monitoredintentcomplete	sk8\code\livingworld_ai\state\intent\intentconditions.cpp	
+condition	nearavailablewaypoint	sk8\code\livingworld_ai\transferable\transferconditions.cpp	distance
+condition	oktodotrickonstairs	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	outsideofgroupradius	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	radius
+condition	pathingfailurelastseek	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	physfilteredstate	sk8\code\state\content\CommonConditions.cpp	state
+condition	physicsspeedandslopecompare	sk8\code\state\content\CommonConditions.cpp	
+condition	physicsspeedcompare	sk8\code\state\content\CommonConditions.cpp	alongSkateZ
+condition	physicswantswipeout	sk8\code\state\content\CommonConditions.cpp	
+condition	plugintransferodds	sk8\code\livingworld_ai\transferable\transferconditions.cpp	percentage
+condition	predictedairtime	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	predictedheightdistanceratio	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	predictedlandingheight	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	predictedmaxheight	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	predictedtocrossskaterpath	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	time
+condition	previousheading	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	randomcond	sk8\code\state\content\CommonConditions.cpp	
+condition	returntoguardareaignoretimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	sgalertcomplete	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	sgintentpacketcomplete	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	shouldchaseskaterafterwarning	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	shouldflee	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	collisions
+condition	shouldleaveslide	sk8\code\state\content\MotionGraphConditions.cpp	right
+condition	shouldsyncexitconverse	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	shouldwarn	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	simplerandom	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	percentage
+condition	skaterinfrontalcone	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	angle
+condition	skaterinfrontalcone	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	distance
+condition	skaterinfrontalcone	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	originheight
+condition	skateringuardarea	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	skaterisbeingchased	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	skaterisbeingchasedgeneral	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	skaterisgrinding	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	skaterisinguardsguardbuffer	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	skaterisonnonzeromeshcell	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	skaterisonroad	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	skaterisoutofviewtimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	angle
+condition	skaterisoutofviewtimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	distance
+condition	skaterisoutofviewtimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	originheight
+condition	skaterisoutofviewtimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	time
+condition	skaterisoutsideguardareaandbuffer	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	skateriswipedout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	skatertoguardclosingvelocity	sk8\code\livingworld_ai\state\securityguardconditions.cpp	op
+condition	skatertoguardclosingvelocity	sk8\code\livingworld_ai\state\securityguardconditions.cpp	velocity
+condition	skatervelocityexceeds	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	velocity
+condition	skatervelocitymadegoodexceeds	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	velocity
+condition	skaterwasgrinding	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	skateslope	sk8\code\state\content\CommonConditions.cpp	
+condition	slideangle	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	sourceentitysharesplugin	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	sourcesinkfacing	sk8\code\livingworld_ai\transferable\transferconditions.cpp	angle
+condition	spectatorisbored	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	startchasetimerexpired	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	surfaceslope	sk8\code\state\content\CommonConditions.cpp	
+condition	takedownanimcomplete	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	takedownattemptfailed	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	takedownattemptsuccessful	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	takedownsuccesstimeout	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+condition	targetconversetimeout	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	timedrangerandom	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	timesincekickturn	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	timesincelastinput	sk8\code\state\content\ActionGraphConditions.cpp	
+condition	timetoland	sk8\code\state\content\MotionGraphConditions.cpp	
+condition	trajectoryprogresswarped	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	transferangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	trucksordeckincontact	sk8\code\state\content\CommonConditions.cpp	
+condition	turningcentredtime	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	turningtime	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	upcominggrindangle	sk8\code\camera\controllers\game\CameraGraph.cpp	
+condition	viewertimerexpire	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	
+condition	walksignsaysgo	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	wanderwaittimer	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	
+condition	warncount	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	op
+condition	warncount	sk8\code\livingworld_ai\state\pedestrianconditions.cpp	value
+condition	willexpire	sk8\code\state\content\MotionGraphConditions.cpp	InTime
+condition	willexpire	sk8\code\state\content\MotionGraphConditions.cpp	InTimeTag
+condition	willexpire	sk8\code\state\content\MotionGraphConditions.cpp	waitForTransitions
+condition	ydistancefromskater	sk8\code\livingworld_ai\state\securityguardconditions.cpp	
+hook	fromchanginglanetofollowinglane	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	frompassingintersectiontofollowinglane	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	grabslide	sk8\code\state\content\MotionGraphTransitionHooks.cpp	right
+hook	mongopushtoantic	sk8\code\state\content\MotionGraphTransitionHooks.cpp	anim
+hook	myhook	sk8\code\state\content\MotionGraphTransitionHooks.cpp	
+hook	overidenextanimtransitionhook	sk8\code\state\content\MotionGraphTransitionHooks.cpp	blendWithCurrentFrame
+hook	overidenextanimtransitionhook	sk8\code\state\content\MotionGraphTransitionHooks.cpp	time
+hook	overidenextanimtransitionhook	sk8\code\state\content\MotionGraphTransitionHooks.cpp	transType
+hook	overidenextanimtransitionhook	sk8\code\state\content\MotionGraphTransitionHooks.cpp	transitionUnder
+hook	overidenextanimtransitionhook	sk8\code\state\content\MotionGraphTransitionHooks.cpp	useChannelFromWeights
+hook	registertointersection	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	stopalarming	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	tobaselocomotionstate	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	frameOffset
+hook	tobaselocomotionstate	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	frameOffsetTag
+hook	tochanginglane	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	toimpatience	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	topassingintersection	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	topullingout	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	topullingover	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	tostayingparked	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	
+hook	totransitioninfobaselocomotionstate	sk8\code\state\content\PedestrianAnim\PedMGBehaviours.cpp	TransitionInfo
+hook	unregisterfromintersection	sk8\code\livingworld_ai\state\VehicleTransitionHooks.cpp	

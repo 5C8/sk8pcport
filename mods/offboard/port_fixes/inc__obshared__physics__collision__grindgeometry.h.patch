@@ -1,0 +1,66 @@
+--- a/inc/obshared/physics/collision/grindgeometry.h
++++ b/inc/obshared/physics/collision/grindgeometry.h
+@@ -47,12 +47,31 @@
+ /// (the selector's local has at most 0x80 bytes before the next local).
+ struct GrindGeometry
+ {
+-    SK3_F(rw::math::vpu::Vector3) mPoint;           // +0x00 (lane B: GetPoint)
+-    unsigned char mPad_10[0x50 - 0x10];
+-    SK3_F(rw::math::vpu::Vector3) mDirection;       // +0x50 (GetDirection)
+-    unsigned char mPad_60[0x68 - 0x60];
+-    SK3_F(int) mGeometryType;                       // +0x68 (GetGeometryType; 2 = foot target type)
+-    unsigned char mPad_6C[0x80 - 0x6C];
++    // RETAIL (session 26, from the readers: edge classifier 0x82D31620, TestForGrind 0x82C20C08's defaults, sk83
++    // CalcGrindGeometry 0x82ECE4A8 copying the analyzer's query): Skate 1's GrindGeometry with one Vector3 more at +0x20,
++    // so every later field is 0x10 further on. The flag word's bits are allocated from the top (MSB first).
++    SK3_F(rw::math::vpu::Vector3) mPoint;           // +0x00 the query's grind position on the primitive's line (lane B: GetPoint;
++                                                    //       sk83 SetQuery 0x82ECCE48 projects it; NOT Skate 1's mLine1HitPos)
++    SK3_F(rw::math::vpu::Vector3) mLine2HitPos;     // +0x10
++    SK3_F(rw::math::vpu::Vector3) mUnknown20;       // +0x20 sk83 / retail only (not read by the OffBoard code)
++    SK3_F(rw::math::vpu::Vector3) mUpmostNormal;    // +0x30 (edge frame y)
++    SK3_F(rw::math::vpu::Vector3) mPrimitiveDir;    // +0x40 (edge frame z)
++    SK3_F(rw::math::vpu::Vector3) mDirection;       // +0x50 mHighSideDir (GetDirection; edge frame x)
++    SK3_F(float) mLoNormalLimitAngle;               // +0x60
++    SK3_F(float) mHiNormalLimitAngle;               // +0x64
++    SK3_F(int) mGeometryType;                       // +0x68 (GetGeometryType; 0 thin rail, 1 fat rail, 2 ledge, 3 none)
++    SK3_F(int) mSurfaceInfo[2];                     // +0x6C
++    SK3_F(unsigned int) mFlags;                     // +0x74 eFlags
++    unsigned char mPad_78[0x80 - 0x78];
++
++    enum eFlags
++    {
++        kUncertain = 0x80000000u,                   // Skate 1 mUncertain
++        kIsCurb    = 0x40000000u,                   // Skate 1 mIsCurb
++        kIsApex    = 0x20000000u,                   // Skate 1 mIsApex
++        kIsStair   = 0x10000000u,                   // Skate 1 mIsStair
++        kEdgeExtra = 0x0C000000u                    // the two new sk83 bits (edge classifier -> BI+354; no Skate 1 source)
++    };
+ 
+     /// 0x82E9EDA0 (external).
+     GrindGeometry();
+@@ -63,6 +82,9 @@
+     rw::math::vpu::Vector3 GetDirection() const { return mDirection; }    // +0x50
+     int GetGeometryType() const { return mGeometryType; }                // +0x68 (2 = the type Biped_Ground uses as a foot target)
+ };
++SK3_CHECK_OFFSET(GrindGeometry, mUpmostNormal, 0x30);
++SK3_CHECK_OFFSET(GrindGeometry, mDirection, 0x50);
++SK3_CHECK_OFFSET(GrindGeometry, mFlags, 0x74);
+ SK3_CHECK_OFFSET(GrindGeometry, mGeometryType, 0x68);
+ SK3_CHECK_SIZE(GrindGeometry, 0x80);
+ 
+@@ -96,10 +118,15 @@
+     /// 0x82ECE4A8 (external; the sk83 symbol table calls it the static
+     /// CalcGrindGeometry(GrindGeometry &, const GrindPrimitive &, const Vector3 &), the call shape is a member).
+     bool CalcGrindGeometry(GrindGeometry &geometry);
++    /// PORT-DEBUG (session 26): the glue's state in the storage (DebugGrindScan).
++    unsigned char *DebugStorage() { return mStorage; }
+ 
+ private:
+     unsigned char mStorage[0x1D0];
+ };
++
++/// PORT-DEBUG (session 26, glue/ob_externals_physics.cpp): OFFBOARD_TEST_GRINDSCAN logs the grind primitives near pos.
++void DebugGrindScan(GrindGeometryAnalyzer &analyzer, const rw::math::vpu::Vector3 &pos, float radius);
+ 
+ } // namespace Physics
+ } } // namespace Sk8

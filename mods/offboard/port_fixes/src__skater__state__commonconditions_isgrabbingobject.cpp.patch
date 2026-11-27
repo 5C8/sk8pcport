@@ -1,0 +1,19 @@
+--- a/src/skater/state/commonconditions_isgrabbingobject.cpp
++++ b/src/skater/state/commonconditions_isgrabbingobject.cpp
+@@ -47,8 +47,14 @@
+ };
+ 
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredIsGrabbingObject =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<IsGrabbingObject>("IsGrabbingObject");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_IsGrabbingObject()
++{
++    int n = 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsGrabbingObject>("IsGrabbingObject") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Conditions

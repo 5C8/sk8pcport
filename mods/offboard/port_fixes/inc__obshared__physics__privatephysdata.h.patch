@@ -1,0 +1,26 @@
+--- a/inc/obshared/physics/privatephysdata.h
++++ b/inc/obshared/physics/privatephysdata.h
+@@ -210,6 +210,7 @@
+     kPPI_Att_IsForcedDownLFoot        = (4 << 8) | 6,     // attribute IsForcedDownLFoot (= kPPI_W4_AnimLeftFootPlanted)
+     kPPI_W4_IsAirBodyTweaking         = (4 << 8) | 5,     // AnimOutPhysIn bit 23 (= kPPI_W4_NoLandingFeetIK)
+     kPPI_Att_BipedBoardOnGround       = (4 << 8) | 4,     // attribute BipedBoardOnGround (= kPPI_W4_MountToGround)
++    kPPI_Att_OB_DropIn                = (4 << 8) | 3,     // RETAIL (session 26): attribute OB_DropIn (retail PPI word 5 b28, attribute pass 0x82BDA0D0, with AnimOut kOB_DropIn); mod-chosen free sk83 bit
+     kPPI_Att_PushContact              = (4 << 8) | 2,     // attribute PushContact
+     kPPI_Att_DropInRelease            = (4 << 8) | 1,     // attribute DropInRelease
+     kPPI_Att_IsAnimInterpToEdge       = (4 << 8) | 0      // attribute IsAnimInterpToEdge (read by StateChanger exit frames / KNOWN_AIR wipeout and the biped job input +0x240 mFootPlantActive)
+@@ -357,6 +358,15 @@
+     SK3_F(float) mBodyAdjustZ;                                      // +0xB44 lane B2 add (attribute BodyAdjustZ)
+     SK3_F(unsigned int) mGrindDataQueryArg0;                        // +0xB48 sk83 (GrindData::BoxTest argument, ground analyzer input)
+     SK3_F(unsigned int) mGrindDataQueryArg1;                        // +0xB4C sk83 (GrindData::BoxTest argument)
++    // RETAIL (Skate 3 TU default.xex): the off-board world-space left stick, attributes OB_BipedWorldX / OB_BipedWorldZ
++    // (retail PPI +2692 / +2688, read by the stick mapper 0x82D310F8). Retail carries them intent -> graph attribute -> PPI;
++    // the mod's graph is sk83's, so glue/physics_hooks.cpp copies them from the input listener (input_offboard.cpp).
++    SK3_F(float) mOB_BipedWorldX;
++    SK3_F(float) mOB_BipedWorldZ;
++    // RETAIL (Skate 3 TU default.xex, the anim attribute pass 0x82BDA0D0): the value of the BipedStartAngle attribute
++    // (radians; retail PPI +2936), set with kPPI_W4_RunoutDismountHeading. sk83 only set the flag. Read by
++    // PhysState_Biped_Ground::Enter 0x82D30808 (runout heading offset).
++    SK3_F(float) mOB_BipedStartAngle;
+ 
+     bool GetFlag(ePPIFlag f) const
+     {

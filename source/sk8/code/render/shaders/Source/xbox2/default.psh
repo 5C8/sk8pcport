@@ -1,0 +1,26 @@
+#include "common_defines.h"
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+                                             
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{                                             
+	half kd = max(0, dot(In.vNormal, vLightDir));
+#ifdef SHADOWMAP
+	half shadow;
+
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+    half4 outcol = MakeShadowColor(shadow)*(ambient_color + kd);
+#else	// SHADOWMAP
+    half4 outcol = (ambient_color + kd);
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(kd, kd, kd, 1.0), half4(1, 1, 1, 1), half4(1, 1, 1, 1), outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 
+#endif
+    return PS_Fog_Bloom_Tone(outcol, In.Fog);
+    
+}                                             

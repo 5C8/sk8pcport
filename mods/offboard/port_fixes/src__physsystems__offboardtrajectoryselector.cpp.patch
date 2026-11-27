@@ -1,0 +1,58 @@
+--- a/src/physsystems/offboardtrajectoryselector.cpp
++++ b/src/physsystems/offboardtrajectoryselector.cpp
+@@ -38,6 +38,8 @@
+ #include "physics/output/data/physout.h"                     // PhysOut / PhysOut_OffBoard (lane B merged)
+ #include "physics/collision/grindgeometry.h"
+ #include "util/synclog.h"
++// PORT-FIX: future<> is Skate 1's (util/future.h: private members): direct mIsReady / mFutureResult accesses are
++// written with SetReady / IsReady / _GetResult (same fields).
+ #include "debug/debugoverlay.h"
+ #include "scaffold/util/singletonholder.h"
+ #include "scaffold/core/math/math.h"
+@@ -209,8 +211,8 @@
+     {
+         tTrajectory trajectory;
+         trajectory.Reset();
+-        mPhysicsPredictorQuery[i].mFutureResult.mTrajectory = trajectory;
+-        mPhysicsPredictorQuery[i].mIsReady = false;
++        mPhysicsPredictorQuery[i]._GetResult().mTrajectory = trajectory;
++        mPhysicsPredictorQuery[i].SetReady(false);
+     }
+     mWinningResults = NULL;
+     // mLaunchInfo: OffboardLaunchInfo() (0x830042E0), run by the member initialisation
+@@ -377,7 +379,7 @@
+     mNumTrajectories = mLaunchInfo.numTrajectories;
+ 
+     const Vector3 up(0.0f, 1.0f, 0.0f);
+-    const float sphereHeight = mAttribs.TrajectorySphereHeight();
++    const float sphereHeight = mAttribs.Key_AB0D9EAEBFC584E9();   // PORT-FIX: the decomp's TrajectorySphereHeight (name guessed, lane C) is vault key 0xAB0D9EAEBFC584E9
+     const float sphereRadius = mAttribs.TrajectorySphereRadius();
+     // vxor with the sign mask (-up), then times the splat of the difference
+     mTrajectoryPredictorOffset = -up * VecFloat(sphereHeight - sphereRadius);
+@@ -651,7 +653,8 @@
+ 
+         for (int i = 0; i < numResults; ++i)
+         {
+-            const GrindPrimitive &primitive = mGrindQueryResult.GetGrindPrimitive(i);   // out of line (0x82ECAA30, line 96)
++            XCORE_ASSERT(i < GrindDataQueryResult::kMaxNumResults);   // PORT-FIX: sk83 GetGrindPrimitive (0x82ECAA30, line 96) = Skate 1's public array
++            const GrindPrimitive &primitive = mGrindQueryResult.mPrimitives[i];
+             Vector3 trajectoryPoint(0.0f, 0.0f, 0.0f);
+             Vector3 railPoint(0.0f, 0.0f, 0.0f);
+             Vector3 railNormal(0.0f, 0.0f, 0.0f);
+@@ -1136,14 +1139,14 @@
+     const int numGrindResults = mGrindQueryResult.mNumResults;   // read once (the inline's assert re-reads it)
+     for (unsigned short i = 0; i < numGrindResults; ++i)
+     {
+-        const GrindPrimitive primitive = mGrindQueryResult.GetGrindPrimitive(i);   // inline const copy (line 90)
++        const GrindPrimitive primitive = mGrindQueryResult.mPrimitives[i];   // inline const copy (line 90); PORT-FIX: Skate 1's public array
+         int index = i;
+         log.AddValue(&index, 4);
+         Vector3 start = primitive.mStartPoint;
+         log.AddValue(&start, 12);
+         Vector3 end = primitive.mEndPoint;
+         log.AddValue(&end, 12);
+-        int flag = primitive.GetFirstFlag() ? 1 : 0;
++        int flag = 0;   // PORT-FIX: sk83 GrindPrimitive::GetFirstFlag (+0x24 bit 31); Skate 1's primitives have no flag word
+         log.AddValue(&flag, 4);
+     }
+     {

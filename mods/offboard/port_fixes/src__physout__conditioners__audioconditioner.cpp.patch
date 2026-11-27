@@ -1,0 +1,11 @@
+--- a/src/physout/conditioners/audioconditioner.cpp
++++ b/src/physout/conditioners/audioconditioner.cpp
+@@ -20,7 +20,7 @@
+ /// PhysOut_Audio that SFXObj_OffBoard plays.
+ 
+ #include "sk3_config.h"
+-#include "physics/output/conditioners/audioconditioner.h"
++#include "obshared/physics/output/conditioners/audioconditioner.h"   // PORT-FIX: the sk83 view (Skate 1's conditioner lacks UpdateFeet)
+ #include "physics/output/data/physout.h"
+ #include "sk3_cvar.h"
+ #include "rw/math/vpu.h"

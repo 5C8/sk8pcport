@@ -1,0 +1,13 @@
+--- a/src/game/audio/footstepcommon.cpp
++++ b/src/game/audio/footstepcommon.cpp
+@@ -286,6 +286,10 @@
+ void FootStepUtils::UpdateSplicerVoice(tFootStep &foot, tSplicerFootStep &splice)
+ {
+     SK3_NESTED_FRAME(0x825F4308);
++    // PORT-FIX: the mod's footstep "voice" is a stand-in with no filter / send / pan plug-ins (sk83_audio_decls.h
++    // FootStepSubmixVoiceStandIn): nothing to tune.
++    if (splice.pVoicePlugInPtrs == NULL || splice.pVoicePlugInPtrs[1] == NULL)
++        return;
+     AudioCore::Get().mpSystem->Lock();
+ 
+     splice.pVoicePlugInPtrs[1]->SetAttribute(0, splice.hipass_freq);

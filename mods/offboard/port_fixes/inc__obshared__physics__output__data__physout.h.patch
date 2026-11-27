@@ -1,0 +1,41 @@
+--- a/inc/obshared/physics/output/data/physout.h
++++ b/inc/obshared/physics/output/data/physout.h
+@@ -142,7 +142,8 @@
+     SK3_F(bool) mRightFootDown;                         // +0x103 lane C add: same
+     unsigned char mPad_104[0x107 - 0x104];
+     SK3_F(bool) mIsHoldingSkateboard;                   // +0x107 lane C add: SkateboardController::FillPhysOut (state == ANIMATED; Skate 2 name)
+-    unsigned char mPad_108[0x109 - 0x108];
++    SK3_F(bool) mIsDeckFree;                            // +0x108 RETAIL (+312, SkateboardController::FillPhysOut 0x82D76D20):
++                                                        //   state FREE / HIDING / RETURNING (condition IsDeckFree 0x82BA5E80)
+     SK3_F(bool) mHasLandedOnDeck;                       // +0x109 LandingOnDeck
+     SK3_F(bool) mCanLandOnSkateboard;                   // +0x10A lane C add: LandingOnDeckManager::FillPhysOut 0x83057898 (CanLandOnDeck(); Skate 2 name)
+     SK3_F(bool) mIsHippyHurdling;                       // +0x10B lane C add: LandingOnDeckManager::FillPhysOut (mHippyHurdle && !mSomethingInTheWay; name chosen)
+@@ -153,12 +154,18 @@
+     SK3_F(bool) mIsDroppingBoard;                       // +0x110 lane C add: same (PPI mOB_DroppingBoard)
+     SK3_F(bool) mIsRetrievingBoard;                     // +0x111 lane C add: same (mOB_RetrievingBoard || RETURNING)
+     SK3_F(bool) mIsPlayerRetrievingBoard;               // +0x112 lane C add: same (mOB_RetrievingBoard || (mOB_RetrieveBoard && RETURNING))
+-    unsigned char mPad_113[0x116 - 0x113];
++    SK3_F(bool) mIsBipedGroundThin;                     // +0x113 RETAIL (+330, Biped_Ground::FillPhysOut 0x82D32D38; condition
++                                                        //   IsBipedGroundThin 0x82BA8110)
++    unsigned char mPad_114[0x116 - 0x114];
+     SK3_F(bool) mIsLeavingGround;                       // +0x116 Biped_Ground mStartAir / Biped_Air time to land > 0
+     SK3_F(bool) mGroundSlidingOrBelow;                  // +0x117 Biped_Ground
+     SK3_F(bool) mGroundProbeMissing;                    // +0x118 Biped_Ground
+     SK3_F(bool) mIsInBipedAir;                          // +0x119 Biped_Air true; lane C: mTrajLandingValid (same byte)
+     SK3_F(bool) mIsPushingWheeledObject;                // +0x11A lane D add: pushing state flag bit 0 (grab spline has a wheel type; name lane D's)
++    // RETAIL (Skate 3 TU default.xex, ProcessOutput 0x82DB6EC0; retail offsets +0x120 / +0x14D): the Biped's collision
++    // normal and collided flag, read by the input listener (retail Fill 0x825999F0) to keep OB_Mag off a wall
++    SK3_F(rw::math::vpu::Vector3) mBipedCollisionNormal;
++    SK3_F(bool) mBipedCollided;
+ };
+ 
+ // ---- lane E adds (blocks only lane E reads; PhysOut pointers +0x24..+0x40 below) ----------------
+@@ -240,7 +247,7 @@
+     SK3_F(int) mHippyJump180Count;                           // +0x00D0 OffboardCollector::UpdateHippyJumps
+     SK3_F(int) mFinishedHippyJump180Count;                   // +0x00D4 OffboardCollector::EndCurrentHippyJump
+     unsigned char mPad_00D8[0x1CD0 - 0xD8];
+-    SK3_F(Sk8::OB::Score::AirPeriodData) mAirFinishedData;       // +0x1CD0 ScoreHolder::RewaredAirSequence (copy of 0x9A8 bytes)
++    unsigned char mAirFinishedData_notported[0x9A8];   // PORT-FIX: AirPeriodData (score) is not ported (no off-board scoring, DECISIONS 2026-11-22)
+     unsigned char mPad_2678[0x3912 - 0x2678];
+     SK3_F(bool) mSequenceCompleted;                          // +0x3912 ScoreModule::FillPhysOut
+     SK3_F(bool) mSequenceCompletedSuccessfully;              // +0x3913

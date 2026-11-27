@@ -1,0 +1,950 @@
+diff --git a/source/packages/scaffold/dev/scaffold/core/memory/memcategoriessetup.h b/source/packages/scaffold/dev/scaffold/core/memory/memcategoriessetup.h
+--- a/source/packages/scaffold/dev/scaffold/core/memory/memcategoriessetup.h
++++ b/source/packages/scaffold/dev/scaffold/core/memory/memcategoriessetup.h
+@@ -23,9 +23,9 @@ xcore::tHeapSetup MemCategoryMap::memHeapSetups[kHeapIndex_Num] = {
+     // "Default" category) come out of this heap too; with the console size BAM free skate kept ~1 MB free and
+     // uncapped runs at 400+ fps died in StompAllocatorLite::MallocAligned (NULL block) after 50-95 s
+     // (docs/perf_profile.md, round 5).
+-    { "MainHeap",  kHeapIndex_MainHeap,  xcore::kHeapType_StompDetectLite, 0xCE00000u },
++    { "MainHeap",  kHeapIndex_MainHeap,  xcore::kHeapType_StompDetectLite, 0xCE00000u SK8_MOD_offboard(+ 0x1800000u) },  // MOD(offboard) HC5: +24 MB (mods/offboard/README.md, Memory)
+ #else
+-    { "MainHeap",  kHeapIndex_MainHeap,  xcore::kHeapType_StompDetectLite, 0x8E00000u },
++    { "MainHeap",  kHeapIndex_MainHeap,  xcore::kHeapType_StompDetectLite, 0x8E00000u SK8_MOD_offboard(+ 0x1800000u) },  // MOD(offboard) HC5: +24 MB (mods/offboard/README.md, Memory)
+ #endif
+ #if defined(SK8_PC)
+     // PC: 48 MB instead of 32. The PS3 disc's sound banks (EA Layer 3) are larger than the Xbox ones (EA-XMA): with
+@@ -43,7 +43,7 @@ xcore::tHeapSetup MemCategoryMap::memHeapSetups[kHeapIndex_Num] = {
+ xcore::tCategorySetup MemCategoryMap::memCategorySetups[_kCategoryIndex_Num] = {
+     { "Default",     0,          { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },
+     { "AI",          0x100000u,  { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },
+-    { "Anim",        0x1980000u, { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },
++    { "Anim",        0x1980000u SK8_MOD_offboard(+ 0xD00000u), { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },  // MOD(offboard) HC5: +13 MB (SkaterOffBoardDB)
+     { "Asset",       0,          { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },
+     { "AssMan",      0,          { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },
+     { "Attrib",      0,          { kHeapIndex_MainHeap,  kHeapIndex_MainGFX  }, 0xFFFFFFFFu, 0 },
+diff --git a/source/sk8/code/anim/Animatable.h b/source/sk8/code/anim/Animatable.h
+--- a/source/sk8/code/anim/Animatable.h
++++ b/source/sk8/code/anim/Animatable.h
+@@ -113,7 +113,7 @@
+         mAnimProp.Reset();
+         AnimTree::Animation *currAnim = GetCurrAnim();
+         if (currAnim != NULL)
+-        {
++        { SK8_MOD_offboard(Mods::OffBoard::PhaseScope obPhase(this);)  // MOD(offboard): cadence for phase-driven clips
+             currAnim->AddTime(dt, &mAnimProp);
+             mAnimProp.mIsPlaying = true;
+         }
+diff --git a/source/sk8/code/anim/DataBase.cpp b/source/sk8/code/anim/DataBase.cpp
+--- a/source/sk8/code/anim/DataBase.cpp
++++ b/source/sk8/code/anim/DataBase.cpp
+@@ -160,7 +160,7 @@
+                 mPhysicsParams[hdr->mName] = hdr;
+                 break;
+ 
+-            default:
++            default: SK8_MOD_offboard(if (Mods::OffBoard::IsAnimNodeType(hdr->GetType())) { mAnimations[hdr->mName] = hdr; break; })  // MOD(offboard): SelectionSpace (type 11)
+                 return false;
+         }
+ 
+@@ -311,7 +311,7 @@
+             return GetAnimTree(tree, children[0], constructionMap);
+         }
+ 
+-        default:
++        default: SK8_MOD_offboard(return Mods::OffBoard::BuildAnimNode(*this, &tree, hdr, constructionMap);)  // MOD(offboard): SelectionSpace node
+             return NULL;
+     }
+ }
+diff --git a/source/sk8/code/anim/animtree/attribute.h b/source/sk8/code/anim/animtree/attribute.h
+--- a/source/sk8/code/anim/animtree/attribute.h
++++ b/source/sk8/code/anim/animtree/attribute.h
+@@ -184,7 +184,7 @@
+ };
+ 
+ /// A list of up to 8 attributes, sorted by name.
+-class Attributes : public xcore::xfixed_vector<Attribute,8,2,0,0>
++class Attributes : public xcore::xfixed_vector<Attribute,8,2,0,0 SK8_MOD_offboard(+ 1)>  // MOD(offboard): HC4 overflow to the heap past 8 (OffBoard clips carry up to 19 attributes)
+ {
+ public:
+     /**
+diff --git a/source/sk8/code/anim/animtree/channelblend.h b/source/sk8/code/anim/animtree/channelblend.h
+--- a/source/sk8/code/anim/animtree/channelblend.h
++++ b/source/sk8/code/anim/animtree/channelblend.h
+@@ -94,7 +94,7 @@
+         mBlendOutFromLastFrame = blendOutFromLastFrame;
+         mBlendOut = blendOutLength > 0.0f;
+         mChannelExpired = false;
+-        mBlendOutEarly = false;
++        mBlendOutEarly = false; SK8_MOD_offboard(::Mods::OffBoard::ChannelBlendInit(this);)  // MOD(offboard) H21: forget the sk83 channel-attributes flag
+     }
+ 
+     Animation *GetBaseAnim();
+@@ -186,7 +186,7 @@
+     // 0x828459C8
+     virtual void GetAttributes(Attributes &attributes, unsigned char f) const
+     {
+-        mBaseAnim->GetAttributes(attributes, f);
++        SK8_MOD_offboard(if (::Mods::OffBoard::ChannelBlendAttributes(this, mBaseAnim, mChannelAnim, attributes, f)) return;) mBaseAnim->GetAttributes(attributes, f);  // MOD(offboard) H22: sk83 merges the channel's attributes
+     }
+ 
+     // 0x828459E8
+diff --git a/source/sk8/code/anim/animtree/clip.cpp b/source/sk8/code/anim/animtree/clip.cpp
+--- a/source/sk8/code/anim/animtree/clip.cpp
++++ b/source/sk8/code/anim/animtree/clip.cpp
+@@ -46,7 +46,7 @@
+ */
+ // 0x828473E0
+ void Clip::AddTime(float dt, AnimProperty *AnimProp)
+-{
++{ SK8_MOD_offboard(if (Mods::OffBoard::ClipAddTimeByPhase(*this)) return;)  // MOD(offboard): phase-driven clips (sk83 0x82FE9A70)
+ #line 21
+     XCORE_ASSERT_MSG(dt >= 0.0f, "Clip::AddTime - dt is negative");
+     XCORE_ASSERT_MSG(mClipHeader != NULL, "Clip::AddTime - no handle");
+diff --git a/source/sk8/code/anim/animtree/clip.h b/source/sk8/code/anim/animtree/clip.h
+--- a/source/sk8/code/anim/animtree/clip.h
++++ b/source/sk8/code/anim/animtree/clip.h
+@@ -121,7 +121,7 @@
+ 
+     virtual void DebugDump(int indentLevel, Anim::cAnimDebugDumper &dumper) const;
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     unsigned char GetAttributeStatus(const Anim::AttributeHeader_ *attr) const;
+ };
+ 
+diff --git a/source/sk8/code/anim/channelanimatable.h b/source/sk8/code/anim/channelanimatable.h
+--- a/source/sk8/code/anim/channelanimatable.h
++++ b/source/sk8/code/anim/channelanimatable.h
+@@ -90,7 +90,7 @@
+     typedef eastl::vector<ChannelAnimatable::Channel *,eastl::allocator> FreeChannels;
+     typedef eastl::vector<PoolStack<AnimTree::Animation>,eastl::allocator> Trees;
+     typedef eastl::vector<PoolStack<AnimTree::Animation> *,eastl::allocator> FreeTrees;
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     static const int kMaxDefaultChannels = 3;
+     int kMaxChannels;
+     static const int kMaxNodesPerChannel = 20;
+diff --git a/source/sk8/code/anim/skateranim.h b/source/sk8/code/anim/skateranim.h
+--- a/source/sk8/code/anim/skateranim.h
++++ b/source/sk8/code/anim/skateranim.h
+@@ -287,7 +287,7 @@
+ 
+     virtual float GetBlendCullThresh() const;
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     void ResetFootForwardStance(FootForward footForward)
+     {
+         // The board animations are authored for one foot forward: the other one plays them
+diff --git a/source/sk8/code/audio/StateManager/statemgr_player.cpp b/source/sk8/code/audio/StateManager/statemgr_player.cpp
+--- a/source/sk8/code/audio/StateManager/statemgr_player.cpp
++++ b/source/sk8/code/audio/StateManager/statemgr_player.cpp
+@@ -113,7 +113,7 @@
+     for (int i = 0; i < kNumPlayerStates; ++i)
+     {
+         CSTATE_Base *state = CreateState(0);
+-        state->Setup(kPlayerStateSFXFlags);
++        state->Setup(kPlayerStateSFXFlags SK8_MOD_offboard(| Mods::OffBoard::PlayerSFXFlags()));  // MOD(offboard): SFXObj_OffBoard (index 9)
+     }
+ 
+     bIsInitialized = true;
+diff --git a/source/sk8/code/camera/controllers/game/GameCameraController.cpp b/source/sk8/code/camera/controllers/game/GameCameraController.cpp
+--- a/source/sk8/code/camera/controllers/game/GameCameraController.cpp
++++ b/source/sk8/code/camera/controllers/game/GameCameraController.cpp
+@@ -63,6 +63,8 @@
+ typedef SingletonHolder<Sk8::Debug::DebugOverlay, DynamicMemorySingletonTypeTraits<Sk8::Debug::DebugOverlay> > TheDebugOverlay;
+ typedef SingletonHolder<xcore::XAllocator, StaticMemorySingletonTypeTraits<xcore::XAllocator> > TheXAllocator;
+ 
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { const rw::math::vpu::Matrix44Affine *OffBoardCameraSubject(const Sk8::Physics::PhysOut *physOut); } })  // MOD(offboard) H27
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { rw::math::vpu::Vector3 OffBoardCameraDeckDelta(const Sk8::Physics::PhysOut *physOut); } })  // MOD(offboard) H42
+ namespace Sk8 {
+ namespace Camera {
+ 
+@@ -283,7 +285,7 @@
+         if (!mTrajValidPrevious)
+         {
+             // The camera's distance at take off; GetTrajectoryHeightDistanceRatio relates the jump height to it.
+-            mDistanceAtLaunch = rw::math::vpu::Magnitude(mRig->GetDesiredCameraPosition() - mPhysOut->GetSkateboardReckoning()->GetDeckPosition());
++            mDistanceAtLaunch = rw::math::vpu::Magnitude(mRig->GetDesiredCameraPosition() - mPhysOut->GetSkateboardReckoning()->GetDeckPosition()SK8_MOD_offboard( - ::Mods::OffBoard::OffBoardCameraDeckDelta(mPhysOut)));  // MOD(offboard) H42
+         }
+ 
+         mTrajValidPrevious = true;
+@@ -785,13 +787,14 @@
+         case AN_WORLD:
+             SetAnchorSource(AP_WORLD);
+             break;
++        SK8_MOD_offboard(case 5: SetAnchorSource(AP_SKATEBOARD); break;)  // MOD(offboard) H30
+     }
+ 
+     UpdateAnchor(dT);
+     mRig->SetSubjectVelocity(mAnchorVelocity);
+     mRig->SetSubjectAngularVelocity(angularVelocity);
+ 
+-    rw::math::vpu::Matrix44Affine subjectMtx = mPhysOut->GetSkateboardReckoning()->GetEffectiveTransform();
++    rw::math::vpu::Matrix44Affine subjectMtx = SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraSubject(mPhysOut) ? *::Mods::OffBoard::OffBoardCameraSubject(mPhysOut) :) mPhysOut->GetSkateboardReckoning()->GetEffectiveTransform();  // MOD(offboard) H27
+     subjectMtx.SetW(mAnchorPos);
+     mRig->SetSubjectMatrix(subjectMtx);
+ }
+@@ -831,11 +834,11 @@
+     }
+     else
+     {
+-        input.mSubjectTransform = physOut->GetSkateboardReckoning()->GetEffectiveTransform();
++        input.mSubjectTransform = SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraSubject(physOut) ? *::Mods::OffBoard::OffBoardCameraSubject(physOut) :) physOut->GetSkateboardReckoning()->GetEffectiveTransform();  // MOD(offboard) H27
+     }
+ 
+     physOut = mPhysOut;
+-    input.mSubjectAngularVelocity = physOut->GetSkateboardMotion()->GetDeckAngularVelocity();
++    input.mSubjectAngularVelocity = SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraBoardPoint(physOut) ? rw::math::vpu::GetVector3_Zero() :) physOut->GetSkateboardMotion()->GetDeckAngularVelocity();  // MOD(offboard) H43: no deck spin off board
+     const bool trajValid = physOut->GetAir()->GetIsTrajValid();
+     input.mSubjectIsOnGround = !trajValid;
+     input.mOverrideVelocity = physOut->GetState()->GetPhysicsState() == Sk8::Physics::PHYSICS_STATE_GROUND_ANIMATION || mTimeSinceInAir < 0.3f;
+@@ -867,12 +870,13 @@
+     }
+     else
+     {
+-        input.mTrajectoryTargetHeading = rw::math::vpu::Normalize( physOut->GetSkateboardMotion()->GetDeckVelocity());
++        input.mTrajectoryTargetHeading = rw::math::vpu::Normalize(SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraBoardPoint(physOut) ? physOut->GetSystemReckoning()->GetCentreOfMassVelocity() :) physOut->GetSkateboardMotion()->GetDeckVelocity());  // MOD(offboard) H43: the skater's velocity off board
+     }
+ 
+     mCameraCompass->SetInput(input);
+     mCameraCompass->Update(mPhysOut->GetState()->GetHasJustTeleported() ? 0.0f : dT);
+     *mCameraCompassOutput = mCameraCompass->GetOutput();
++    SK8_MOD_offboard(::Mods::OffBoard::UpdateCameraOffBoard(mRig, mPhysOut, mShotManager->GetCurrentShot() ? (int)mShotManager->GetCurrentShot()->GetDiscreteParameterValue<CompassNorthID>(CompassNorth) : -1, mShotManager->GetCurrentShot() ? mShotManager->GetCurrentShot()->GetName() : NULL, mFrame.GetMatrix().GetW(), mPhysOut->GetState()->GetHasJustTeleported() ? 0.0f : dT);)  // MOD(offboard) H31
+ 
+     if (kbShowDebugInfo)
+     {
+@@ -977,7 +981,7 @@
+ // 0x82968AE8
+ rw::math::vpu::Matrix33 GameCameraController::GetSkateboardFlatMtx()
+ {
+-    rw::math::vpu::Vector3 skateboardDir = ( mPhysOut->GetSkateboardReckoning()->GetEffectiveTransform()).GetZ();
++    rw::math::vpu::Vector3 skateboardDir = (SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraSubject(mPhysOut) ? *::Mods::OffBoard::OffBoardCameraSubject(mPhysOut) :) mPhysOut->GetSkateboardReckoning()->GetEffectiveTransform()).GetZ();  // MOD(offboard) H27
+     skateboardDir.SetY(0.0f);
+ 
+     rw::math::vpu::Matrix33 mtx;
+@@ -1204,7 +1208,7 @@
+     {
+         return 0.0f;
+     }
+-    return static_cast<float>(physOut->GetSkateboardReckoning()->GetDeckPosition().GetY()) - ((mRig->GetReferenceHeight() - mRig->GetReferenceHeightAtLaunch()) + GetTrajectoryTakeoffHeight());
++    return static_cast<float>(physOut->GetSkateboardReckoning()->GetDeckPosition().GetY()) SK8_MOD_offboard(- static_cast<float>(::Mods::OffBoard::OffBoardCameraDeckDelta(physOut).GetY())) - ((mRig->GetReferenceHeight() - mRig->GetReferenceHeightAtLaunch()) + GetTrajectoryTakeoffHeight());  // MOD(offboard) H42
+ }
+ 
+ /**
+@@ -1342,6 +1346,7 @@
+ 
+     // Crouching: the centre of mass more than a quarter metre below its standing height over the deck.
+     float stanceOffset = physOut->GetAnimation()->GetCentreOfMassToDeck() - 0.9f;
++    SK8_MOD_offboard(if (::Mods::OffBoard::OffBoardCameraAnchor(physOut)) stanceOffset = 0.0f;)  // MOD(offboard) H34: off board the deck is in the hand, no crouch
+     if (stanceOffset > -0.25f)
+     {
+         stanceOffset = 0.0f;
+@@ -1738,6 +1743,7 @@
+             return GetCompassNorthVelocityBased();
+         case CN_UPHILL:
+             return GetCompassNorthInclineBased();
++        SK8_MOD_offboard(case 6: return Math::Angle(::Mods::OffBoard::CameraLeashHeading(mRig));)  // MOD(offboard) H29
+     }
+     return Math::Angle(0.0f);
+ }
+@@ -1921,7 +1927,7 @@
+     const float radius = mRig->GetCollisionSphereRadius();
+     // The camera's offset from the deck, carried to the predicted landing.
+     rw::math::vpu::Vector3 end = start;
+-    end -= physOut->GetSkateboardReckoning()->GetDeckPosition();
++    end -= physOut->GetSkateboardReckoning()->GetDeckPosition()SK8_MOD_offboard( - ::Mods::OffBoard::OffBoardCameraDeckDelta(physOut));  // MOD(offboard) H42
+     end += physOut->GetAir()->GetTrajCollPosition();
+     const rw::collision::VolumeLineSegIntersectResult *result = TheSimulation::Get().GetPhysicsWorld().GetVisualIsland().LineCollisionTestOctree(start, end, radius, true, mOctreeLineQueryBuffer, mLineQuery);
+     if (kbShowDebugInfo)
+@@ -1945,7 +1951,7 @@
+     const float radius = mRig->GetCollisionSphereRadius() * 3.0f;
+     // The camera's offset from the deck, carried to the predicted landing.
+     rw::math::vpu::Vector3 end = start;
+-    end -= physOut->GetSkateboardReckoning()->GetDeckPosition();
++    end -= physOut->GetSkateboardReckoning()->GetDeckPosition()SK8_MOD_offboard( - ::Mods::OffBoard::OffBoardCameraDeckDelta(physOut));  // MOD(offboard) H42
+     end += physOut->GetAir()->GetTrajCollPosition();
+     const rw::collision::VolumeLineSegIntersectResult *result = TheSimulation::Get().GetPhysicsWorld().GetVisualIsland().LineCollisionTestOctree(start, end, radius, true, mOctreeLineQueryBuffer, mLineQuery);
+     if (kbShowDebugInfo)
+diff --git a/source/sk8/code/camera/controllers/game/Rig.cpp b/source/sk8/code/camera/controllers/game/Rig.cpp
+--- a/source/sk8/code/camera/controllers/game/Rig.cpp
++++ b/source/sk8/code/camera/controllers/game/Rig.cpp
+@@ -511,7 +511,7 @@
+ 
+     mLogicalCameraPositioner->SetRetryWhilstPositioning(retryWhilstPositioning);
+     mLogicalCameraPositioner->SetRequestedDistance(mArmLength);
+-    mLogicalCameraPositioner->SetRequestedElevation(mTrackerElevation->GetValue() );
++    mLogicalCameraPositioner->SetRequestedElevation(mTrackerElevation->GetValue() SK8_MOD_offboard(+ Math::Angle(::Mods::OffBoard::CameraFreeCamElevation(this))));  // MOD(offboard) H32
+     SK8_MOD_highcam({ const float hcDrop = ::Mods::HighCam::RigElevationOffset(this); if (hcDrop != 0.0f) mLogicalCameraPositioner->SetRequestedElevation(mLogicalCameraPositioner->GetElevation() + Math::Angle(hcDrop)); })  // MOD(highcam) HC9: Skate 3's drop predictor offset after the elevation tracker
+     mLogicalCameraPositioner->SetAvoidanceHeading(mAvoidanceHeading);
+     mLogicalCameraPositioner->SetAvoidanceElevation(mAvoidanceElevation);
+@@ -1024,7 +1024,7 @@
+     rw::math::vpu::Vector3 velocity = mSubjectVelocity;
+     velocity.SetY(0.0f);
+     const float speed = rw::math::vpu::Magnitude(velocity);
+-    const bool backwards = rw::math::vpu::VecFloat(0.0f) > rw::math::vpu::Dot(velocity, mPhysOut->GetSkateboardReckoning()->GetEffectiveTransform().GetZ());
++    const bool backwards = rw::math::vpu::VecFloat(0.0f) > rw::math::vpu::Dot(velocity, SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraSubject(mPhysOut) ? ::Mods::OffBoard::OffBoardCameraSubject(mPhysOut)->GetZ() :) mPhysOut->GetSkateboardReckoning()->GetEffectiveTransform().GetZ());  // MOD(offboard) H44: the skater's facing off board
+     if (backwards != mFakie)
+     {
+         return -speed;
+@@ -1624,7 +1624,7 @@
+ // 0x82979750
+ float Rig::GetYOffset() const
+ {
+-    return mParameters->mRigYOffset + mTrackerStanceOffset->GetValue();
++    return SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraAnchor(mPhysOut) ? 0.0f :) mParameters->mRigYOffset + mTrackerStanceOffset->GetValue();  // MOD(offboard) H33
+ }
+ 
+ /**
+diff --git a/source/sk8/code/camera/controllers/game/anchorpoint.cpp b/source/sk8/code/camera/controllers/game/anchorpoint.cpp
+--- a/source/sk8/code/camera/controllers/game/anchorpoint.cpp
++++ b/source/sk8/code/camera/controllers/game/anchorpoint.cpp
+@@ -61,7 +61,7 @@
+ {
+     const rw::math::vpu::VecFloat upOffset(0.5f);
+ 
+-    return GetPhysOutVar(mPhysOut, SkateboardReckoning, DeckPosition) + GetPhysOutVar(mPhysOut, SystemReckoning, UpVector) * upOffset;
++    return SK8_MOD_offboard(::Mods::OffBoard::OffBoardCameraAnchor(mPhysOut) ? *::Mods::OffBoard::OffBoardCameraAnchor(mPhysOut) :) GetPhysOutVar(mPhysOut, SkateboardReckoning, DeckPosition) + GetPhysOutVar(mPhysOut, SystemReckoning, UpVector) * upOffset;  // MOD(offboard) H28
+ }
+ 
+ /**
+diff --git a/source/sk8/code/entity/Actor.cpp b/source/sk8/code/entity/Actor.cpp
+--- a/source/sk8/code/entity/Actor.cpp
++++ b/source/sk8/code/entity/Actor.cpp
+@@ -403,7 +403,7 @@ void Actor::WriteCamPlayerDataTo(Camera::CamPlayerData &camPlayerData_outArg) co
+ rw::math::vpu::Vector3 Actor::GetPosition() const
+ #line 332
+ {
+-    return GetPhysOut()->GetSkateboardReckoning()->GetTransform().GetW();
++    return SK8_MOD_offboard(::Mods::OffBoard::OffBoardActorTransform(*this, false) ? ::Mods::OffBoard::OffBoardActorTransform(*this, false)->GetW() :) GetPhysOut()->GetSkateboardReckoning()->GetTransform().GetW();  // MOD(offboard) H50: off board the skater's root (retail)
+ 
+ 
+ }
+@@ -447,7 +447,7 @@ void Actor::DisableNonWorldCollisionsForFadeout()
+ rw::math::vpu::Matrix44Affine Actor::GetTransform() const
+ #line 360
+ {
+-    return GetPhysOut()->GetSkateboardReckoning()->GetTransform();
++    return SK8_MOD_offboard(::Mods::OffBoard::OffBoardActorTransform(*this, true) ? *::Mods::OffBoard::OffBoardActorTransform(*this, true) :) GetPhysOut()->GetSkateboardReckoning()->GetTransform();  // MOD(offboard) H50: off board the skater's effective root (retail)
+ 
+ 
+ }
+diff --git a/source/sk8/code/entity/actiongraphinputlistener.cpp b/source/sk8/code/entity/actiongraphinputlistener.cpp
+--- a/source/sk8/code/entity/actiongraphinputlistener.cpp
++++ b/source/sk8/code/entity/actiongraphinputlistener.cpp
+@@ -198,6 +198,7 @@
+ {
+     Sk8::Input::InputSK8 *input = TheSimulation::Get().GetInputManager().GetInput(mPlayerId);
+     mDerivedControllerInput.Update(input, false);
++    SK8_MOD_offboard(Mods::OffBoard::FillIntents(mPlayerId, input, actionGraphIntents);)  // MOD(offboard): OffBoard intents (sk83 Fill 0x82709F78..)
+     const DerivedControllerInput::RawControllerInput &currInput = mDerivedControllerInput.GetCurrRawControllerInput();
+ 
+     // Stick angles are measured from the stick's -Y direction, positive towards +X, in (-PI, PI].
+diff --git a/source/sk8/code/entity/skatermotiongraph.h b/source/sk8/code/entity/skatermotiongraph.h
+--- a/source/sk8/code/entity/skatermotiongraph.h
++++ b/source/sk8/code/entity/skatermotiongraph.h
+@@ -108,6 +108,7 @@ public:
+     // 0x82A5C870
+     virtual void AddMgAttribute(const Util::FastString<30> &name, float val)
+     {
++        SK8_MOD_offboard(if (!::Mods::OffBoard::MgAttributeFits(mMgAttributes, name)) return;)  // MOD(offboard) H51: a full list drops the row (no overflow)
+         mMgAttributes.push_back(MgAttribute(name, val));
+     }
+ 
+diff --git a/source/sk8/code/livingworld/RainMan.cpp b/source/sk8/code/livingworld/RainMan.cpp
+--- a/source/sk8/code/livingworld/RainMan.cpp
++++ b/source/sk8/code/livingworld/RainMan.cpp
+@@ -915,7 +915,8 @@ void RAINMan::UpdateOnRoadPoints()
+             const Physics::PhysOut *pPhysOut = skaterMan.GetActor(i)->GetPhysOut();
+             const rw::math::vpu::Vector3 &deckPosition = GetPhysOutVar(pPhysOut, SkateboardReckoning, DeckPosition);
+             const bool isWipingOut = GetPhysOutVar(pPhysOut, State, IsWipingOut);
+-            if (PointOnRoadNetwork(deckPosition, true, 1.0f))
++            SK8_MOD_offboard(rw::math::vpu::Vector3 offBoardPoint; const int offBoardPoints = ::Mods::OffBoard::OffBoardRoadPoints(*skaterMan.GetActor(i), offBoardPoint); if ((offBoardPoints & 2) && PointOnRoadNetwork(offBoardPoint, true, 1.0f)) mSkaterPointsOnRoadNetwork.push_back(tVehicleVisionCheckingPoint(offBoardPoint, rw::math::vpu::VecFloat(0.0f), isWipingOut));)  // MOD(offboard) H53: the walking skater is seen
++            if (SK8_MOD_offboard(!(offBoardPoints & 1) &&) PointOnRoadNetwork(deckPosition, true, 1.0f))  // MOD(offboard) H53: a held / hidden board is not
+             {
+                 mSkaterPointsOnRoadNetwork.push_back(tVehicleVisionCheckingPoint(deckPosition, rw::math::vpu::VecFloat(0.0f), isWipingOut));
+             }
+diff --git a/source/sk8/code/main/sk8appman.cpp b/source/sk8/code/main/sk8appman.cpp
+--- a/source/sk8/code/main/sk8appman.cpp
++++ b/source/sk8/code/main/sk8appman.cpp
+@@ -365,6 +365,7 @@
+ 
+     TheAttribSys::Instance().LoadAttributeSystemVault("data\\db/skater.vlt");
+     TheAttribSys::Instance().InitAttributeSystemSupport();
++    SK8_MOD_offboard(Mods::OffBoard::OnBoot();)  // MOD(offboard): mods.ini, data overlay, offboard.vlt, graph classes
+     SK8_MOD_highcam(Mods::HighCam::OnBoot();)  // MOD(highcam) HC1: mods.ini, data overlay
+ 
+     TheGlobalAttributeCollection::Instance();
+diff --git a/source/sk8/code/physics/output/conditioners/physicsconditioner.cpp b/source/sk8/code/physics/output/conditioners/physicsconditioner.cpp
+--- a/source/sk8/code/physics/output/conditioners/physicsconditioner.cpp
++++ b/source/sk8/code/physics/output/conditioners/physicsconditioner.cpp
+@@ -362,6 +362,7 @@
+         mFilteredPhysicsState = FILTERED_PHYSICS_STATE_TELEPORT;
+         break;
+ 
++    SK8_MOD_offboard(case Mods::OffBoard::kState_BipedGround: case Mods::OffBoard::kState_BipedAir: case Mods::OffBoard::kState_Pushing: case Mods::OffBoard::kState_LandingOnDeck: mFilteredPhysicsState = static_cast<eFilteredPhysicsState>(Mods::OffBoard::FilteredStateOf(*this, physState)); break;)  // MOD(offboard):
+     default:
+         // PHYSICS_STATE_SLEEPING and invalid states.
+         XCORE_ASSERT(0);
+diff --git a/source/sk8/code/physics/physicalplayer.cpp b/source/sk8/code/physics/physicalplayer.cpp
+--- a/source/sk8/code/physics/physicalplayer.cpp
++++ b/source/sk8/code/physics/physicalplayer.cpp
+@@ -181,7 +181,7 @@
+     mPhysicsState = mPhysState_Sleeping;
+ 
+     SetPhysicsState(PHYSICS_STATE_PHYSICS_GROUND);
+-
++    SK8_MOD_offboard(Mods::OffBoard::OnPlayerCreated(*this);)  // MOD(offboard): the player's OffBoard side structure
+ 
+     mWipeout->SetInvincibleTime(0.04f);
+     mStateIntendedJumpVel = rw::math::vpu::GetVector3_Zero();
+@@ -205,7 +205,7 @@
+ // 0x82D3CAC8
+ #line 199
+ PhysicalPlayerHiLOD::~PhysicalPlayerHiLOD()
+-{
++{ SK8_MOD_offboard(Mods::OffBoard::OnPlayerDestroyed(*this);)  // MOD(offboard):
+     delete mGrindManager; mGrindManager = NULL;
+     delete mStateChanger; mStateChanger = NULL;
+ 
+@@ -458,7 +458,7 @@
+     }
+ 
+     mGroundPosAllStates = GetSkateboard()->CalculateGroundPos();
+-
++    SK8_MOD_offboard(Mods::OffBoard::ProcessInput(*this);)  // MOD(offboard): anim attributes + PhysOut_OffBoard -> PPI ext (sk83 Update1 OffBoard part)
+     if (GetPhysOutVar(mPhysOut, State, PhysicsStateCategory) != PHYSICS_CATEGORY_AIR && mFramesSinceJump > 0)
+     {
+ 
+@@ -866,7 +866,7 @@
+         PROFILE_SCOPE(PhysicsState);
+         mPhysicsState->Update();
+     }
+-
++    SK8_MOD_offboard(Mods::OffBoard::AfterStateUpdate(*this);)  // MOD(offboard): SkateboardController::Update (sk83 0x83098868)
+     GetSkateboard()->DebugOutput();
+ 
+     GetSkateboard()->UpdatePrePhysics();
+@@ -876,7 +876,7 @@
+ 
+ 
+ 
+-    mStateTimer += mProcessedPhysIn->mTimeDelta;
++    mStateTimer += mProcessedPhysIn->mTimeDelta; SK8_MOD_offboard(Mods::OffBoard::PostStateUpdate(*this);)  // MOD(offboard): Biped_Ground::PostUpdate (sk83 stage 0x83098908)
+ }
+ 
+ #line 813
+@@ -930,11 +930,11 @@
+ 
+     if (GetSkateboard()->UpdatePostPhysics() == Skateboard::eSKATEBOARD_BADACCELERATION)
+     {
+-
++        SK8_MOD_offboard(if (!Mods::OffBoard::IsOffBoardCategory(*this)))  // MOD(offboard): guards the next line: no bad-board wipeout off board (sk83 0x8309BB98)
+         mWipeout->RegisterWipeoutRequest(Wipeout::kWipeoutBadSkateboard);
+     }
+ 
+-
++    SK8_MOD_offboard(if (!Mods::OffBoard::SkeletonUpdatePostPhysics(*this)))  // MOD(offboard): HC1 guards the next line: the off-board Skeleton::UpdatePostPhysics in a mod state
+     GetSkeleton()->UpdatePostPhysics(mProcessedPhysIn->mTimeDelta);
+     mPhysicsState->UpdatePostPhysics();
+     GetSkeleton()->UpdatePostPhysics_PostWipeoutCheck(mProcessedPhysIn->mTimeDelta, mWipeout->DoesPlayerRequestWipeout());
+@@ -1116,7 +1116,7 @@
+ 
+ 
+     mPhysicsState->FillPhysOut(mPhysOut);
+-
++    SK8_MOD_offboard(Mods::OffBoard::FillPhysOut(*this);)  // MOD(offboard): PhysOut_OffBoard + the shared blocks off board
+ 
+     const eGrindSubstate grindSubstate = GetPhysOutVar(mPhysOut, Grinds, GrindSubstate);
+     const bool isGrinding = grindSubstate == GRIND_SUBSTATE_CONTACT || grindSubstate == GRIND_SUBSTATE_INVOLUNTARY_EXIT;
+@@ -1373,7 +1373,7 @@
+     mProcessedPhysIn->mLastPhysicsState = mPhysicsState->GetType();
+ 
+     mProcessedPhysIn->mNextPhysicsState = mProcessedPhysIn->mCurrentPhysicsState = newState;
+-
++    SK8_MOD_offboard(if (Mods::OffBoard::SetPhysicsState(*this, newState)) return;)  // MOD(offboard): states 800..803, SkateboardController
+     mPhysicsState->Exit();
+ 
+     switch (newState)
+diff --git a/source/sk8/code/physics/physicalplayer.h b/source/sk8/code/physics/physicalplayer.h
+--- a/source/sk8/code/physics/physicalplayer.h
++++ b/source/sk8/code/physics/physicalplayer.h
+@@ -227,7 +227,7 @@
+ 
+     void CollideNormally();
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     void MakeDataBad();
+ 
+     void MakeSkeletonBad();
+diff --git a/source/sk8/code/physics/phystypes_trajectory.h b/source/sk8/code/physics/phystypes_trajectory.h
+--- a/source/sk8/code/physics/phystypes_trajectory.h
++++ b/source/sk8/code/physics/phystypes_trajectory.h
+@@ -28,7 +28,7 @@
+ {
+     typedef rw::math::vpu::Vector3 tVector;
+     typedef rw::math::vpu::VecFloat tVecFloat;
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     rw::math::vpu::Vector3 m_p0;
+     rw::math::vpu::Vector3 m_v0;
+     rw::math::vpu::Vector3 m_g;
+diff --git a/source/sk8/code/physics/skateboard/mutators.cpp b/source/sk8/code/physics/skateboard/mutators.cpp
+--- a/source/sk8/code/physics/skateboard/mutators.cpp
++++ b/source/sk8/code/physics/skateboard/mutators.cpp
+@@ -838,6 +838,7 @@
+     SetSteeringTilt(0.0f);
+     ResetPhysicsError();
+     DisableBoardAnimation();
++    SK8_MOD_offboard(::Mods::OffBoard::SkateboardTeleportReset(*this);)  // MOD(offboard) H26
+     mSkateBoardForcesAdded.reset();
+     mTargetSpeed = 0.0f;
+     mJumpNormal = rw::math::vpu::Vector3(0.0f, 1.0f, 0.0f);
+diff --git a/source/sk8/code/physics/skateboard/physicsskateboard.cpp b/source/sk8/code/physics/skateboard/physicsskateboard.cpp
+--- a/source/sk8/code/physics/skateboard/physicsskateboard.cpp
++++ b/source/sk8/code/physics/skateboard/physicsskateboard.cpp
+@@ -353,7 +353,7 @@
+         retValue = eSKATEBOARD_QNAN;
+     }
+ #line 401
+-    else if (HasAcceleratedStrangely())
++    else if (HasAcceleratedStrangely() SK8_MOD_offboard(&& !::Mods::OffBoard::SkateboardAnimated(*this)))  // MOD(offboard) H25
+     {
+         mSkateboardBody->InitializeTransforms();
+ 
+@@ -396,7 +396,7 @@
+         const rw::math::vpu::Vector3 pos = mSkateboardBody->GetPosition(SkateboardBody::DECK).GetW();
+ 
+ #line 437
+-        XCORE_SPAM(NULL, "Deck Accelerated strangely\n vel(%f, %f, %f) old vel(%f, %f, %f) \n pos(%f, %f, %f)", static_cast<float>(vel.GetX()), static_cast<float>(vel.GetY()), static_cast<float>(vel.GetZ()), static_cast<float>(oldVel.GetX()), static_cast<float>(oldVel.GetY()), static_cast<float>(oldVel.GetZ()), static_cast<float>(pos.GetX()), static_cast<float>(pos.GetY()), static_cast<float>(pos.GetZ()));
++        XCORE_SPAM("Deck Accelerated strangely\n vel(%f, %f, %f) old vel(%f, %f, %f) \n pos(%f, %f, %f)", static_cast<float>(vel.GetX()), static_cast<float>(vel.GetY()), static_cast<float>(vel.GetZ()), static_cast<float>(oldVel.GetX()), static_cast<float>(oldVel.GetY()), static_cast<float>(oldVel.GetZ()), static_cast<float>(pos.GetX()), static_cast<float>(pos.GetY()), static_cast<float>(pos.GetZ()));
+ 
+ #line 442
+         return true;
+diff --git a/source/sk8/code/physics/skateboard/physicsskateboard.h b/source/sk8/code/physics/skateboard/physicsskateboard.h
+--- a/source/sk8/code/physics/skateboard/physicsskateboard.h
++++ b/source/sk8/code/physics/skateboard/physicsskateboard.h
+@@ -190,7 +190,7 @@
+ 
+     rw::math::vpu::Vector3 GetCombinedForces();
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     // 0x82D6E9A0
+     const ProcessedPhysIn *GetProcessedPhysIn() const { return mProcessedPhysIn; }
+ 
+diff --git a/source/sk8/code/physics/skateboard/physicsskateboardbody.h b/source/sk8/code/physics/skateboard/physicsskateboardbody.h
+--- a/source/sk8/code/physics/skateboard/physicsskateboardbody.h
++++ b/source/sk8/code/physics/skateboard/physicsskateboardbody.h
+@@ -154,7 +154,7 @@
+     static const int MAX_SKATEBOARD_DRIVES = 6;      // COMDAT constants (.rdata), folded into their uses
+     static const int MAX_SKATEBOARD_VOLUMES = 32;
+     SkateboardBody::CollisionInfo mCollisionInfo;
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     Skateboard *mSkateboard;
+     Island *mPhysicsIsland;
+     rw::physics::DriveFrames mDriveFrames;
+diff --git a/source/sk8/code/physics/skeleton/physicsskeleton.cpp b/source/sk8/code/physics/skeleton/physicsskeleton.cpp
+--- a/source/sk8/code/physics/skeleton/physicsskeleton.cpp
++++ b/source/sk8/code/physics/skeleton/physicsskeleton.cpp
+@@ -357,7 +357,7 @@ void Skeleton::UpdatePostPhysics_PostWipeoutCheck(float dt, bool wipeOutStarting
+     const bool skateboardColliding = mPhysical->GetSkateboard()->GetSkateboardBody()->GetNumberOfPartsColliding() > 0;
+     if (mProcessedPhysIn->mCurrentPhysicsState != PHYSICS_STATE_TELEPORTING)
+     {
+-        if (!inAir || skateboardColliding)
++        if ((!inAir || skateboardColliding) SK8_MOD_offboard(&& !::Mods::OffBoard::NoPostPhysicsFootIK(*mProcessedPhysIn)))  // MOD(offboard) H56: no post-physics foot IK off board (retail 0x82BD83E0) nor in a mount's air
+         {
+             DoPostPhysicsFootIK(wipeOutStarting);
+         }
+@@ -2287,7 +2287,7 @@ rw::math::vpu::Vector3 Skeleton::GetCOMToDeckWorldDelta()
+ void Skeleton::UpdateWipeout(ProcessedPhysIn *processedPhysIn, float driveStrength)
+ {
+     mUpdateHeading = false;
+-    UpdateRootTransforms(mTimeDelta);
++    SK8_MOD_offboard(if (!::Mods::OffBoard::WipeoutRootFromBody(*this, mTimeDelta))) UpdateRootTransforms(mTimeDelta);  // MOD(offboard) H52: a wipeout begun off board follows the body (retail)
+ 
+     UpdateHookPositions();
+ 
+diff --git a/source/sk8/code/physics/skeleton/physicsskeleton.h b/source/sk8/code/physics/skeleton/physicsskeleton.h
+--- a/source/sk8/code/physics/skeleton/physicsskeleton.h
++++ b/source/sk8/code/physics/skeleton/physicsskeleton.h
+@@ -141,7 +141,7 @@
+         }
+     };
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     const ProcessedPhysIn *mProcessedPhysIn;
+     Attrib::Gen::animation mAnimAttribs;
+     Attrib::Gen::physics_animation mPhysicsAnimAttribs;
+diff --git a/source/sk8/code/physics/skeleton/physicsskeletonbody.h b/source/sk8/code/physics/skeleton/physicsskeletonbody.h
+--- a/source/sk8/code/physics/skeleton/physicsskeletonbody.h
++++ b/source/sk8/code/physics/skeleton/physicsskeletonbody.h
+@@ -91,7 +91,7 @@
+         NUM_HAT_HEAD_VOLUMES = 2,
+     };
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     Attrib::Gen::physics_skeleton mAttribs;
+     Attrib::Gen::physics_skeleton_bones mBoneAttribs;
+     Attrib::Gen::physics_skeleton_drives mDriveAttribs;
+diff --git a/source/sk8/code/physics/skeleton/physicsskeletoncollision.cpp b/source/sk8/code/physics/skeleton/physicsskeletoncollision.cpp
+--- a/source/sk8/code/physics/skeleton/physicsskeletoncollision.cpp
++++ b/source/sk8/code/physics/skeleton/physicsskeletoncollision.cpp
+@@ -198,7 +198,7 @@
+             // While riding, contacts with the ground under the board are not collisions.
+             bool isGroundPlane = false;
+             if (!isDangerZone)
+-                isGroundPlane = CalculateIsGroundPlane(contactInfo, groundPos, groundNormal);
++                isGroundPlane = SK8_MOD_offboard(::Mods::OffBoard::SkelCollisionWalking() ? ::Mods::OffBoard::IsGroundPlaneOffBoard(contactInfo.pos, groundPos, groundNormal) :) CalculateIsGroundPlane(contactInfo, groundPos, groundNormal);  // MOD(offboard) H23
+ 
+             if (isGroundPlane)
+             {
+@@ -275,7 +275,7 @@
+             // The part's velocity along the skateboard's direction of travel, no faster than the skateboard.
+             rw::math::vpu::Vector3 partVel = mSkeletonState.GetPartVelocity(bone);
+             partVel = skateboardVelDir * rw::math::vpu::Dot(partVel, skateboardVelDir);
+-            partVel = PhysicsUtility::ClampVectorWithinMaxLength(partVel, skateboardSpeed);
++            partVel = SK8_MOD_offboard(::Mods::OffBoard::SkelCollisionOffBoardAny() ? ::Mods::OffBoard::SkelCollisionPartVelocity() :) PhysicsUtility::ClampVectorWithinMaxLength(partVel, skateboardSpeed);  // MOD(offboard) H24
+ 
+             const rw::math::vpu::Vector3 relativeVelocity = otherBody->GetVelocity() - partVel;
+             float normalSpeed = rw::math::vpu::Abs(rw::math::vpu::Dot(relativeVelocity, contactInfo.normal));
+diff --git a/source/sk8/code/physics/skeleton/physicsskeletondrives.h b/source/sk8/code/physics/skeleton/physicsskeletondrives.h
+--- a/source/sk8/code/physics/skeleton/physicsskeletondrives.h
++++ b/source/sk8/code/physics/skeleton/physicsskeletondrives.h
+@@ -58,6 +58,7 @@
+     rw::physics::AssemblyDefinition *mHooksAssemblyDefinition;
+     BoneDrives mBoneDrives[24];
+     bool mIKActive[24];
++SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the off-board drive update (no members added)
+ public:
+     SkeletonDrives(Sk8::Entity *owner, SkeletonData &skeletonData, SkeletonBody *skeletonBody);
+ 
+diff --git a/source/sk8/code/physics/states/iphysicsstate.cpp b/source/sk8/code/physics/states/iphysicsstate.cpp
+--- a/source/sk8/code/physics/states/iphysicsstate.cpp
++++ b/source/sk8/code/physics/states/iphysicsstate.cpp
+@@ -55,7 +55,7 @@
+ // 0x82DBDE60
+ #line 56
+ ePhysicsCategory PhysicsState::GetPhysicsCategory(const ePhysicsState state)
+-{
++{ SK8_MOD_offboard(if (Mods::OffBoard::IsModState(state)) return static_cast<ePhysicsCategory>(Mods::OffBoard::kCategory);)  // MOD(offboard):
+     // Each category starts at its own hundred of state numbers (ePhysicsCategory).
+     XCORE_ASSERT((state > PHYSICS_STATE_INVALID - 1) && (state < PHYSICS_STATE_UPPER_LIMIT));
+ 
+diff --git a/source/sk8/code/physics/states/knownair.cpp b/source/sk8/code/physics/states/knownair.cpp
+--- a/source/sk8/code/physics/states/knownair.cpp
++++ b/source/sk8/code/physics/states/knownair.cpp
+@@ -30,6 +30,7 @@
+ #include "scaffold/util/singletonholder.h"
+ #include "util/globalattributecollection.h"
+ 
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { bool AirKnownAirUpdate(Sk8::Physics::ProcessedPhysIn *ppi); bool KnownAirMountFollow(const Sk8::Physics::ProcessedPhysIn *ppi, Sk8::Physics::TrajectorySelector *selector, int trajIndex, const rw::math::vpu::Vector3 &trajectoryError, float timeInState, float blendAwayTime); } })  // MOD(offboard) H39
+ 
+ /// Attribute collection key of the default physics collections.
+ #define PHYSICS_COLLECTION_DEFAULT 0xD7EDBD362D7D2152ull
+@@ -272,6 +273,7 @@
+ 
+     GetReckoning()->UpdateAirStates(mLandingNormal, alignBlend, bodySpinSpeed, bodyFlipSpeed);
+     UpdateTrajectoryFollow();
++    SK8_MOD_offboard(if (!::Mods::OffBoard::AirKnownAirUpdate(GetProcessedPhysIn())))  // MOD(offboard) H39
+     GetSkeleton()->UpdateAnimatedSkateboard(GetProcessedPhysIn(), false);
+ 
+     if (mTimeInState < 0.06f)
+@@ -475,6 +477,7 @@
+         }
+     }
+ 
++    SK8_MOD_offboard(if (::Mods::OffBoard::KnownAirMountFollow(GetProcessedPhysIn(), GetTrajectorySelector(), mTrajIndex, mTrajectoryError, mTimeInState, blendAwayTime)) return;)  // MOD(offboard) H39
+     const rw::math::vpu::Vector3 comToDeckWorld = GetSkeleton()->GetCOMToDeckWorld();
+     const float errorBlend = rw::math::fpu::Clamp((blendAwayTime - mTimeInState) / blendAwayTime, 0.0f, 1.0f);
+     const rw::math::vpu::Vector3 boardPos = mTrajectoryError * errorBlend + GetTrajectorySelector()->GetBoardPos(mTrajIndex, deckPos, comToDeckWorld, GetSkeleton()->GetCentreOfMass(), GetReckoning()->GetTransformNoFlip());
+diff --git a/source/sk8/code/physics/states/physicsair.cpp b/source/sk8/code/physics/states/physicsair.cpp
+--- a/source/sk8/code/physics/states/physicsair.cpp
++++ b/source/sk8/code/physics/states/physicsair.cpp
+@@ -23,6 +23,7 @@
+ #include "scaffold/util/singletonholder.h"
+ #include "util/globalattributecollection.h"
+ 
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { bool AirKnownAirUpdate(Sk8::Physics::ProcessedPhysIn *ppi); bool AirMountLaunchInfo(const Sk8::Physics::ProcessedPhysIn *ppi, Sk8::Physics::TrajectoryLaunchInfo &launchInfo); } })  // MOD(offboard) H36 / H37
+ 
+ /// Attribute collection key of the default physics collections.
+ #define PHYSICS_COLLECTION_DEFAULT 0xD7EDBD362D7D2152ull
+@@ -95,6 +96,7 @@
+     {
+         launchInfo.startVel = CalcVelFromJump(framesSinceJump);
+     }
++    SK8_MOD_offboard(else if (::Mods::OffBoard::AirMountLaunchInfo(GetProcessedPhysIn(), launchInfo)) {})  // MOD(offboard) H37
+     else if (mCameFromKnownAir)
+     {
+         rw::math::vpu::Vector3 rawComVel = GetProcessedPhysIn()->mCentreOfMassVelocity;
+@@ -172,6 +174,7 @@
+         AddCOMCorrection();
+     }
+ 
++    SK8_MOD_offboard(if (!::Mods::OffBoard::AirKnownAirUpdate(GetProcessedPhysIn())))  // MOD(offboard) H36
+     GetSkeleton()->UpdateAnimatedSkateboard(GetProcessedPhysIn(), false);
+     UpdateSkateboard();
+ 
+diff --git a/source/sk8/code/physics/systems/physicstrajectoryselector.cpp b/source/sk8/code/physics/systems/physicstrajectoryselector.cpp
+--- a/source/sk8/code/physics/systems/physicstrajectoryselector.cpp
++++ b/source/sk8/code/physics/systems/physicstrajectoryselector.cpp
+@@ -27,6 +27,7 @@
+ #include "util/globalattributecollection.h"
+ 
+ #include <xboxmath.h>
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { void MountTrajectoryStart(const Sk8::Physics::ProcessedPhysIn *ppi, const Sk8::Physics::TrajectoryLaunchInfo &launchInfo, rw::math::vpu::Vector3 &startTrajectoryPos, rw::math::vpu::Vector3 &startBoardPos); } })  // MOD(offboard) H38
+ 
+ typedef SingletonHolder<Sk8::Debug::DebugOverlay, DynamicMemorySingletonTypeTraits<Sk8::Debug::DebugOverlay> > TheDebugOverlay;
+ typedef SingletonHolder<Sk8::GlobalAttributeCollection, DynamicMemorySingletonTypeTraits<Sk8::GlobalAttributeCollection> > TheGlobalAttributeCollection;
+@@ -436,6 +437,7 @@
+ 
+     const float dist = (1.0f - useCOMFraction) * groundDist + comDist * useCOMFraction;
+     mStartTrajectoryPos = mLaunchInfo.comPos - mLaunchInfo.reckoningOrient.yAxis * dist;
++    SK8_MOD_offboard(::Mods::OffBoard::MountTrajectoryStart(mProcessedPhysIn, mLaunchInfo, mStartTrajectoryPos, mStartBoardPos);)  // MOD(offboard) H38
+ 
+ 
+ 
+diff --git a/source/sk8/code/physics/systems/physicswipeout.h b/source/sk8/code/physics/systems/physicswipeout.h
+--- a/source/sk8/code/physics/systems/physicswipeout.h
++++ b/source/sk8/code/physics/systems/physicswipeout.h
+@@ -64,7 +64,7 @@
+         kNumWipeoutTypes = 23,
+     };
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     TrajectorySelector *mTrajectorySelector;
+     Skateboard *mSkateboard;
+     Skeleton *mSkeleton;
+diff --git a/source/sk8/code/physics/systems/statechanger.cpp b/source/sk8/code/physics/systems/statechanger.cpp
+--- a/source/sk8/code/physics/systems/statechanger.cpp
++++ b/source/sk8/code/physics/systems/statechanger.cpp
+@@ -578,10 +578,12 @@
+ 
+     default:
+         {
++            SK8_MOD_offboard(if (Mods::OffBoard::IsModState(currentState)) { newState = static_cast<ePhysicsState>(Mods::OffBoard::SuggestFromModState(*this, currentState)); break; })  // MOD(offboard):
+             XCORE_ASSERT(0);   // unknown physics state
+         }
+         break;
+     }
++    SK8_MOD_offboard(newState = static_cast<ePhysicsState>(Mods::OffBoard::FilterSuggestedState(*this, currentState, newState));)  // MOD(offboard): dismounts
+     return newState;
+ }
+ 
+diff --git a/source/sk8/code/physics/systems/statechanger.h b/source/sk8/code/physics/systems/statechanger.h
+--- a/source/sk8/code/physics/systems/statechanger.h
++++ b/source/sk8/code/physics/systems/statechanger.h
+@@ -53,7 +53,7 @@
+ 
+     void TeleportReset();
+ 
+-private:
++private: SK8_MOD_offboard(friend struct ::Mods::OffBoard::Access;)  // MOD(offboard): private access for the mod (no members added)
+     ePhysicsState CheckForGrind() const;
+ 
+     bool ConditionIsInAir(bool somethingInContact) const;
+diff --git a/source/sk8/code/sim/Sim.cpp b/source/sk8/code/sim/Sim.cpp
+--- a/source/sk8/code/sim/Sim.cpp
++++ b/source/sk8/code/sim/Sim.cpp
+@@ -288,7 +288,7 @@
+             playbackData->SetAnimCommandSystem(acs);
+             playbackData->SetSkeleton(skel);
+             playbackData->SetFetchSys(fSys);
+-            playbackData->GetDBList().push_back(animDB);
++            playbackData->GetDBList().push_back(animDB); SK8_MOD_offboard(Mods::OffBoard::AddSkaterAnimDatabases(*playbackData);)  // MOD(offboard): SkaterOffBoardDB after animationDB
+         }
+     }
+ 
+@@ -310,7 +310,7 @@
+         params.SetSQTMatrixMaximums(1, 1, kPosesMaxTotalSQTCommands, 1, 1);
+         params.SetSQTMatrixAverages(1.0f, 1.0f, 25.0f, 1.0f, 1.0f);
+         params.MaxNBlendCommandsPerAnimEntity = kPosesMaxNBlendCommands;
+-        params.MaxRegisteredSQTBuffers = static_cast<unsigned int>(static_cast<const Anim::AnimationData *>(animDB->GetClipByName(Anim::Name("Poses"))->GetData())->GetNbFrames());
++        params.MaxRegisteredSQTBuffers = static_cast<unsigned int>(static_cast<const Anim::AnimationData *>(animDB->GetClipByName(Anim::Name("Poses"))->GetData())->GetNbFrames()) SK8_MOD_offboard(+ Mods::OffBoard::ExtraHandPoses(0));  // MOD(offboard) H54: room for the mod's hand poses
+         params.mode = AnimCmdSys::CMDBUFFER;
+         params.fetchmode = AnimCmdSys::FETCHFRAME;
+         params.category = AnimCmdSys::JOB_CATEGORY_0;
+@@ -349,6 +349,7 @@
+             acs->Sync();
+             acs->RegisterFixedSQT(poseSQTs);
+         }
++        SK8_MOD_offboard(Mods::OffBoard::RegisterHandPoses(0, *playbackData, &mHandsFaceTree);)  // MOD(offboard) H54: Skate 3's hand poses past Skate 1's (pose ids 45..)
+     }
+ 
+     // The right hand, as the left one.
+@@ -364,7 +365,7 @@
+         params.SetSQTMatrixMaximums(1, 1, kPosesMaxTotalSQTCommands, 1, 1);
+         params.SetSQTMatrixAverages(1.0f, 1.0f, 25.0f, 1.0f, 1.0f);
+         params.MaxNBlendCommandsPerAnimEntity = kPosesMaxNBlendCommands;
+-        params.MaxRegisteredSQTBuffers = static_cast<unsigned int>(static_cast<const Anim::AnimationData *>(animDB->GetClipByName(Anim::Name("Poses"))->GetData())->GetNbFrames());
++        params.MaxRegisteredSQTBuffers = static_cast<unsigned int>(static_cast<const Anim::AnimationData *>(animDB->GetClipByName(Anim::Name("Poses"))->GetData())->GetNbFrames()) SK8_MOD_offboard(+ Mods::OffBoard::ExtraHandPoses(1));  // MOD(offboard) H54: room for the mod's hand poses
+         params.mode = AnimCmdSys::CMDBUFFER;
+         params.fetchmode = AnimCmdSys::FETCHFRAME;
+         params.category = AnimCmdSys::JOB_CATEGORY_0;
+@@ -403,6 +404,7 @@
+             acs->Sync();
+             acs->RegisterFixedSQT(poseSQTs);
+         }
++        SK8_MOD_offboard(Mods::OffBoard::RegisterHandPoses(1, *playbackData, &mHandsFaceTree);)  // MOD(offboard) H54: Skate 3's hand poses past Skate 1's (pose ids 45..)
+     }
+ 
+     // The face, as the hands.
+diff --git a/source/sk8/code/ui/PlayerUI.cpp b/source/sk8/code/ui/PlayerUI.cpp
+--- a/source/sk8/code/ui/PlayerUI.cpp
++++ b/source/sk8/code/ui/PlayerUI.cpp
+@@ -187,6 +187,7 @@
+                 inputData.mCacheLine.Buttons[kXenonPad_B] = 1.0f;
+             }
+         }
++        SK8_MOD_offboard(Mods::OffBoard::PlayerStickInput(mPlayerIndex, inputData.mCacheLine);)  // MOD(offboard): stick in the skater frame off board
+         mProxy->DoCommand(Command(CommandID_GameInput_0 + mPlayerIndex, inputData));
+ 
+ #line 182
+@@ -232,7 +232,7 @@ void PlayerUI::UpdateSessionMarker()
+         bool isSet = false;
+         if (mSessionMarker->IsSetAllowed() && actor != NULL)
+         {
+-            if (mSessionMarker->SetSessionMarker(actor->CalcRespawnTransform(), actor->GetFootForwardWithFakie(), false))
++            if (mSessionMarker->SetSessionMarker(SK8_MOD_offboard(::Mods::OffBoard::SessionMarkerTransform(*actor) ? *::Mods::OffBoard::SessionMarkerTransform(*actor) :) actor->CalcRespawnTransform(), actor->GetFootForwardWithFakie(), false))  // MOD(offboard) H48: off board the skater's place
+             {
+                 isSet = true;
+                 cMsgSetMarker msg(mPlayerIndex);
+@@ -277,6 +277,7 @@ void PlayerUI::UpdateSessionMarker()
+                             mExtraFramesOfSnow = 3;
+                             notifyFE = true;
+ 
++                            SK8_MOD_offboard(::Mods::OffBoard::SessionMarkerUsed(*actor, teleportTransform);)  // MOD(offboard) H48: a marker set off board respawns off board
+                             SK8App->GetFlowMan().SendMessage(new (kMemCategory_System, "Flow::Teleport", 0) Flow::StateMessage_TeleportToPosition(teleportTransform, footForward));
+ 
+                             cMsgUseMarker msg(mPlayerIndex);
+diff --git a/source/sk8/code/physics/skateboard/physicsskateboardbody.cpp b/source/sk8/code/physics/skateboard/physicsskateboardbody.cpp
+--- a/source/sk8/code/physics/skateboard/physicsskateboardbody.cpp
++++ b/source/sk8/code/physics/skateboard/physicsskateboardbody.cpp
+@@ -670,6 +670,7 @@
+         {
+ #line 596
+             angularDrag = 0.0f;
++            SK8_MOD_offboard(angularDrag = ::Mods::OffBoard::FreeBoardWheelDrag(*mSkateboard, angularDrag);)  // MOD(offboard) H41
+             ++numWheelsInContact;
+ #line 599
+             rwASSERT(mostVerticalNormal >= 0);
+diff --git a/source/sk8/code/camera/controllers/game/FrameComposer.cpp b/source/sk8/code/camera/controllers/game/FrameComposer.cpp
+--- a/source/sk8/code/camera/controllers/game/FrameComposer.cpp
++++ b/source/sk8/code/camera/controllers/game/FrameComposer.cpp
+@@ -24,6 +24,7 @@
+ #include "scaffold/core/confman/consolevar.h"
+ #include "scaffold/core/math/math.h"
+ #include "scaffold/util/singletonholder.h"
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { rw::math::vpu::Vector3 OffBoardCameraDeckDelta(const Sk8::Physics::PhysOut *physOut); } })  // MOD(offboard) H42
+ 
+ typedef SingletonHolder<Sk8::Debug::DebugOverlay, DynamicMemorySingletonTypeTraits<Sk8::Debug::DebugOverlay> > TheDebugOverlay;
+ 
+@@ -94,7 +95,7 @@
+         const rw::math::vpu::Vector3 trajectoryPos = centreOfMass;
+         rw::math::vpu::Vector3 grindPos;
+ 
+-        rw::math::vpu::Vector3 boardPos = physOut->GetSkateboardReckoning()->GetDeckPosition();
++        rw::math::vpu::Vector3 boardPos = physOut->GetSkateboardReckoning()->GetDeckPosition()SK8_MOD_offboard( - ::Mods::OffBoard::OffBoardCameraDeckDelta(physOut));  // MOD(offboard) H42: off board the skater, not the board
+ 
+         if (!physOut->GetAir()->GetIsTrajValid())
+         {
+@@ -160,7 +161,7 @@
+         shot.GetFloatParameterValue(HeadWeight), shot.GetFloatParameterValue(HipsWeight),
+         shot.GetFloatParameterValue(GrindWeight), shot.GetFloatParameterValue(COMWeight),
+         shot.GetFloatParameterValue(BoardWeight), shot.GetFloatParameterValue(TrajectoryWeight),
+-        shot.GetFloatParameterValue(AnchorWeight));
++        shot.GetFloatParameterValue(AnchorWeight))SK8_MOD_offboard( + ::Mods::OffBoard::OffBoardCameraReferenceDelta(mActor, shot));  // MOD(offboard) H45: sk83 DampedCOM reference weight
+ 
+     rw::math::vpu::Quaternion rotation = technique->Apply(dT, shot, referencePt, cameraPos, 0.0f, aspectRatio, mirroring);
+     rotation = rw::math::vpu::Normalize(rotation);
+diff --git a/source/sk8/code/physics/states/grind_tipslide.cpp b/source/sk8/code/physics/states/grind_tipslide.cpp
+index 88c511f5..3375ccad 100644
+--- a/source/sk8/code/physics/states/grind_tipslide.cpp
++++ b/source/sk8/code/physics/states/grind_tipslide.cpp
+@@ -11,6 +11,7 @@
+ #include "physics/skateboard/physicsskateboard.h"
+ #include "rw/math/vpu/detail/quaternion_operation_inline.h"
+ #include "scaffold/core/confman/consolevar.h"
++SK8_MOD_offboard(namespace Mods { namespace OffBoard { bool TipslideDropIn(Sk8::Physics::ProcessedPhysIn &ppi, Sk8::Physics::Skateboard &skateboard, const rw::math::vpu::Vector3 &grindSkew); } })  // MOD(offboard) H46
+ 
+ namespace Sk8 {
+ namespace Physics {
+@@ -51,6 +52,7 @@ void PhysState_Grind_Tipslide::Update_Contact()
+ // 0x82DC2428
+ void PhysState_Grind_Tipslide::Update_InvoluntaryExit()
+ {
++    SK8_MOD_offboard(if (!::Mods::OffBoard::TipslideDropIn(*GetProcessedPhysIn(), *GetSkateboard(), mGrindSkew)))  // MOD(offboard) H46: retail drop-in push after an off-board drop-in (0x82D420A0)
+     ApplyExitNudge(kTipslideExitNudgeForce, kTipslideExitNudgeSpeed, false, true);
+     ClearWheelSpin();
+ }
+diff --git a/source/sk8/code/ui/SessionMarker.cpp b/source/sk8/code/ui/SessionMarker.cpp
+--- a/source/sk8/code/ui/SessionMarker.cpp
++++ b/source/sk8/code/ui/SessionMarker.cpp
+@@ -123,6 +123,7 @@ bool SessionMarker::SetSessionMarker(const rw::math::vpu::Matrix44Affine &marker
+         mSessionMarker = marker;
+         mFootForward = footForward;
+         mValid = true;
++        SK8_MOD_offboard(::Mods::OffBoard::SessionMarkerStored(marker);)  // MOD(offboard) H47: on / off board with the marker
+         return true;
+     }
+ 
+@@ -162,6 +163,7 @@ bool SessionMarker::VerifySkatingSessionMarkerRules(const Actor *local) const
+ {
+     bool ok = false;
+     const Physics::PhysOut *physOut = local->GetPhysOut();
++    SK8_MOD_offboard(const int obRule = ::Mods::OffBoard::SessionMarkerRule(physOut, false); if (obRule >= 0) return obRule != 0;)  // MOD(offboard) H47: retail off-board set rule (0x8289B928)
+     if (GetPhysOutVar(physOut, State, PhysicsStateCategory) == Physics::PHYSICS_CATEGORY_GROUND && GetPhysOutVar(physOut, Collision, NumWheelsInContact) >= kMinWheelsInContact)
+     {
+         ok = true;
+@@ -178,6 +180,7 @@ bool SessionMarker::VerifySkatingSessionMarkerRulesToUse(const Actor *local) con
+ {
+     bool ok = false;
+     const Physics::PhysOut *physOut = local->GetPhysOut();
++    SK8_MOD_offboard(const int obRule = ::Mods::OffBoard::SessionMarkerRule(physOut, true); if (obRule >= 0) return obRule != 0;)  // MOD(offboard) H47: retail off-board use rule (0x828977A8)
+     const bool grounded = GetPhysOutVar(physOut, State, PhysicsStateCategory) == Physics::PHYSICS_CATEGORY_GROUND && GetPhysOutVar(physOut, Collision, NumWheelsInContact) >= kMinWheelsInContact;
+     const bool canLeaveWipeout = GetPhysOutVar(physOut, State, IsWipingOut) && GetPhysOutVar(physOut, State, CanLeaveWipeout);
+     if (grounded || canLeaveWipeout)
+diff --git a/source/sk8/code/physics/states/teleporting.cpp b/source/sk8/code/physics/states/teleporting.cpp
+--- a/source/sk8/code/physics/states/teleporting.cpp
++++ b/source/sk8/code/physics/states/teleporting.cpp
+@@ -121,6 +121,7 @@ void PhysState_Teleporting::FillPhysOut(PhysOut *physOut_outArg) const
+     {
+         physOut_outArg->GetState()->SetIsTeleportFinished(true);
+         physOut_outArg->GetState()->SetTeleportExitState(PHYSICS_STATE_PHYSICS_GROUND);
++        SK8_MOD_offboard(::Mods::OffBoard::TeleportExitOffBoard(GetProcessedPhysIn(), mResetTransform);)  // MOD(offboard) H49: retail 0x82D43280 exit 500 for an off-board marker (the spawn dismount, glue/session_marker.cpp)
+         physOut_outArg->GetSkateboardMotion()->SetDidTeleport(true);
+         physOut_outArg->GetSkateboardMotion()->SetTeleportTransform(mResetTransform);
+     }
+diff --git a/source/sk8/code/state/content/MotionGraphBehaviours.cpp b/source/sk8/code/state/content/MotionGraphBehaviours.cpp
+--- a/source/sk8/code/state/content/MotionGraphBehaviours.cpp
++++ b/source/sk8/code/state/content/MotionGraphBehaviours.cpp
+@@ -504,9 +504,10 @@
+             rightChannel = true;
+         }
+         const Skater::GrabState &grabState = skaterMotionGraph->GetGrabStateReadOnly();
+-        const bool bothFree = !grabState.mFsHandBusy && !grabState.mBsHandBusy && !leftChannel && !rightChannel;
+-        const bool leftFree = !grabState.mFsHandBusy && !leftChannel;
+-        const bool rightFree = !grabState.mBsHandBusy && !rightChannel;
++        SK8_MOD_offboard(const int obBoardHands = ::Mods::OffBoard::GestureBoardHands(entity);)  // MOD(offboard) H55: off board the hand carrying the board is busy
++        const bool bothFree = !grabState.mFsHandBusy && !grabState.mBsHandBusy SK8_MOD_offboard(&& !obBoardHands) && !leftChannel && !rightChannel;  // MOD(offboard) H55
++        const bool leftFree = !grabState.mFsHandBusy SK8_MOD_offboard(&& !(obBoardHands & 2)) && !leftChannel;  // MOD(offboard) H55
++        const bool rightFree = !grabState.mBsHandBusy SK8_MOD_offboard(&& !(obBoardHands & 1)) && !rightChannel;  // MOD(offboard) H55
+         if (hasGesture)
+         {
+             Anim::tChannelParams channelParams;
+diff --git a/source/sk8/code/anim/animtree/channelblend.cpp b/source/sk8/code/anim/animtree/channelblend.cpp
+--- a/source/sk8/code/anim/animtree/channelblend.cpp
++++ b/source/sk8/code/anim/animtree/channelblend.cpp
+@@ -121,6 +121,7 @@ void ChannelBlend::EvalBlendPose(BlendPoseBuffer &buffer)
+         // The channel animation evaluates into a buffer of the other type, then gets blended into buffer.
+         BlendPoseBuffer channelBuffer(buffer.GetAlternateBufferType());
+         mChannelAnim->EvalBlendPose(channelBuffer);
++        SK8_MOD_offboard(if (!::Mods::OffBoard::GestureBlendPose(this, buffer, channelBuffer, mBlendCoef)))  // MOD(offboard) H57: guards the next line: a carried board keeps its grip through a gesture
+         buffer.Blend(channelBuffer, mBlendCoef);
+     }
+ }

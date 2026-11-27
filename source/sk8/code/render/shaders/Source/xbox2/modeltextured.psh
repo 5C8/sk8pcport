@@ -1,0 +1,22 @@
+sampler diffuse0;
+
+#include "common_defines.h"
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif //SHADOWMAP
+
+                                   
+float4 main( VS_OUT_UV In ) : COLOR               
+{                      
+#ifdef SHADOWMAP	
+	half shadow = 0;
+	    ShadowJitter4_PS(	float4(0,0,0,1), 1, shadow ); // NO VPOS - JW
+
+	
+        half4 outcol = (ambient_color + tex2D( diffuse0, In.UV ))*MakeShadowColor(shadow);
+#else
+		half4 outcol = (ambient_color + tex2D( diffuse0, In.UV ));
+#endif
+
+    return PS_Fog_Bloom_Tone(outcol, In.Fog);
+}                                             

@@ -1,0 +1,62 @@
+#include "character_defines.h"
+
+sampler diffuse;
+sampler normal;
+
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{
+half LOD;
+	half2 uvxy = In.UV.xy;
+	asm {
+        getCompTexLOD2D LOD.x, uvxy, normal, AnisoFilter=max16to1
+	};
+	half4	cDiffuse  = tex2Dlod( diffuse,  half4(In.UV.xy, 0, LOD.x-mipmap_control.x) );
+	half3	cNormal   = tex2Dlod( normal,   half4(In.UV.xy, 0, LOD.x-mipmap_control.x) );
+	
+
+	half3x3 matTBN_transpose = half3x3(In.vTangent, In.vBinormal, In.vNormal);
+	half3	vNormal		= normalize( 2.0f * cNormal - 1.0f );
+	half3 wNormal = normalize(mul(vNormal, matTBN_transpose));
+	half4 ir = CalculateIrradiance(half4(wNormal, 1.0), irradiance) * cDiffuse;
+	ir.w = 1;
+	half3  vViewDir = normalize(vViewPos - In.vPos);
+	
+	GetLightConstants(DoSunLighting(half4(In.vPos,1)));	
+	
+	half	fNdotKL = max(0, dot(wNormal, key_light_direction));
+	half4	d_key_light = fNdotKL * key_light_color * light_intensities.x;
+	
+	half	fNdotSL = max(0, dot(wNormal, sec_light_direction));
+	half4	d_sec_light = fNdotSL * sec_light_color * light_intensities.y;
+	  
+	half4	fill_light = GetFillLight(wNormal);
+	half4	rim_light = GetRimLight(wNormal, vViewDir, vLightDir);
+#ifdef SHADOWMAP
+	half shadow;
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels.y   * diffuse_tint * diffuse_tint.w //diffuse
+			)*MakeShadowColor(shadow);
+	outcol.w = cDiffuse.w;
+#else
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels.y   * diffuse_tint * diffuse_tint.w //diffuse
+			);
+	outcol.w = cDiffuse.w;
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0,0,0, 1), half4(0,0,0, 1), half4(cNormal, 1), half4(0,0,0, 1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 
+#endif
+    outcol.a = ghostfactor.x;
+    return PS_Fog_Tone(outcol, In.Fog);
+}                                             

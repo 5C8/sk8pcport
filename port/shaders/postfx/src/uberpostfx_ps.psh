@@ -1,0 +1,102 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array uberPostFX_PS (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+// Checked against the microcode on the GPU: port/shaders/tools/postfx_gpu.py (docs/postfx_verification.md).
+//
+// The last post-FX pass (PostFX::ApplyUber): fish-eye warp, depth of field blend, vignette, colour cube, grunge
+// vignette, noise / film grain and the final colour matrix (tints, contrast, brightness, screen fade, front end
+// brightness: PostFX::SetFinalMatrix).
+//   screen_texture  s0  the visual FX result (main2): rgb = graded scene, a = depth of field / motion blur weight
+//   dof_texture     s1  the half size depth of field / motion blur buffer
+//   grunge_texture  s2  CoreX_Grunge (or a black texture)
+//   Noise_texture   s3  64x64 random A8R8G8B8
+//   tint_texture    s4  the district colour cube, 32x32x32 A8R8G8B8 volume
+
+float4 g_adjust_hv_ratio;               // xy: aspect of the warp
+float4 g_warp_vignette_power;           // x: warp power, y: vignette power (both halved by the game)
+float4 g_hv_upscaler;                   // xy: scale of the warped coordinate (halved)
+float4 g_vignette_multiplier;           // x
+float4 g_hv_warp_multiplier;            // xy
+float4 g_GrungeVignette_Radius_Feather; // x: radius, y: 1 / feather width
+float4 g_GrungeVignette_Center;         // xy
+float4 g_bTint;                         // x > 0: colour cube on
+float4 g_NoiseOffset1;                  // xy: scroll
+float4 g_NoiseModulate1;                // rgb: noise colour
+float4 g_NoiseBrightness1;              // rgb: base brightness
+float4 g_NoiseScale1;                   // xy: noise texture repeats over the screen
+float4 g_NoiseDotP1;                    // channel weights: the scroll phase fades through r, g, b, a
+float4 g_FinalMatrixR;                  // final colour matrix rows (rgb weights, w = offset)
+float4 g_FinalMatrixG;
+float4 g_FinalMatrixB;
+sampler screen_texture;
+sampler dof_texture;
+sampler grunge_texture;
+sampler Noise_texture;
+sampler tint_texture;
+
+// |p|^(2 * power) as the console computes it, exp2(log2(r2) * power) with 0 * -inf = 0 at the exact screen centre,
+// without an infinity in the arithmetic (a Vulkan driver may assume none).
+float RadiusPow(float r2, float power) { return r2 > 0.0 ? exp2(log2(r2) * power) : (power == 0.0 ? 1.0 : (power > 0.0 ? 0.0 : 3.402823466e+38)); }
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    // PC (docs/postfx_verification.md 7): the screen's aspect against the console's 16:9, k = 1 exactly at 16:9, where
+    // every PC factor below is 1 and the program computes what the microcode does.
+    float tw, th;
+    screen_texture_t.GetDimensions(tw, th);
+    float k = (tw * 9.0) / (th * 16.0);
+    // Round shapes (vignette, grunge vignette): the console's shape in screen pixels (its ellipse of 16:9 proportions,
+    // not stretched to the screen), scaled so that it meets the screen's corners where the console's meets its corners:
+    // the corners are as dark as on the console and nothing is darker. Wider than 16:9: lighter top and bottom, a bit
+    // darker sides than the shape stretched across the screen; narrower (portrait): darker top and bottom.
+    float2 shape = float2(k, 1.0) * (k != 1.0 ? sqrt(2.0 / (k * k + 1.0)) : 1.0);
+    // Pictures (grunge texture) cover the screen: 16:9 scaled to the screen's width on a wider screen (top and bottom
+    // cropped), to its height on a narrower one (sides cropped); never stretched.
+    float2 cover = k >= 1.0 ? float2(1.0, 1.0 / k) : float2(k, 1.0);
+
+    // Fish-eye: radial warp of the coordinate the screen is read at; the vignette uses the same radius (PC: the radius
+    // of the shape above, corners matched with the warp ratios; the warp stays a warp of the picture's coordinates).
+    float2 p = (uv - 0.5) * g_adjust_hv_ratio.xy;
+    float r2 = abs(dot(p, p));
+    float rv2 = r2;
+    if (k != 1.0)
+    {
+        float2 a2 = g_adjust_hv_ratio.xy * g_adjust_hv_ratio.xy;
+        float corner = k * k * a2.x + a2.y;
+        float2 pv = p * float2(k, 1.0);
+        rv2 = abs(dot(pv, pv)) * (corner > 0.0 ? (a2.x + a2.y) / corner : 1.0);
+    }
+    float warp = RadiusPow(r2, g_warp_vignette_power.x);
+    float vignette = 1.0 - RadiusPow(rv2, g_warp_vignette_power.y) * g_vignette_multiplier.x;
+    p = p * (warp * g_hv_warp_multiplier.xy) + p;
+    float2 wuv = p * g_hv_upscaler.xy + 0.5;
+
+    float2 guv = k != 1.0 ? (p * g_hv_upscaler.xy) * cover + 0.5 : wuv;
+    float3 grunge = tex2D(grunge_texture, guv).rgb;
+    float3 dof = tex2D(dof_texture, wuv).rgb;
+    float4 scene = tex2D(screen_texture, wuv);
+
+    // Grunge vignette weight: distance from the vignette centre (in 2 * uv units) past the radius.
+    float2 q = (uv - g_GrungeVignette_Center.xy) * shape;
+    q = q + q;
+    float grungeWeight = saturate((sqrt(abs(dot(q, q))) - g_GrungeVignette_Radius_Feather.x) * g_GrungeVignette_Radius_Feather.y);
+
+    // Depth of field / motion blur: towards the blurred buffer by the weight visual FX left in alpha.
+    float3 c = (dof - scene.rgb) * scene.a + scene.rgb;
+    c = c * vignette;
+
+    // District colour cube: the cube's axes are (g, 1 - r, b).
+    if (g_bTint.x > 0.0)
+        c = tex3D(tint_texture, float3(c.g, 1.0 - c.r, c.b)).rgb;
+
+    // Film grain: one channel of the noise texture (crossfading through the four with the scroll phase).
+    // PC: the noise repeats across the screen's width k times as often as across a 16:9 one (square grain).
+    float4 n = tex2D(Noise_texture, uv * (g_NoiseScale1.xy * float2(k, 1.0)) + g_NoiseOffset1.xy);
+    float noise = dot(n.wzxy, g_NoiseDotP1.wzxy);
+    float3 grain = noise * g_NoiseModulate1.rgb + g_NoiseBrightness1.rgb;
+
+    c = (1.0 - saturate(grungeWeight * grunge)) * c;
+    c = c * grain;
+
+    float4 c1 = float4(c, 1.0);
+    return float4(dot(g_FinalMatrixR.zxyw, c1.zxyw), dot(g_FinalMatrixG.zxyw, c1.zxyw), dot(g_FinalMatrixB.zxyw, c1.zxyw), 1.0);
+}

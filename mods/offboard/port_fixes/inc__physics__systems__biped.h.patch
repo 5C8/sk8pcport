@@ -1,0 +1,42 @@
+--- a/inc/physics/systems/biped.h
++++ b/inc/physics/systems/biped.h
+@@ -71,6 +71,12 @@
+     SK3_F(bool) mFootTargetValid;                                // +0x130
+     SK3_F(rw::math::vpu::Vector3) mFootTargetPos;                // +0x140
+     SK3_F(rw::math::vpu::Vector3) mFootTargetDir;                // +0x150
++    // RETAIL (Skate 3 TU default.xex; retail BipedInput offsets): written by PhysState_Biped_Ground::PreUpdate 0x82D30D30
++    SK3_F(rw::math::vpu::Vector3) mWorldStick;                   // retail +256: world-space stick (0 in the direct mode)
++    SK3_F(bool) mFirstFrames;                                    // retail +318: the first 20 frames after a state change
++    SK3_F(bool) mOnEdge;                                         // retail +353: walking on an edge / curb (edge classifier 0x82D31620, session 26)
++    SK3_F(bool) mDirectInput;                                    // retail +432: PPI word 0 bit 28 direct steering (never set by the mod)
++    SK3_F(rw::math::vpu::Vector3) mPredictedCOM;                 // retail +272: COM + COM velocity / 60 (the proxy centre's horizontal target, 0x82D80548)
+ 
+     // 0x8300BD48 (sk83_na_m)
+     // STATUS: draft
+@@ -113,6 +119,7 @@
+     SK3_F(rw::math::vpu::Matrix44Affine) mTransform;             // +0x00
+     SK3_F(rw::math::vpu::Vector3) mVelocity;                     // +0x40
+     SK3_F(const ProcessedPhysIn *) mProcessedPhysIn;             // +0x50
++    SK3_F(rw::math::vpu::Vector3) mProxyCentre;                  // RETAIL +80: the skeleton's last proxy position (Biped_Ground Enter: skeleton +0x3E00)
+ };
+ SK3_CHECK_OFFSET(BipedEnterParams, mProcessedPhysIn, 0x50);
+ 
+@@ -144,6 +151,7 @@
+     void SetFootTarget(const BipedInput &input);                 // 0x8305C7D0
+     void UpdateDisplayTransform(const rw::math::vpu::Vector3 &displacement);   // 0x8305C608
+     void UpdateProxyTransform();                                 // 0x83069D10
++    void UpdateProxyCentre(const BipedInput &input);             // RETAIL 0x82D80548 (sk83: inline in Update)
+     void UpdateFall();                                           // 0x830712E8
+     void UpdateCadence(const BipedInput &input);                 // 0x83069F00
+ 
+@@ -207,6 +215,10 @@
+     PointNegGraphData8 mMaxTurnChangeFromSpeed;                   // +0x47C
+     PointNegGraphData16 mWalkSpeedFromStick;                      // +0x4CC
+     PointNegGraphData16 mTurnScaleFromCadence;                    // +0x55C
++    // RETAIL (Skate 3 TU default.xex 0x82D7E840 UpdateProxyUp): the acceleration lean is its own vector (retail +464,
++    // smoothed 0.95) and the proxy transform is built from mProxyUp + the lean (retail +448); mProxyUp has no lean.
++    SK3_F(rw::math::vpu::Vector3) mProxyLean;                    // retail +464
++    SK3_F(rw::math::vpu::Vector3) mProxyUpLeaned;                // retail +448
+ };
+ SK3_CHECK_OFFSET(Biped, mProxyTransform, 0x080);
+ SK3_CHECK_OFFSET(Biped, mGroundVelocity, 0x100);

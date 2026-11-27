@@ -1,0 +1,42 @@
+--- a/src/game/audio/SFXObj/SFXObj_OffBoard.cpp
++++ b/src/game/audio/SFXObj/SFXObj_OffBoard.cpp
+@@ -28,6 +28,7 @@
+ ///   13 water splash volume, 14 water splash pitch, 15 water splash wet level.
+ 
+ #include "audio/SFXObj/SFXObj_OffBoard.h"
++#include "audio/ob_audio_glue.h"   // PORT-FIX: the mod's audio glue (FillPhysicsView)
+ 
+ #include "audio/sk83_audio_attribs.h"
+ #include "coreallocator/icoreallocator.h"
+@@ -272,7 +273,7 @@
+ void SFXObj_OffBoard::AttachController(SFXCTL *psfxctl)
+ {
+     if (psfxctl->GetSFX_ID() == 0)
+-        mpPhysicsCtrl = static_cast<SFXCTL_PlayerPhysics *>(psfxctl);
++        mpPhysicsCtrl = &mPhysicsView;   // PORT-FIX: the mod's record of the controller's off-board fields (SFXObj_OffBoard.h)
+ }
+ 
+ // 0x8261ACB8 (sk83_na_m) folded body (also SFXObj_Crowd::SetupSFX)
+@@ -282,6 +283,9 @@
+     SndBase::SetupSFX(StateBase);   // 0x82AB7118: m_pStateBase = StateBase
+     CSTATE_Base *stateBase = m_pStateBase;
+     mpPlayerState = static_cast<CSTATE_Player *>(stateBase);
++    // PORT-FIX: sk83 loads the footstep / foley banks with its audio system; the mod loads dataudio\offboard.big
++    // (abk + csi + bnk) on the first SetupSFX of this object (MOD_DESIGN 1.8).
++    ::Mods::OffBoard::Audio::EnsureBankLoaded();
+ }
+ 
+ // 0x826190D8 (sk83_na_m) folded body: a virtual call of Destroy
+@@ -306,6 +310,12 @@
+     SK3_NESTED_FRAME(0x82652FC8);
+     if (mpPlayerState == NULL || !mpPlayerState->IsAttached())
+         return;
++    // PORT-FIX: sk83's SFXCTL_PlayerPhysics::UpdateParams filled the controller from the skater's audio record
++    // before the SFX objects ran; the mod fills its record here (a neutral one -- not off the board, no foot down --
++    // when the mod is switched off or the skater is not one the mod knows).
++    if (mpPhysicsCtrl == NULL)
++        return;
++    ::Mods::OffBoard::Audio::FillPhysicsView(mpPlayerState->GetSkaterId(), mPhysicsView);
+ 
+     const bool isFootPlanting = mpPhysicsCtrl->mIsFootPlanting;
+     const bool isOffBoard = mpPhysicsCtrl->mIsOffBoard;

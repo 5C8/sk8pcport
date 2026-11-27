@@ -1,0 +1,45 @@
+#include "environment_defines.h"
+
+sampler diffuse;
+sampler diffuse2;
+//sampler lightmap;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+        
+                                     
+float4 main( VS_OUT_UV_LM_POS In ) : COLOR               
+{
+#ifdef SHADOWMAPNEW	
+	half shadow_inv_lerp = CSM_ShadowMap_PS(	float4(In.vPos,1), 1);	// NO VPOS
+	half4 cLightMap = GetShadowedLightMap(In.UV.zw, shadow_color.x, shadow_inv_lerp);
+#else
+	half4 cLightMap = GetLightMap( In.UV.zw );
+#endif	
+
+	half4 cDiffuse = GetDiffuseTexture( diffuse, In.UV.xy );
+	half4 cDiffuse2 = GetDiffuseTexture( diffuse2, In.UV.xy );
+	half4 vDiffuse = lerp(cDiffuse,cDiffuse2,cDiffuse2.w);
+	half4 vColor = vDiffuse * cLightMap;
+	vColor.w = 1;
+
+#if defined(SHADOWMAPOLD)
+	half shadow;
+
+    ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+
+		
+
+    half4 outcol = (ambient_color + vColor)*MakeShadowColor(shadow);
+#else	// SHADOWMAPOLD
+    half4 outcol = (ambient_color + vColor);
+#endif	// SHADOWMAPOLD
+
+#ifdef DEBUG
+	outcol = GetLightingValue(half4(1, 1, 1, 1.0), half4(0, 0, 0, 1), cLightMap, outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4(0, 0, 0, 1), outcol);
+#endif
+   return PS_Fog_Bloom_Tone(outcol, In.Fog);
+}                             

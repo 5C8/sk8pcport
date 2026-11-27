@@ -1,0 +1,69 @@
+file	lane	reason
+packages/JuiceConsole/1.7.6a/src/Error/juiceexceptionxenon.cpp	xenon	Xbox 360 branch of build/prebuilt/juiceconsole/1.7.6a/sk8-xbox2-na-opt-debug/build/source/bb_runtime.juiceconsole.cpp; the PC build compiles the twin in the other branch
+packages/PlasmaSDK/3.5.0.0/source/connection/xb360connection.cpp	xenon	Xbox 360 branch of packages/PlasmaSDK/3.5.0.0/build/plasmasdk/3.5.0.0/xenon-vc-dev-debug/build/source/bb_runtime.plasmasdk_connection.cpp; the PC build compiles the twin in the other branch
+packages/PlasmaSDK/3.5.0.0/source/connection/xb360connectionstates.cpp	xenon	Xbox 360 branch of packages/PlasmaSDK/3.5.0.0/build/plasmasdk/3.5.0.0/xenon-vc-dev-debug/build/source/bb_runtime.plasmasdk_connection.cpp; the PC build compiles the twin in the other branch
+packages/PlasmaSDK/3.5.0.0/source/threadsxb360.cpp	xenon	PC twin: source/threadswin.cpp
+packages/dirtysdk/5.4.1/core/source/dirtysock/xbox/dirtyaddrxbox.c	xenon	PC twin: dirtysock/pc/dirtyaddrpc.c
+packages/dirtysdk/5.4.1/core/source/dirtysock/xenon/dirtyerrxenon.c	xenon	PC twins: dirtysock/pc/netconnpc.c, dirtylsppc.c, dirtyerrpc.c
+packages/dirtysdk/5.4.1/core/source/dirtysock/xenon/dirtylspxenon.c	xenon	PC twins: dirtysock/pc/netconnpc.c, dirtylsppc.c, dirtyerrpc.c
+packages/dirtysdk/5.4.1/core/source/dirtysock/xenon/netconnxenon.c	xenon	PC twins: dirtysock/pc/netconnpc.c, dirtylsppc.c, dirtyerrpc.c
+packages/dirtysdk/5.4.1/core/source/proto/xenon/protopingxenon.c	xenon	PC twin: proto/pc/protopingpc.c (no QoS: pings time out)
+packages/dirtysdk/5.4.1/core/source/voip/xbox/voipconnection.c	xenon	PC twin: voip/pc/voippc.cpp (no voice chat yet)
+packages/dirtysdk/5.4.1/core/source/voip/xbox/voipprivxbox.c	xenon	PC twin: voip/pc/voippc.cpp (no voice chat yet)
+packages/dirtysdk/5.4.1/core/source/voip/xenon/voipxenon.cpp	xenon	PC twin: voip/pc/voippc.cpp (no voice chat yet)
+packages/lua/5.1.rc4/etc/all.c	dead	Lua amalgamation / samples, not part of the game build
+packages/lua/5.1.rc4/etc/min.c	dead	Lua amalgamation / samples, not part of the game build
+packages/lua/5.1.rc4/etc/noparser.c	dead	Lua amalgamation / samples, not part of the game build
+packages/lua/5.1.rc4/src/lua.c	dead	standalone interpreter main()
+packages/lua/5.1.rc4/src/luac.c	dead	standalone compiler main()
+packages/lua/5.1.rc4/src/print.c	dead	luac helper
+packages/massive/3.3.0.17/source/MassiveDNSX360Secure.cpp	xenon	PC twin: MassiveDNSPC.cpp (DNS instead of LSP)
+packages/ppmalloc/1.11.03/source/xenon/eageneralallocatordebugxenon.cpp	xenon	PC twin: source/pc/eageneralallocatordebugpc.cpp
+packages/renderengine_base/1.01.04/source/core/target/xbox2/native/rwgdevice.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgdevicecommon.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgindexbuffer.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgpixelbuffer.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgpixelformat.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgprogrambuffer.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgprogramstates.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgstates.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgtexture.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgvertexbuffer.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgvertexdescriptor.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/core/target/xbox2/rwgvertexformat.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_core.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/helpers/target/xbox2/native/rwgprogrambufferhelper.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_helpers.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/helpers/target/xbox2/rwgtexturehelper.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_helpers.cpp; the PC build compiles the twin in the other branch
+packages/renderengine_base/1.01.04/source/imageopadapter/target/xbox2/rwgtextureformatinfo.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/renderengine_base/1.01.04/xenon-vc-dev-debug-opt/build/source/bb_runtime.renderengine_imageopadapter.cpp; the PC build compiles the twin in the other branch
+packages/rwaudiocore/3.02.00/source/decoders/deceaxma.cpp	xenon	Xbox 360 branch of packages/rwaudiocore/3.02.00/vcproj/BB_runtime.rwaudiocore.cpp; the PC build compiles the twin in the other branch
+packages/rwaudiocore/3.02.00/source/plugins/dac.cpp	xenon	Xbox 360 branch of packages/rwaudiocore/3.02.00/vcproj/BB_runtime.rwaudiocore.cpp; the PC build compiles the twin in the other branch
+packages/rwcore/1.01.00/source/core/debug/host/xbox2/rwdebugcriticalsection.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwcore/1.01.00/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwcore.cpp; the PC build compiles the twin in the other branch
+packages/rwcore/1.01.00/source/core/debug/host/xbox2/rwhost.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwcore/1.01.00/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwcore.cpp; the PC build compiles the twin in the other branch
+packages/rwcore/1.01.00/source/core/memory_drv/host/xbox2/rwdrvmemory.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwcore/1.01.00/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwcore.cpp; the PC build compiles the twin in the other branch
+packages/rwcore/1.01.00/source/core/memory_drv/host/xbox2/rwdrvmemoryaligned.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwcore/1.01.00/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwcore.cpp; the PC build compiles the twin in the other branch
+packages/rwcore/1.01.00/source/core/resource/target/xbox2/native/rwresourceallocatortarget.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwcore/1.01.00/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwcore.cpp; the PC build compiles the twin in the other branch
+packages/rwcore/1.01.00/source/core/resource/target/xbox2/native/rwxbox2physicallycontiguousallocator.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwcore/1.01.00/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwcore.cpp; the PC build compiles the twin in the other branch
+packages/rwfilesystem/1.04.00-pr01-skate/source/xenon/rwxenondriver.cpp	xenon	Xbox 360 branch of packages/chaosrwbuilder/dev/build/rwcomponents/rwfilesystem/1.04.00-pr01-skate/xenon-vc-dev-debug-opt/build/source/bb_runtime.rwfilesystem.cpp; the PC build compiles the twin in the other branch
+packages/rwstdc/1.02.00/source/host/xenon/rwmemcpy.cpp	xenon	PC twin: source/host/generic/rwmemcpy.cpp
+packages/scaffold/dev/scaffold/core/appman/xbox2main.cpp	xenon	Xbox 360 branch of packages/scaffold/dev/scaffold/scaffold_lib.cpp; the PC build compiles the twin in the other branch
+packages/scaffold/dev/scaffold/core/input/xenonpad.cpp	xenon	Xbox 360 branch of packages/scaffold/dev/scaffold/scaffold_lib.cpp; the PC build compiles the twin in the other branch
+packages/scaffold/dev/scaffold/profiling/impl/Xenon/Counter.cpp	xenon	Xbox 360 branch of packages/scaffold/dev/scaffold/scaffold_lib.cpp; the PC build compiles the twin in the other branch
+packages/scaffold/dev/scaffold/profiling/impl/Xenon/trace.cpp	xenon	Xbox 360 branch of packages/scaffold/dev/scaffold/scaffold_lib.cpp; the PC build compiles the twin in the other branch
+packages/vp6/2.01.00/source/decode/xenon/criticalpath.c	xenon	PC twin: decode/pc/criticalpath_pc.cpp (VMX macroblock path; DSystemDependant.c / uoptsystemdependant.c are portable)
+packages/xceedzip/5.0.0-12/source/contrib/asm386/gvmat32c.c	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/delphi2/d_zlib.cpp	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/delphi2/zlib.cpp	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/delphi2/zlib32.cpp	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/iostream/test.cpp	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/iostream/zfstream.cpp	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/iostream2/zstream_test.cpp	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/minizip/miniunz.c	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/minizip/minizip.c	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/minizip/unzip.c	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/minizip/zip.c	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/contrib/untgz/untgz.c	dead	zlib contrib (asm386, delphi, iostream tests, minizip, untgz)
+packages/xceedzip/5.0.0-12/source/example.c	dead	zlib test program (its own main)
+packages/xceedzip/5.0.0-12/source/maketree.c	dead	zlib generator of inffixed.h (its own main)
+packages/xceedzip/5.0.0-12/source/minigzip.c	dead	zlib gzip sample program (its own main)
+sk8/code/fe/online/xbox2/messengermanager.cpp	xenon	Xbox 360 branch of sk8/code/fe/fe_lib.cpp; the PC build compiles the twin in the other branch
+sk8/code/net/xbox2/NetPresence.cpp	xenon	PC twins: sk8/code/net/pc/NetUtil.cpp, NetPresence.cpp
+sk8/code/net/xbox2/NetUtil.cpp	xenon	PC twins: sk8/code/net/pc/NetUtil.cpp, NetPresence.cpp

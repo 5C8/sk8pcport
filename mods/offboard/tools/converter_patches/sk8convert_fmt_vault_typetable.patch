@@ -1,0 +1,29 @@
+--- a/port/converter/src/fmt_vault.cpp	2026-11-22 04:15:06.000000000 +0200
++++ b/port/converter/src/fmt_vault.cpp	2026-11-22 04:15:06.000000000 +0200
+@@ -538,10 +538,16 @@
+     }
+     const uint64_t kDb = hash64_key("Attrib::DatabaseLoadData"), kClass = hash64_key("Attrib::ClassLoadData"),
+                    kColl = hash64_key("Attrib::CollectionLoadData");
++    // OffBoard mod vault (mods/offboard/tools/data/vault_separate.py): a second vault loaded after
++    // skater.vlt cannot carry an Attrib::DatabaseLoadData (its export policy would replace the game's
++    // database), so its type names + sizes come in a record of this type, laid out like the database
++    // record. The game has no export policy for it (key > every policy key, so
++    // ExportManager::GetExportPolicy's lower_bound returns NULL) and ignores it.
++    const uint64_t kTypes = hash64_key("OffBoard::TypeTableLoadData");
+     // database record: type names and sizes
+     int ndb = 0;
+     for (const Exp& e : ex) {
+-        if (e.type != kDb) continue;
++        if (e.type != kDb && e.type != kTypes) continue;
+         if (ndb++) throw Error("more than one database record");
+         const uint32_t nt = v.u32(e.off + 8);
+         if (16 + 4ull * nt > e.bytes || nt > 4096) throw Error("database record: bad type count");
+@@ -613,7 +619,7 @@
+     }
+     // collections
+     for (const Exp& e : ex) {
+-        if (e.type == kDb || e.type == kClass) continue;
++        if (e.type == kDb || e.type == kTypes || e.type == kClass) continue;
+         if (e.type != kColl) throw Error(strf("export of unknown type %016llX", (unsigned long long)e.type));
+         const uint32_t o = e.off;
+         const uint64_t ck = v.u64(o + 8);

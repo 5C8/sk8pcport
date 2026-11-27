@@ -1,0 +1,20 @@
+--- a/src/phystypes/grabbableobjects.cpp
++++ b/src/phystypes/grabbableobjects.cpp
+@@ -261,6 +261,7 @@
+     mInertia.mInvTens = Vector3(VecFloat(1.0f), VecFloat(1.0f), VecFloat(1.0f));
+ 
+     const rw::physics::Assembly *a = mAssembly;
++#if 0   // PORT-FIX: grab splines on dynamic objects are pushing (phase 2, deferred); sk83's rwphysics Part layout differs
+     if (a != NULL && a->m_numParts > 0u)
+     {
+         const rw::physics::Part *part = a->m_partList;
+@@ -281,6 +282,9 @@
+             mBits = (unsigned char)(mBits | kIsPosValid);
+         }
+     }
++#else
++    (void)a;
++#endif
+ 
+     const Vector3 delta = last - first;
+     mP1 = first;

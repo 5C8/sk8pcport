@@ -1,0 +1,148 @@
+--- a/src/physsystems/skateboardcontroller.cpp
++++ b/src/physsystems/skateboardcontroller.cpp
+@@ -106,6 +106,8 @@
+ 
+ } // namespace
+ 
++// PORT-FIX: sk83 rw DriveDynamics GetAngular() / GetLinear() are Skate 1 rw's AngularParams() / LinearParams()
++// (same Params block, same SetHard).
+ // ---------------------------------------------------------------------------------------------
+ 
+ /// Identity transforms, no progress.
+@@ -173,6 +175,14 @@
+     mSystemOn = false;
+     mDrive[0] = NULL;
+     mDrive[1] = NULL;
++    // PORT-FIX: sk83's inline DriveFrames ctor stores identity frames; Skate 1's rw::physics::DriveFrames() leaves them
++    // uninitialised, and garbage frames in a live drive put NaNs into the deck / forearm bodies (the skater teleported
++    // every few frames from the first one). Identity frames as sk83.
++    for (int hand = 0; hand < eNumHandDrives; ++hand)
++    {
++        mDriveFrames[hand].SetChildFrame(rw::math::vpu::GetMatrix44Affine_Identity());
++        mDriveFrames[hand].SetParentFrame(rw::math::vpu::GetMatrix44Affine_Identity());
++    }
+     AddDrives();
+ }
+ 
+@@ -245,8 +255,8 @@
+         rw::physics::Simulation *simulation = mPhysicsIsland->GetSimulation();
+         for (int hand = 0; hand < eNumHandDrives; ++hand)
+         {
+-            mDriveDynamics[hand].GetAngular().SetHard(0.0f, 0.0f, 0.0f);
+-            mDriveDynamics[hand].GetLinear().SetHard(0.0f, 0.0f, 0.0f);
++            mDriveDynamics[hand].AngularParams().SetHard(0.0f, 0.0f, 0.0f);
++            mDriveDynamics[hand].LinearParams().SetHard(0.0f, 0.0f, 0.0f);
+             mDrive[hand] = NULL;
+         }
+         // AddDrive(deck, hand part, ...): the binary passes the deck body in r4 and the part body in r5
+@@ -272,8 +282,8 @@
+     {
+ #line 122
+         XCORE_ASSERT(mHandHoldingSkateboard != eHandInvalid);
+-        mDriveDynamics[mHandHoldingSkateboard].GetAngular().SetHard(0.0f, 0.0f, 0.0f);
+-        mDriveDynamics[mHandHoldingSkateboard].GetLinear().SetHard(0.0f, 0.0f, 0.0f);
++        mDriveDynamics[mHandHoldingSkateboard].AngularParams().SetHard(0.0f, 0.0f, 0.0f);
++        mDriveDynamics[mHandHoldingSkateboard].LinearParams().SetHard(0.0f, 0.0f, 0.0f);
+     }
+     mHandHoldingSkateboard = eHandInvalid;
+ }
+@@ -321,9 +331,9 @@
+             // the per-step factors are the folded 1 / kUpdateTime constants 0x8235D26C (0x426FFFFF =
+             // 59.9999962) and 0x8236CF50 (0x4560FFFE = 3599.99951), not 60 / 3600 (A/B 2026-11-21:
+             // 300 instead of 299.999969)
+-            mDriveDynamics[mHandHoldingSkateboard].GetAngular().SetHard((float)kSKC_HandDriveDisp * 59.999996185302734375f, 0.0f,
++            mDriveDynamics[mHandHoldingSkateboard].AngularParams().SetHard((float)kSKC_HandDriveDisp * 59.999996185302734375f, 0.0f,
+                                                                        (float)kSKC_HandDriveStr * 3599.99951171875f);
+-            mDriveDynamics[mHandHoldingSkateboard].GetLinear().SetHard((float)kSKC_HandDriveDisp * 59.999996185302734375f, 0.0f,
++            mDriveDynamics[mHandHoldingSkateboard].LinearParams().SetHard((float)kSKC_HandDriveDisp * 59.999996185302734375f, 0.0f,
+                                                                       (float)kSKC_HandDriveStr * 3599.99951171875f);
+         }
+         UpdateDriveFrames();
+@@ -464,10 +474,9 @@
+     SK3_NESTED_FRAME(0x83050420);
+     if (mHandHoldingSkateboard != eHandInvalid)
+         DisableHandDrive();
+-    if (kSKC_UseSoftHook)
+-        mSkateboard->EnableBoardAnimationSoft(1.0f);
+-    else
+-        mSkateboard->EnableBoardAnimation();
++    // RETAIL (default.xex TU InitSkateboardMounting 0x82D75AC8): always the hard board-animation drive (linear
++    // 59.999996 / 3599.9995 + the soft angular hook); sk83 took the soft one (kSKC_UseSoftHook). Hold stays soft.
++    mSkateboard->EnableBoardAnimation();
+     mSkateboard->SetStandard();
+     mSkateboard->GetSkateboardBody()->EnableCollisionVolumes();
+     mHandHoldingSkateboard = eHandInvalid;
+@@ -671,10 +680,35 @@
+     {
+     case SKATEBOARD_ANIMATED:
+     {
++        // RETAIL (default.xex TU UpdateState 0x82D75F00 case 1): the release request lets go even while mounting; the
++        // fully-animated release also needs IsAnimInterpToEdge clear (retail PPI word 5 b27); the grip is only updated
++        // while the board stays in the hand.
+         const bool fullyAnimated = (mSkateboard->GetSkateboardBody()->mStateFlags & 0x08000000) != 0;
+-        UpdateGrip();
+-        if ((mProcessedPhysIn->GetFlag(kPPI_mOB_ReleaseBoard) || fullyAnimated) && !mProcessedPhysIn->GetFlag(kPPI_mIsMounting))
++        if (mProcessedPhysIn->GetFlag(kPPI_mOB_ReleaseBoard) ||
++            (fullyAnimated && !mProcessedPhysIn->GetFlag(kPPI_mIsMounting) && !mProcessedPhysIn->GetFlag(kPPI_Att_IsAnimInterpToEdge)))
+             ChangeState(SKATEBOARD_FREE);
++        else
++            UpdateGrip();
++        break;
++    }
++    case SKATEBOARD_MOUNTING:
++    {
++        // RETAIL (0x82D75F00 case 5; sk83 did nothing here): fully animated -> let go (FREE); otherwise the grip cone
++        // is the deck's z row (both directions), cos 0.95, mode 0.
++        if ((mSkateboard->GetSkateboardBody()->mStateFlags & 0x08000000) != 0)
++        {
++            ChangeState(SKATEBOARD_FREE);
++        }
++        else
++        {
++            SkateboardBody *body = mSkateboard->GetSkateboardBody();
++            const Vector3 deckZ = mProcessedPhysIn->mDeckTransform.zAxis;   // PPI +0x60
++            body->mGripDirection = deckZ;
++            body->mGripDirection2 = deckZ;
++            body->mGripCosAngle = 0.95f;
++            body->mGripMode = 0;
++            body->mControlFlags = body->mControlFlags | 0x40;
++        }
+         break;
+     }
+     case SKATEBOARD_FREE:
+@@ -726,16 +760,17 @@
+     const int part = (mHandHoldingSkateboard == eHandDriveLeft) ? kPartLeftGrip : kPartRightGrip;
+     const Matrix44Affine hand = mSkeleton->GetPrecalculatedVolumeMtx(SkeletonDataBase::PartIndex(part));
+     const Vector3 toHand = hand.wAxis - deckPosition;
+-    Vector3 toCentre = mProcessedPhysIn->mCentreOfMass - deckPosition;
+-    toCentre.SetY(0.0f);
++    const Vector3 toCentre = mProcessedPhysIn->mCentreOfMass - deckPosition;
+     const Vector3 zero(0.0f, 0.0f, 0.0f);
+-    // halfway: 0.5 is a lvlx splat of 0x820AA2F4; two normalise passes, the second with an up fallback
+-    const Vector3 halfway = (NormalizeOr(toHand, zero) + NormalizeOr(toCentre, zero)) * VecFloat(0.5f);
+-    const Vector3 gripDirection = NormalizeOr(NormalizeOr(halfway, zero), Vector3(0.0f, 1.0f, 0.0f));
+-    const VecFloat cosAngle = rw::math::vpu::Cos(VecFloat(mAttribs.GripAngle() * kSBC_DegToRad));   // XMVectorCos 0x825CFF08
++    // RETAIL (default.xex TU UpdateGrip 0x82D76378): two cones instead of sk83's one cone around the halfway direction
++    // with cos(GripAngle): deck -> hand and deck -> centre of mass (y no longer flattened), a constant cos 0.8
++    // (36.9 deg) and the mode byte 1 (retail board update 0x82C07D20 grants the grip inside either cone).
++    // PORT NOTE: the mod has no reader of the grip block (Skate 1's board update has none); written for the record.
+     SkateboardBody *body = mSkateboard->GetSkateboardBody();
+-    body->mGripCosAngle = cosAngle.GetFloat();
+-    body->mGripDirection = gripDirection;
++    body->mGripDirection = NormalizeOr(toHand, zero);           // retail body +0x3F0
++    body->mGripDirection2 = NormalizeOr(toCentre, zero);        // retail body +0x400
++    body->mGripCosAngle = 0.8f;                                 // retail body +0x410
++    body->mGripMode = 1;                                        // retail body +0x414
+     body->mControlFlags = body->mControlFlags | 0x40;
+ }
+ 
+@@ -894,6 +929,9 @@
+ {
+     SK3_NESTED_FRAME(0x83050850);
+     physOut->GetOffBoard()->mIsHoldingSkateboard = (mState == SKATEBOARD_ANIMATED);
++    // RETAIL (default.xex TU 0x82D76D20): +312 = the board is out of the hand (FREE, HIDING or RETURNING), read by the
++    // retail graph's IsDeckFree (Mount.Ground.IntoDropIn -> Locomotion).
++    physOut->GetOffBoard()->mIsDeckFree = (mState == SKATEBOARD_FREE || mState == SKATEBOARD_HIDING || mState == SKATEBOARD_RETURNING);
+ 
+     const Matrix44Affine hand = mSkeleton->GetAnimPartTransformWorld(kPartBoardHand);
+     const Matrix44Affine anim = mProcessedPhysIn->mEffectiveAnimTransform;

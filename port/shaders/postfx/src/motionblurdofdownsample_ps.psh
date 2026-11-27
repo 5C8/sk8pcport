@@ -1,0 +1,91 @@
+// MECHANICAL TRANSLATION of the Xbox 360 microcode array motionblurdofdownsample_PS (port/shaders/tools/ucode_to_hlsl.py).
+// One statement group per instruction; see port/shaders/postfx/disasm for the listing. Not hand-edited:
+// re-running the tool overwrites this file. Replace it with a hand-written source to take it over.
+// Unverified against an Xbox capture. Textures that the Xbox samples as raw D24S8 bytes (depth / stencil
+// / variance source) are still decoded the Xbox way here: see docs/shader_build_status.md.
+
+float4 g_focalConstantsNear;
+float4 g_focalConstantsFar;
+float4 g_DOFCameraInfoX;
+float4 g_DOFCameraInfoY;
+sampler screen_texture;
+sampler depth_texture;
+
+static float4 L252;  // texel sizes: set from screen_texture's size in main
+static const float4 L253 = float4(2.0, 0.004000000189989805, 0.25, 0.009999999776482582);
+static const float4 L254 = float4(1.5199185327219311e-05, 0.9960938096046448, 0.0038909914437681437, 0.20000000298023224);
+static float4 L255;  // texel sizes: set from screen_texture's size in main
+
+float4 ucode_cnd(bool4 m, float4 a, float4 b) { return float4(m.x ? a.x : b.x, m.y ? a.y : b.y, m.z ? a.z : b.z, m.w ? a.w : b.w); }
+float ucode_rcp(float a) { return 1.0 / a; }
+
+struct PS_IN
+{
+    float4 i0 : TEXCOORD0;
+};
+
+float4 main(PS_IN In) : COLOR
+{
+    float4 r0 = float4(0, 0, 0, 0);
+    float4 r1 = float4(0, 0, 0, 0);
+    float4 r2 = float4(0, 0, 0, 0);
+    float4 r3 = float4(0, 0, 0, 0);
+    float4 r4 = float4(0, 0, 0, 0);
+    float4 r5 = float4(0, 0, 0, 0);
+    float4 r6 = float4(0, 0, 0, 0);
+    float4 r7 = float4(0, 0, 0, 0);
+    float4 r8 = float4(0, 0, 0, 0);
+    float4 r9 = float4(0, 0, 0, 0);
+    float4 oC0 = float4(0, 0, 0, 0);
+    float ps = 0.0;
+    bool p0 = false;
+    r0.xy = In.i0.xy;
+    { float tex_w, tex_h; screen_texture_t.GetDimensions(tex_w, tex_h); L252 = float4(10.0, 0.0010000000474974513, 1.0, 1.5 / tex_w); }
+    { float tex_w, tex_h; screen_texture_t.GetDimensions(tex_w, tex_h); L255 = float4(1.5 / tex_h, 0.5 / tex_h, 0.5 / tex_w, -1.0); }
+    /*   5 */ { float4 v0 = r0.yyxx + L255.xyzz; float s0 = max(r0.x, r0.x); r3.xyz = v0.xyz; ps = s0; }
+    /*   6 */ { float4 v1 = r3.yyyy; float s1 = L252.w + ps; r1.w = v1.w; r1.z = s1; ps = s1; }
+    /*   7 */ { float4 v2 = r1.zzzz; float s2 = max(r3.x, r3.x); r1.x = v2.x; r1.y = s2; ps = s2; }
+    /*   8 */ { float4 t3 = tex2D(screen_texture, r3.zy); r2.x = t3.x; r2.y = t3.y; r2.z = t3.z; }
+    /*   9 */ { float4 t4 = tex2D(screen_texture, r1.zw); r4.x = t4.x; r4.y = t4.y; r4.z = t4.z; }
+    /*  10 */ { float4 t5 = tex2D(screen_texture, r3.zx); r5.x = t5.x; r5.y = t5.y; r5.z = t5.z; }
+    /*  11 */ { float4 t6 = tex2D(screen_texture, r1.xy); r0.y = t6.x; r0.z = t6.y; r0.w = t6.z; }
+    /*  12 */ { float4 t7 = tex2D(depth_texture, r3.zy); r7.x = t7.x; r7.y = t7.y; r7.z = t7.z; r7.w = t7.w; }
+    /*  13 */ { float4 t8 = tex2D(depth_texture, r1.zw); r6.x = t8.x; r6.y = t8.y; r6.z = t8.z; r6.w = t8.w; }
+    /*  14 */ { float4 t9 = tex2D(depth_texture, r3.zx); r8.x = t9.x; r8.y = t9.y; r8.z = t9.z; r8.w = t9.w; }
+    /*  15 */ { float4 t10 = tex2D(depth_texture, r1.xy); r3.x = t10.x; r3.y = t10.y; r3.z = t10.z; r3.w = t10.w; }
+    /*  16 */ { float4 v11 = saturate(r3.zzzz * L253.xxxx + L255.wwww); r1.x = v11.x; }
+    /*  17 */ { float4 v12 = saturate(r8.zzzz * L253.xxxx + L255.wwww); r1.y = v12.y; }
+    /*  18 */ { float4 v13 = saturate(r6.zzzz * L253.xxxx + L255.wwww); r1.z = v13.z; }
+    /*  19 */ { float4 v14 = saturate(r7.zzzz * L253.xxxx + L255.wwww); r0.x = v14.x; }
+    /*  20 */ { float4 v15 = dot((r3.ywxx).xyz, (L254.xyzz).xyz).xxxx; r3.x = v15.x; }
+    /*  21 */ { float4 v16 = dot((r8.ywxx).xyz, (L254.xyzz).xyz).xxxx; r3.y = v16.y; }
+    /*  22 */ { float4 v17 = dot((r7.ywxx).xyz, (L254.xyzz).xyz).xxxx; r3.z = v17.z; }
+    /*  23 */ { float4 v18 = dot((r6.ywxx).xyz, (L254.xyzz).xyz).xxxx; r3.w = v18.w; }
+    /*  24 */ { float4 v19 = r3.xyzw + (-g_DOFCameraInfoY.wzxy); r6.xyzw = v19.xyzw; }
+    /*  25 */ { float s20 = ucode_rcp(r6.w); r3.y = s20; ps = s20; }
+    /*  26 */ { float s21 = ucode_rcp(r6.y); r3.z = s21; ps = s21; }
+    /*  27 */ { float4 v22 = r0.xxxx * L254.wwww; float s22 = ucode_rcp(r6.x); r0.x = v22.x; r3.w = s22; ps = s22; }
+    /*  28 */ { float4 v23 = g_focalConstantsFar.xyyy + (-g_focalConstantsNear.xyyy); float s23 = ucode_rcp(r6.z); r9.xy = v23.xy; r3.x = s23; ps = s23; }
+    /*  29 */ { float4 v24 = r3.xyzw * g_DOFCameraInfoX.xyzw; r7.xyzw = v24.xyzw; }
+    /*  30 */ { float4 v25 = (-r7.xyzw) + L252.xxxx; r3.xyzw = v25.xyzw; }
+    /*  31 */ { float4 v26 = saturate(r0.xxxx * r3.xxxx); r1.w = v26.w; }
+    /*  32 */ { float4 v27 = float4(r7.xyzw >= g_focalConstantsNear.yyyy); r6.xyzw = v27.xyzw; }
+    /*  33 */ { float4 v28 = r9.xyyx * r6.zzxx + g_focalConstantsNear.xyyx; r8.xyzw = v28.xyzw; }
+    /*  34 */ { float4 v29 = r9.xyxy * r6.yyww + g_focalConstantsNear.xyxy; r6.xyzw = v29.xyzw; }
+    /*  35 */ { float4 v30 = r3.zwyy * L254.wwww; float s30 = max(r6.y, r6.y); r9.xyz = v30.xyz; ps = s30; }
+    /*  36 */ { float4 v31 = r8.yzzz + (-r7.zxxx); float s31 = (-r7.y) + ps; r3.xy = v31.xy; r3.z = s31; ps = s31; }
+    /*  37 */ { float4 v32 = saturate(r9.yxzz * r1.xyzz); float s32 = max(r6.w, r6.w); r1.xyz = v32.xyz; ps = s32; }
+    /*  38 */ { float4 v33 = saturate(r3.xyyy * r8.xwww); float s33 = (-r7.w) + ps; r3.xy = v33.xy; r3.w = s33; ps = s33; }
+    /*  39 */ { float4 v34 = saturate(r3.zzzw * r6.xxxz); r3.zw = v34.zw; }
+    /*  40 */ { float4 v35 = (-r1.yxzw) + L252.zzzz; r1.xyzw = v35.xyzw; }
+    /*  41 */ { float4 v36 = saturate(r3.yxzw + L253.wwww); r6.xyzw = v36.xyzw; }
+    /*  42 */ { float4 v37 = r6.xywz * r1.wxyz + L252.yyyy; r3.xyzw = v37.xyzw; }
+    /*  43 */ { float4 v38 = dot(r6.xzwy, r1.wzyx).xxxx; r0.x = v38.x; }
+    /*  44 */ { float s39 = L253.y + r0.x; r0.x = s39; ps = s39; }
+    /*  45 */ { float4 v40 = r3.zzzz * r0.yzww; float s40 = ucode_rcp(r0.x); r1.xyz = v40.xyz; r0.y = s40; ps = s40; }
+    /*  46 */ { float4 v41 = r3.yyyy * r5.xyzz + r1.xyzz; r1.xyz = v41.xyz; }
+    /*  47 */ { float4 v42 = r3.wwww * r4.xyzz + r1.xyzz; r1.xyz = v42.xyz; }
+    /*  48 */ { float4 v43 = r3.xxxx * r2.xyzz + r1.xyzz; r1.xyz = v43.xyz; }
+    /*  49 */ { float4 v44 = r1.xyzz * r0.yyyy; float s44 = L253.z * r0.x; oC0.xyz = v44.xyz; oC0.w = s44; ps = s44; }
+    return oC0;
+}

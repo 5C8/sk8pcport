@@ -1,0 +1,12 @@
+--- a/inc/state/skaterintentnames_offboard.h
++++ b/inc/state/skaterintentnames_offboard.h
+@@ -31,6 +31,9 @@
+ SK3_EXTERN(const Util::FastString<36>) OB_SteerIntent;               // 0x833BB684 "OB_Steer"
+ SK3_EXTERN(const Util::FastString<36>) OB_MagIntent;                 // 0x833BD778 "OB_Mag"
+ SK3_EXTERN(const Util::FastString<36>) OB_MagHeldIntent;             // 0x833BAF4C "OB_MagHeld"
++SK3_EXTERN(const Util::FastString<36>) OB_BipedWorldXIntent;         // RETAIL 0x830BE558 "OB_BipedWorldX" (Phase C)
++SK3_EXTERN(const Util::FastString<36>) OB_BipedWorldZIntent;         // RETAIL 0x830BFD20 "OB_BipedWorldZ"
++SK3_EXTERN(const Util::FastString<36>) OB_BipedStickMagIntent;       // RETAIL 0x830BEBBC "OB_BipedStickMag"
+ SK3_EXTERN(const Util::FastString<36>) OB_JumpIntent;                // 0x833BB384 "OB_Jump"
+ SK3_EXTERN(const Util::FastString<36>) OB_LookAtXIntent;             // 0x833BB6E4 "OB_LookAtX"
+ SK3_EXTERN(const Util::FastString<36>) OB_LookAtYIntent;             // 0x833BBAC4 "OB_LookAtY"

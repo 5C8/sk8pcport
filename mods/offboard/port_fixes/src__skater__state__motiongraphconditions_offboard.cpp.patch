@@ -1,0 +1,66 @@
+--- a/src/skater/state/motiongraphconditions_offboard.cpp
++++ b/src/skater/state/motiongraphconditions_offboard.cpp
+@@ -139,12 +139,12 @@
+ 
+ /// greater=/less=...: compares the OffBoard trajectory's time to land, only while the trajectory
+ /// selector has a valid landing (else false).
+-class OBTrajTime : public StateGraph::ComparisonCondition
++class OBTrajTime : public StateGraph::CompareCondition   // mod: sk83 ComparisonCondition (0x82EC3C20: greater=/less=/... + EvalCompare) = Skate 1 CompareCondition
+ {
+ public:
+     // 0x82EC3C20 (base ctor; creator 0x82E24508, vtable 0x8235AB8C, size 0x28)
+     OBTrajTime(StateGraph::ExpressionOperator *parent, IAttributeMap &attr)
+-        : StateGraph::ComparisonCondition(parent, attr)
++        : StateGraph::CompareCondition(parent, attr)
+     {
+     }
+ 
+@@ -248,12 +248,12 @@
+ 
+ /// greater= / lessEqual=: compares the distance to the edge ahead (drop-in mount: "IntoDropIn" when
+ /// standing within 1.5 of an edge).
+-class DistToEdge : public StateGraph::ComparisonCondition
++class DistToEdge : public StateGraph::CompareCondition   // mod: sk83 ComparisonCondition (0x82EC3C20: greater=/less=/... + EvalCompare) = Skate 1 CompareCondition
+ {
+ public:
+     // 0x82EC3C20 (base ctor; creator 0x82E25708, vtable 0x8235B864, size 0x28)
+     DistToEdge(StateGraph::ExpressionOperator *parent, IAttributeMap &attr)
+-        : StateGraph::ComparisonCondition(parent, attr)
++        : StateGraph::CompareCondition(parent, attr)
+     {
+     }
+ 
+@@ -373,16 +373,23 @@
+ 
+ // Registration with the condition factory (sk83 initializers in census/sk83_state_factory.tsv).
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredLocoState = tConditionFactorySingleton::Instance().RegisterNewClass<LocoState>("LocoState");
+-static bool RegisteredGroundSlopeType = tConditionFactorySingleton::Instance().RegisterNewClass<GroundSlopeType>("GroundSlopeType");
+-static bool RegisteredOBTrajTime = tConditionFactorySingleton::Instance().RegisterNewClass<OBTrajTime>("OBTrajTime");
+-static bool RegisteredPhysicsWantsRunout = tConditionFactorySingleton::Instance().RegisterNewClass<PhysicsWantsRunout>("PhysicsWantsRunout");
+-static bool RegisteredCanLandOnBoard = tConditionFactorySingleton::Instance().RegisterNewClass<CanLandOnBoard>("CanLandOnBoard");
+-static bool RegisteredIsInBipedAir = tConditionFactorySingleton::Instance().RegisterNewClass<IsInBipedAir>("IsInBipedAir");
+-static bool RegisteredIsBipedCommittedToMotion = tConditionFactorySingleton::Instance().RegisterNewClass<IsBipedCommittedToMotion>("IsBipedCommittedToMotion");
+-static bool RegisteredDistToEdge = tConditionFactorySingleton::Instance().RegisterNewClass<DistToEdge>("DistToEdge");
+-static bool RegisteredEnoughDistToObstacle = tConditionFactorySingleton::Instance().RegisterNewClass<EnoughDistToObstacle>("EnoughDistToObstacle");
+-static bool RegisteredAngleAdjustByAnimationEndLessThan = tConditionFactorySingleton::Instance().RegisterNewClass<AngleAdjustByAnimationEndLessThan>("AngleAdjustByAnimationEndLessThan");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_ConditionsOffBoard()
++{
++    int n = 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<LocoState>("LocoState") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<GroundSlopeType>("GroundSlopeType") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<OBTrajTime>("OBTrajTime") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<PhysicsWantsRunout>("PhysicsWantsRunout") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<CanLandOnBoard>("CanLandOnBoard") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsInBipedAir>("IsInBipedAir") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsBipedCommittedToMotion>("IsBipedCommittedToMotion") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<DistToEdge>("DistToEdge") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<EnoughDistToObstacle>("EnoughDistToObstacle") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<AngleAdjustByAnimationEndLessThan>("AngleAdjustByAnimationEndLessThan") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Conditions

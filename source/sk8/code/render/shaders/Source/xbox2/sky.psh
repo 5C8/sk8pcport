@@ -1,0 +1,79 @@
+#include "common_defines.h"
+
+sampler diffuse;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+                  
+float4	sky_bloom_intensity;      
+//float sky_bloom_dot_multiplier;         
+//float sky_bloom_dot_power;         
+//float sky_bloom_base_brightness;         
+                
+float4 sky_bloom_power_multiplier_base;
+        
+          
+float4 sky_color_antisun;
+float4 sky_color_sun;
+float4 sky_color_horizon;
+float4 sky_color_peak;
+
+float4 sky_color_sun_intensity;
+float4 sky_color_antisun_intensity;
+float4 sky_color_horizon_intensity;
+float4 sky_color_peak_intensity;
+
+float4 sky_sun_power;
+float4 sky_antisun_power;
+float4 sky_horizon_power;
+                           
+float4 sky_newmethod;                           
+                           
+                             
+float4 main( VS_OUT_UV_P_NOSHADOW In ) : COLOR               
+{    
+	float4 finalcol = float4(0,0,0,0);
+	float3 vpos   = normalize(In.vPos.xyz);
+	float3 sundir = normalize(vLightDir.xyz);
+	
+	half4 outcol    = tex2D( diffuse, In.UV.xy );
+	
+//	if(sky_newmethod.x >=1.0f)
+//	{ 
+//		// Do horizon color
+//		float HorizonIntesnsity = saturate(pow(1-vpos.y, sky_horizon_power.x));
+//		finalcol += (HorizonIntesnsity*sky_color_horizon*sky_color_horizon_intensity.x) + ((1-HorizonIntesnsity) * sky_color_peak * sky_color_peak_intensity.x);
+//
+//		// Do Sun color
+//		float SunIntensity = (dot(sundir,vpos) * 0.5) + 0.5f;
+//		SunIntensity = pow(SunIntensity, sky_sun_power.x);
+//		finalcol += (SunIntensity*sky_color_sun*sky_color_sun_intensity.x);
+//
+//		// Antisun Color
+//		float AntiSunIntensity = (dot(-sundir,vpos) * 0.5f) + 0.5f;
+//		AntiSunIntensity = pow(AntiSunIntensity, sky_antisun_power.x);
+//		finalcol += (AntiSunIntensity*sky_color_antisun*sky_color_antisun_intensity.x);
+//	} else
+	{
+		finalcol = outcol;
+   	
+		// Bias the brightness based on the sundirection
+		float brightness = max(dot(normalize(vLightDir.xyz),normalize(In.vPos.xyz)),0);
+		brightness = (pow(brightness, sky_bloom_power_multiplier_base.x) * sky_bloom_power_multiplier_base.y) +sky_bloom_power_multiplier_base.z;
+		finalcol.rgb *= brightness;
+	}
+    
+    // Do fake alpha
+  //  if(sky_newmethod.y >=1.0f)
+  //  {
+		finalcol.w = dot(finalcol.rgb, sky_bloom_intensity.rgb);
+		finalcol = PS_Fog_Tone(finalcol, In.Fog);
+//	} else
+//	{
+//		finalcol = PS_Fog_Bloom_Tone(finalcol, In.Fog);
+//	}
+	
+    return finalcol;
+    
+}

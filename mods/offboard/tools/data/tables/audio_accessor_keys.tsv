@@ -1,0 +1,80 @@
+# audio_accessor_keys.tsv -- generated ONCE by tables/make_tables.py: the vault field keys (StringHash64) the
+# sk83 audio accessors of the OffBoard footstep code read, from the accessor code (lis/ori key immediates at
+# the listed sk83_na_m address) or the decomp's sk83_audio_attribs.h. Game-code hashes only: no values.
+# accessor	key	source
+Cloth_Step_Fast	9d6d2863cfe908c4	sk83_audio_attribs.h
+Cloth_Step_Medium	ec3399a49055dd8d	sk83_audio_attribs.h
+Cloth_Step_Slow	6b61c043e53c44cb	sk83_audio_attribs.h
+FootStepClothSpeeds	e12af885d3c3a168	sk83_audio_attribs.h
+FootStepRunThreshold	729d6290fb6a8e3b	sk83_audio_attribs.h
+FootStepSprintThreshold	e82237e2d18b5c5f	sk83_audio_attribs.h
+Foot_Step	c014a21d0ff6edba	sk83_audio_attribs.h
+Grass_Splice_Tuning	60b043cca6f211c3	sk83_audio_attribs.h
+HOM_Medium_L3	3fcbe0407f833721	sk83 accessor code at 0x825E12B8
+HOM_Soft_L1	137c683bfb506eca	sk83 accessor code at 0x825E1300
+HOM_Soft_L3	5432b35224e4b1c1	sk83 accessor code at 0x825E1348
+Hippy_High_Down	8aa9f40c9ceabca6	sk83 accessor code at 0x8261A930
+Hippy_High_Up	76de6529a45ac896	sk83 accessor code at 0x8261A978
+Hippy_Normal_Down	9913d205d51e5f24	sk83_audio_attribs.h
+Hippy_Normal_Up	65e8997f265a4191	sk83_audio_attribs.h
+Hippy_Short_Down	f0f46ba2d527e511	sk83 accessor code at 0x8261A9C0
+Hippy_Short_Up	fcbafb90598f3b83	sk83 accessor code at 0x8261AA08
+Jump_Down	a3a1bb4e3acd6927	sk83_audio_attribs.h
+Jump_Up	200ab82413e0ff3d	sk83_audio_attribs.h
+Metal_Splice_Tuning	ca945189654051d3	sk83_audio_attribs.h
+OffBoardAngularFootSpeedConversion	236311604a3c1fb5	sk83_audio_attribs.h
+OffBoardFootSpeedConversion	cf844597ab96eaf8	sk83_audio_attribs.h
+OffBoardPlayerSpeedConversion	c3cd069bb1b16b58	sk83_audio_attribs.h
+OffBoardVolumes	636464fbad0d71a3	sk83_audio_attribs.h
+PushWood_Flat_Sprint_WoodHollow	a1ef70eaf73e5ef7	sk83 accessor code at 0x825E2CC0
+PushWood_Flat_Sprint_WoodSolid	530a7efc33046e1e	sk83 accessor code at 0x825E2D50
+PushWood_Flat_Walk_WoodHollow	ce7ae03e0ccc6177	sk83 accessor code at 0x825E2720
+PushWood_Flat_Walk_WoodSolid	867e209acd37725b	sk83 accessor code at 0x825E27B0
+PushWood_Up_Sprint_WoodHollow	3acff1fa0dd42376	sk83 accessor code at 0x825E2F48
+PushWood_Up_Sprint_WoodSolid	ca06a5910c60ab99	sk83 accessor code at 0x825E2FD8
+PushWood_Up_Walk_WoodHollow	39a46d66ecdcf93f	sk83 accessor code at 0x825E31D0
+PushWood_Up_Walk_WoodSolid	b4b42d9375194f70	sk83 accessor code at 0x825E3260
+Push_Flat_Sprint_Dirt	0ae1d8b3b204ad4f	sk83 accessor code at 0x825E2B10
+Push_Flat_Sprint_Grass	84dc3a5ac20f8bab	sk83 accessor code at 0x825E2B58
+Push_Flat_Sprint_Metal	2a4857b6917a6da5	sk83 accessor code at 0x825E2BA0
+Push_Flat_Sprint_RoughConcrete	2f15a57657f46419	sk83 accessor code at 0x825E2BE8
+Push_Flat_Sprint_SmoothConcrete	f8dc5242ecdd251e	sk83 accessor code at 0x825E2C30
+Push_Flat_Sprint_WoodHollow	b17db39ab5d8e2a9	sk83 accessor code at 0x825E2C78
+Push_Flat_Sprint_WoodSolid	64c5d1568cc230c7	sk83 accessor code at 0x825E2D08
+Push_Flat_Walk_Dirt	2eab3b3bf179220e	sk83 accessor code at 0x825E2570
+Push_Flat_Walk_Grass	87826dd0c10ef899	sk83 accessor code at 0x825E25B8
+Push_Flat_Walk_Metal	04b91290fbdc9b0c	sk83 accessor code at 0x825E2600
+Push_Flat_Walk_RoughConcrete	3bbe87d4ad063373	sk83 accessor code at 0x825E2648
+Push_Flat_Walk_SmoothConcrete	ab20e146838d7c78	sk83 accessor code at 0x825E2690
+Push_Flat_Walk_WoodHollow	b7e93c9b41d3623e	sk83 accessor code at 0x825E26D8
+Push_Flat_Walk_WoodSolid	4c9ea044ebe2fdf1	sk83 accessor code at 0x825E2768
+Push_Up_Sprint_Dirt	bd7cc72eed7a1f8e	sk83 accessor code at 0x825E2D98
+Push_Up_Sprint_Grass	35b79df4be6ae58e	sk83 accessor code at 0x825E2DE0
+Push_Up_Sprint_Metal	e327e0fe1d34b2c9	sk83 accessor code at 0x825E2E28
+Push_Up_Sprint_RoughConcrete	c73b4b7c3e75036a	sk83 accessor code at 0x825E2E70
+Push_Up_Sprint_SmoothConcrete	8555ff5f7bbc9a91	sk83 accessor code at 0x825E2EB8
+Push_Up_Sprint_WoodHollow	fed89b4d0e22ee7f	sk83 accessor code at 0x825E2F00
+Push_Up_Sprint_WoodSolid	baa1e01cc885ddb8	sk83 accessor code at 0x825E2F90
+Push_Up_Walk_Dirt	a41c276785312bbc	sk83 accessor code at 0x825E3020
+Push_Up_Walk_Grass	0730458a198012bb	sk83 accessor code at 0x825E3068
+Push_Up_Walk_Metal	8b4d0dcd88c69351	sk83 accessor code at 0x825E30B0
+Push_Up_Walk_RoughConcrete	26e85f5365dca946	sk83 accessor code at 0x825E30F8
+Push_Up_Walk_SmoothConcrete	834c9cf19dcdf2e9	sk83 accessor code at 0x825E3140
+Push_Up_Walk_WoodHollow	8efd80e6e75e6030	sk83 accessor code at 0x825E3188
+Push_Up_Walk_WoodSolid	9b5cc5f718bb378c	sk83 accessor code at 0x825E3218
+Rattle_Step_Fast	67717e2388a836ed	sk83_audio_attribs.h
+Rattle_Step_Medium	e420f7dd48e01e0e	sk83_audio_attribs.h
+Rattle_Step_Slow	f0292a62d280eb40	sk83_audio_attribs.h
+Step_Grass_Run_0	b99012740033005f	sk83 accessor code at 0x825E27F8
+Step_Grass_Run_1	64262dacfe5a8566	sk83 accessor code at 0x825E2840
+Step_Grass_Walk_0	a925081b59fd4279	sk83 accessor code at 0x825E2918
+Step_Grass_Walk_1	c7474d8e4ff92cd3	sk83 accessor code at 0x825E2960
+Step_Metal_Run_0	2d4ab518b123dfcc	sk83 accessor code at 0x825E2888
+Step_Metal_Run_1	07d77c3fb9ca800e	sk83 accessor code at 0x825E28D0
+Step_Metal_WalkAlt_0	a252ecf250abc01d	sk83 accessor code at 0x825E2A38
+Step_Metal_WalkAlt_1	d1a8520741975dfd	sk83 accessor code at 0x825E2A80
+Step_Metal_Walk_0	72e9e3d5f10bc458	sk83 accessor code at 0x825E29A8
+Step_Metal_Walk_1	e939bd390e23b51d	sk83 accessor code at 0x825E29F0
+Water_Splash_LongTime	9cd13431903e3719	sk83 accessor code at 0x82617908
+Water_Splash_Long_Splice	c17485220849574d	sk83 accessor code at 0x82617B48
+Water_Splash_Splice	35d3b06292cda10b	sk83 accessor code at 0x82617B90

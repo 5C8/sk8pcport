@@ -1,0 +1,25 @@
+--- a/src/skater/state/motiongraphconditions_board.cpp
++++ b/src/skater/state/motiongraphconditions_board.cpp
+@@ -101,12 +101,16 @@
+ // 0x82E283C0 / 0x82E28430 are second copies of the Retrieving / Dropping bodies (same loads; they first
+ // store their third argument at this+0x10), called from the generated graph code.
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredIsHoldingSkateboard =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<IsHoldingSkateboard>("IsHoldingSkateboard");
+-static bool RegisteredIsDroppingSkateboard =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<IsDroppingSkateboard>("IsDroppingSkateboard");
+-static bool RegisteredIsRetrievingSkateboard =
+-    tConditionFactorySingleton::Instance().RegisterNewClass<IsRetrievingSkateboard>("IsRetrievingSkateboard");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_ConditionsBoard()
++{
++    int n = 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsHoldingSkateboard>("IsHoldingSkateboard") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsDroppingSkateboard>("IsDroppingSkateboard") ? 1 : 0;
++    n += tConditionFactorySingleton::Instance().RegisterNewClass<IsRetrievingSkateboard>("IsRetrievingSkateboard") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Conditions

@@ -1,0 +1,42 @@
+// tap4_minusthreshold_PS: pixel shader, 63 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sampleOffsets                      f0   count 4  vector float 1x4 [4]
+//   coefficients                       f4   count 1  vector float 1x4
+//   scene_texture                      s0   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (0, 0, 0, 0)
+//   c253 = (0, 0, 0, 0)
+//   c254 = (1, 1.00000012, 0.25, 0)
+//   c255 = (0.0250000004, 0.0375000015, 0.0625, 0.5)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 4, vfetch: 0, samplers used: [0], constants read: [0, 1, 2, 3, 4, 254, 255]
+
+exec  // addr 3 count 6
+     3: add r2.xy__ = r0.yxxx, c1.yxxx
+     4: add r2.__zw = r0.yyyx, c0.yyyx
+     5: add r1.xy__ = r0.yxxx, c2.yxxx
+     6: add r0.xy__ = r0.yxxx, c3.yxxx
+     7: tfetch2D r0.xyzw = r0.yx, tf0, FetchValidOnly
+     8: tfetch2D r1.xyzw = r1.yx, tf0, FetchValidOnly
+exec  // addr 9 count 2
+     9: tfetch2D r3.xyzw = r2.wz, tf0, FetchValidOnly
+    10: tfetch2D r2.xyzw = r2.yx, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 11 count 6
+    11: add r2.xyzw = r3.xyzw, r2.xyzw
+    12: add r1.xyzw = r2.xyzw, r1.xyzw
+    13: add r2.xyzw = r1.xyzw, r0.xyzw
+    14: mul r1.xyzw = r2.xyzw, c254.zzzz
+        maxs r0.____ = -c4.ww
+    15: dp3 r0.__z_ = r2.zxyy, c255.xyzz
+        adds_prev r0._y__ = c254.y
+    16: mad r0.x___ = r2.wwww, c255.wwww, c254.xxxx
+exece  // addr 17 count 3
+    17: add r0.___w = r1.wwww, -c4.wwww
+        rcp r0._y__ = r0.y
+    18: mul_sat r0._y__ = r0.wwww, r0.yyyy
+        maxs r0.____ = r0.zz
+    19: mul_sat oC0.xyz_ = r1.xyzz, r0.yyyy
+        muls_prev_sat oC0.___w = r0.x
+cnop

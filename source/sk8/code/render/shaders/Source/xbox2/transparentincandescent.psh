@@ -1,0 +1,17 @@
+#include "common_defines.h"
+
+sampler diffuse;
+
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+                             
+float4 main( VS_OUT_UV_NOSHADOW In ) : COLOR               
+{                                             
+	float4 cDiffuse = tex2D( diffuse, In.UV );
+	float4 outcol = cDiffuse;
+	outcol.rgb *= outcol.a;
+	//outcol.a = dot(float3(0.3,0.6,0.1),outcol.rgb) * exposure.x; 
+	return outcol;
+	
+}                                             

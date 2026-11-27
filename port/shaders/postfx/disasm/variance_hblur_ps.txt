@@ -1,0 +1,71 @@
+// Variance_HBlur_PS: pixel shader, 126 microcode dwords, target ps_3_0
+// constant table (CTAB):
+//   sourceSampler                      s0   count 1  object sampler2D 1x1
+// literal constants (definition table):
+//   c252 = (-0.00390625, 0.00390625, 0.5, 0.0625)
+//   c253 = (5.96046519e-08, 0.00390625047, 1.52587909e-05, -0.001953125)
+//   c254 = (4, 6, 1, 255)
+//   c255 = (0.001953125, 0, 0, 0)
+// pixel inputs: r0=TEXCOORD0.xy__
+// output mask: 0x1
+// tfetch instructions: 5, vfetch: 0, samplers used: [0], constants read: [252, 253, 254, 255]
+
+exec  // addr 4 count 6
+     4: maxs r0.___w = r0.yy
+     5: max r2.___w = r0.yyyy, r0.yyyy
+        maxs r1._y__ = r0.yy
+     6: add r0.__z_ = r0.xxxx, c252.xxxx
+        maxs r2._y__ = r0.yy
+     7: add r2.__z_ = r0.xxxx, c255.xxxx
+        maxs r0.____ = r0.xx
+     8: add r2.x___ = r0.xxxx, c252.yyyy
+        adds_prev r1.x___ = c253.w
+     9: tfetch2D r6.xyzw = r0.zw, tf0, FetchValidOnly
+exec  // addr 10 count 4
+    10: tfetch2D r5.xyzw = r1.xy, tf0, FetchValidOnly
+    11: tfetch2D r1.xyzw = r0.xy, tf0, FetchValidOnly
+    12: tfetch2D r8.xyzw = r2.zw, tf0, FetchValidOnly
+    13: tfetch2D r3.xyzw = r2.xy, tf0, FetchValidOnly
+alloc interpolators/colors 1
+exec  // addr 14 count 6
+    14: mad r4.xyz_ = r5.wxyy, c254.wwww, c252.zzzz
+    15: mad r7.xyz_ = r6.wxyy, c254.wwww, c252.zzzz
+    16: mad r2.xy_w = r8.wxyy, c254.wwww, c252.zzzz
+    17: mad r9.xyz_ = r1.wxyy, c254.wwww, c252.zzzz
+    18: mad r0.xyz_ = r3.wxyy, c254.wwww, c252.zzzz
+    19: floor r0.xy_w = r0.xyzz
+exec  // addr 20 count 6
+    20: floor r9.xyz_ = r9.xyzz
+    21: dp3 r0.__z_ = r9.zxyy, c253.xyzz
+    22: dp3 r0._y__ = r0.wxyy, c253.xyzz
+    23: mul r2.__z_ = r0.zzzz, r1.zzzz
+    24: floor r2.xy_w = r2.xyww
+    25: dp3 r0.___w = r2.wxyy, c253.xyzz
+        muls r0.x___ = r3.zz
+exec  // addr 26 count 6
+    26: mul r2._y__ = r0.wwww, r8.zzzz
+        muls r2.x___ = r8.zz
+    27: floor r7.xyz_ = r7.xyzz
+        muls r2.___w = r1.zz
+    28: floor r4.xy_w = r4.xyzz
+        muls r4.__z_ = r5.zz
+    29: dp3 r4._y__ = r4.wxyy, c253.xyzz
+        muls r4.x___ = r6.zz
+    30: dp3 r0.___w = r7.zxyy, c253.xyzz
+        maxs r0.____ = r4.yy
+    31: mul r4._y__ = r0.wwww, r6.zzzz
+        muls_prev r4.___w = r5.z
+exec  // addr 32 count 6
+    32: mad r4.xy__ = r4.zwww, c254.xxxx, r4.xyyy
+    33: dp2add r2.x___ = r2.xwww, c254.xyyy, r4.xxxx
+    34: max r2.___w = r4.yyyy, r4.yyyy
+        maxs r0.____ = r0.yy
+    35: dp3 r2._y__ = r2.yzww, c254.xyzz
+        muls_prev r0._y__ = r3.z
+    36: add r0.xy__ = r2.xyyy, r0.xyyy
+    37: mulsc oC0._y__ = c252.w, r0.x
+        oC0.x_zw = 0
+exece  // addr 38 count 3
+    38: rcp r0.___w = r0.x
+    39: mul r0.x___ = r0.yyyy, r0.wwww
+    40: cndgt oC0.x___ = r1.zzzz, r0.zzzz, r0.xxxx

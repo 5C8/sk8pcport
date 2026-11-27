@@ -1,0 +1,11 @@
+--- a/src/physsystems/landingondeckmanager.cpp
++++ b/src/physsystems/landingondeckmanager.cpp
+@@ -100,7 +100,7 @@
+ SK3_CVAR_FLOAT(kLOD_TimeAfterApexToEndHurdle, 0x833CE5A8, "Physics_States_LandingOnDeck", "kLOD_TimeAfterApexToEndHurdle", "Time After Apex to End Hurdle", 0.3f, 0.0f, 1.0f);
+ SK3_CVAR_FLOAT(kLOD_TimeToLandingToEndHurdle, 0x833CE818, "Physics_States_LandingOnDeck", "kLOD_TimeToLandingToEndHurdle", "Time To Landing to End Hurdle", 0.2f, 0.0f, 1.0f);
+ SK3_CVAR_FLOAT(kLOD_MinAllowedHurdleCOMHeight, 0x833CE794, "Physics_States_LandingOnDeck", "kLOD_MinAllowedHurdleCOMHeight", "Min Hurdle Com Height", 0.4f, -1.0f, 1.0f);   // registered, not read by this file
+-SK3_CVAR_FLOAT(kLOD_TrajOffSetY, 0x833CE348, "Physics_States_LandingOnDeck", "kLOD_TrajOffSetY", "kTrajOffSetY", 0.1f, 0.0f, 1.0f);
++SK3_CVAR_FLOAT(kLOD_TrajOffSetY, 0x833CE348, "Physics_States_LandingOnDeck", "kLOD_TrajOffSetY", "kTrajOffSetY", -0.1f, -1.0f, 1.0f);   // RETAIL: -0.1 (StartTrajectoryTest 0x82D79948; sk83 0.1)
+ SK3_CVAR_FLOAT(kLOD_TrajRadius, 0x833CF0A0, "Physics_States_LandingOnDeck", "kLOD_TrajRadius", "kTrajRadius", 0.3f, 0.0f, 1.0f);
+ SK3_CVAR_FLOAT(kLOD_TrajError, 0x833CEA08, "Physics_States_LandingOnDeck", "kLOD_TrajError", "TrajError", 0.5f, 0.0f, 2.0f);
+ SK3_CVAR_FLOAT(kLOD_HitMovingObjectDist, 0x833CEAF8, "Physics_States_LandingOnDeck", "kLOD_HitMovingObjectDist", "Hit Moving Obj Dist", 1.0f, 0.0f, 10.0f);

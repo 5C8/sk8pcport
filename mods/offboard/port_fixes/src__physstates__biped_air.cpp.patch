@@ -1,0 +1,116 @@
+--- a/src/physstates/biped_air.cpp
++++ b/src/physstates/biped_air.cpp
+@@ -95,6 +95,7 @@
+     new (&mTrajectory) OffboardTrajectoryResult();   // in place (r3 = this+0xD0): only the fields the ctor sets change       // 0x83004200
+     mTargetSet = false;
+     mLandingPosBipedLocal = rw::math::vpu::Vector3(0.0f, 0.0f, 0.0f);
++    mRunoutAir = false;                             // RETAIL [+550]
+ }
+ 
+ /**
+@@ -112,19 +113,19 @@
+     Reset();
+     mLandingOnDeckManager->Reset();                 // 0x83051150
+ 
++    // RETAIL (default.xex TU Enter 0x82D2E5C0): the take-off transform is always the anim's (sk83 turned it to the COM
++    // velocity on a runout dismount). With RunoutDismountHeading (word 4 0x4000) the state remembers the runout [+550]
++    // and the target starts as the identity rotation (retail +144; sk83: the start); the landing orientation then
++    // comes from BuildTargetTransform's runout branch. The target's w row stays the start's (the root's w is not used:
++    // Skeleton::UpdateOffBoardAir places the skeleton by the trajectory COM).
+     const ProcessedPhysIn *input = GetProcessedPhysIn();
+-    const Vector3 comVelocity = input->mCentreOfMassVelocity;
+-    if (input->GetFlag(kPPI_W4_RunoutDismountHeading) && Dot(comVelocity, comVelocity) > Math::VECFLOAT_SMALL_SQ)
+-    {
+-        const Matrix44Affine animToWorld = GetSkeleton()->GetEffectiveAnimToWorldTransform();
+-        const Matrix44Affine facing = Math::OrientFromUpAndForward(animToWorld.yAxis, GetProcessedPhysIn()->mCentreOfMassVelocity);   // 0x830FEB60
+-        mStartTransform = Matrix44Affine(facing.xAxis, facing.yAxis, facing.zAxis, animToWorld.wAxis);
+-    }
+-    else
+-    {
+-        mStartTransform = GetSkeleton()->GetEffectiveAnimToWorldTransform();
+-    }
++    mStartTransform = GetSkeleton()->GetEffectiveAnimToWorldTransform();
+     mTargetTransform = mStartTransform;
++    if (input->GetFlag(kPPI_W4_RunoutDismountHeading))
++    {
++        mRunoutAir = true;
++        mTargetTransform = Matrix44Affine(GetVector3_XAxis(), GetVector3_YAxis(), GetVector3_ZAxis(), mStartTransform.wAxis);
++    }
+ 
+     mOffBoardFeetIK->ConsiderReset();
+     GetSkeletonController()->SetSkeletonCollisionState(SkeletonController::eSkeletonCollisionState(4));
+@@ -140,6 +141,7 @@
+     params.mTransform = mStartTransform;
+     params.mVelocity = GetProcessedPhysIn()->mCentreOfMassVelocity;
+     params.mProcessedPhysIn = GetProcessedPhysIn();
++    params.mProxyCentre = GetSkeleton()->mProxyTransform.wAxis;        // RETAIL params +80 (the Biped's ground centre; unused in the air)
+     mBiped->Enter(params);                                              // 0x83060C90
+ }
+ 
+@@ -162,6 +164,34 @@
+ void PhysState_Biped_Air::BuildTargetTransform(const rw::math::vpu::Vector3 &direction, const rw::math::vpu::Vector3 &up)
+ {
+     using namespace rw::math::vpu;
++
++    // RETAIL (default.xex TU 0x82D2E968 runout branch + 0x82D2E7C8): the landing facing [+512] = the flat landing
++    // velocity, normalised, turned about the world up by -BipedStartAngle (negated again for a mirrored anim), or the
++    // take-off z when the flat velocity is under 0.1 m/s; target = OrientFromUpAndForward(up, facing). sk83's per-frame
++    // CalcRunoutHeadingForAir in UpdateState is gone.
++    if (mRunoutAir)
++    {
++        float startAngle = GetProcessedPhysIn()->mOB_BipedStartAngle;           // PPI +2936
++        if (GetProcessedPhysIn()->GetFlag(kPPI_mAnimIsMirrored))                // word 2 & 4
++            startAngle = -startAngle;
++        Vector3 facingDir = mStartTransform.zAxis;                                // retail +112
++        const Vector3 flat(direction.GetX(), 0.0f, direction.GetZ());
++        if ((float)Dot(flat, flat) > 0.01f)
++        {
++            // 0x82C1E220: rotate about (0, 1, 0) by -startAngle (quaternion, half angle), then normalise
++            const Vector3 v = Normalize(flat);
++            VecFloat s, c;
++            SinCos(VecFloat(-startAngle * 0.5f), s, c);
++            const Vector3 qv = Vector3(0.0f, 1.0f, 0.0f) * s;
++            const Vector3 t = Cross(qv, v) * VecFloat(2.0f);
++            facingDir = Normalize(v + t * c + Cross(qv, t));
++        }
++        const Matrix44Affine facing = Math::OrientFromUpAndForward(up, facingDir);   // 0x82D2CDC0
++        mTargetTransform.xAxis = facing.xAxis;
++        mTargetTransform.yAxis = facing.yAxis;
++        mTargetTransform.zAxis = facing.zAxis;
++        return;
++    }
+ 
+     const Vector3 flat = direction - up * Dot(direction, up);
+     const float flatLength = CheckedMagnitude(flat).GetFloat();
+@@ -195,6 +225,22 @@
+ 
+     const Vector3 innerDisp = GetSkeleton()->mBipedJobInput0;     // +0x3F20
+     const Vector3 outerDisp = GetSkeleton()->mBipedJobInput1;     // +0x3F30
++
++    // RETAIL (default.xex TU UpdateCollision 0x82D2F748, first block): a push-out over 0.2 m wipes out (32). Checked
++    // per disp: |d . up| and the length of d - |up * |d . up|| (component-wise abs, as retail), up = PPI mUpVector
++    // (retail PPI +544).
++    {
++        const Vector3 up = GetProcessedPhysIn()->mUpVector;
++        const float innerUp = fabsf(Dot(innerDisp, up).GetFloat());
++        const float outerUp = fabsf(Dot(outerDisp, up).GetFloat());
++        const float innerSide = CheckedMagnitude(innerDisp - Abs(up * VecFloat(innerUp))).GetFloat();
++        const float outerSide = CheckedMagnitude(outerDisp - Abs(up * VecFloat(outerUp))).GetFloat();
++        if (outerUp > 0.2f || innerUp > 0.2f || outerSide > 0.2f || innerSide > 0.2f)
++        {
++            GetWipeout()->RequestWipeout(Wipeout::kWipeoutOB_32, 0.0f);
++        }
++    }
++
+     const VecFloat innerLength = CheckedMagnitude(innerDisp);
+     const VecFloat outerLength = CheckedMagnitude(outerDisp);
+     const VecFloat maxDisp((float)kBipedAirColl_MaxDispOuter);
+@@ -303,7 +349,7 @@
+     Matrix44Affine root = SLerpM44A(mStartTransform, mTargetTransform, VecFloat(mBlend), slerpAngle);     // 0x82E7EFF0 (rw::math SLerp out of line; angle out unused)
+     mComPos = mTrajectory.comPos;
+ 
+-    if (GetProcessedPhysIn()->GetFlag(kPPI_W4_RunoutDismountHeading))
++    if (false && GetProcessedPhysIn()->GetFlag(kPPI_W4_RunoutDismountHeading))   // RETAIL UpdateState 0x82D2EF38: no air runout heading
+     {
+         Matrix44Affine animToWorld = GetSkeleton()->GetEffectiveAnimToWorldTransform();
+         animToWorld.wAxis = root.wAxis;

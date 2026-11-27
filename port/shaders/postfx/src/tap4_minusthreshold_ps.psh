@@ -1,0 +1,22 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+
+float4 sampleOffsets[4];                // xy = uv offset
+float4 coefficients;                    // w = threshold
+sampler scene_texture;
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    float4 sum = tex2D(scene_texture, uv + sampleOffsets[0].xy)
+               + tex2D(scene_texture, uv + sampleOffsets[1].xy)
+               + tex2D(scene_texture, uv + sampleOffsets[2].xy)
+               + tex2D(scene_texture, uv + sampleOffsets[3].xy);
+    float4 avg = sum * 0.25;
+    // luminance of the average with weights (0.15, 0.25, 0.1), written on the sum as the microcode has it
+    float lum = dot(sum.xyz, float3(0.0375, 0.0625, 0.025));
+    float k = saturate((avg.w - coefficients.w) * (1.0 / (1.0000001 - coefficients.w)));
+    float4 o;
+    o.xyz = saturate(avg.xyz * k);
+    o.w = saturate((sum.w * 0.5 + 1.0) * lum);
+    return o;
+}

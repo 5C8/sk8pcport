@@ -1,0 +1,6 @@
+#include "common_defines.h"
+
+float4 main( float4 In : POSITION) : COLOR               
+{
+	return float4(1, 1, 0, 1);
+}                             

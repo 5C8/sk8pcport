@@ -1,0 +1,132 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 25,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "windows-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "C:/Program Files/LLVM/bin/clang.exe",
+                "CMAKE_CXX_COMPILER": "C:/Program Files/LLVM/bin/clang++.exe",
+                "CMAKE_LINKER_TYPE": "LLD",
+                "CMAKE_RC_COMPILER": "C:/Program Files/LLVM/bin/llvm-rc.exe"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
+        },
+        {
+            "name": "win32-base",
+            "hidden": true,
+            "inherits": "windows-base",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER_TARGET": "i686-pc-windows-msvc",
+                "CMAKE_CXX_COMPILER_TARGET": "i686-pc-windows-msvc"
+            }
+        },
+        {
+            "name": "win32-debug",
+            "displayName": "Windows x86 Debug",
+            "inherits": "win32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "win32-relwithdebinfo",
+            "displayName": "Windows x86 RelWithDebInfo (the zd / Debug-Opt flavour)",
+            "inherits": "win32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+            }
+        },
+        {
+            "name": "win32-release",
+            "displayName": "Windows x86 Release (-O3, ThinLTO; the release zips' settings)",
+            "inherits": "win32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "SK8_OPT_LEVEL": "-O3",
+                "SK8_LTO": "THIN"
+            }
+        },
+        {
+            "name": "linux-base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/out/build/${presetName}",
+            "toolchainFile": "${sourceDir}/cmake/toolchains/linux-i686-clang.cmake",
+            "cacheVariables": {
+                "SK8_LLVM_DIR": "$env{SK8_LLVM_DIR}",
+                "SK8_CLANG_SUFFIX": "$env{SK8_CLANG_SUFFIX}",
+                "SK8_LINUX_SYSROOT": "$env{SK8_LINUX_SYSROOT}"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            }
+        },
+        {
+            "name": "linux-i686-relwithdebinfo",
+            "displayName": "Linux x86 (i686) RelWithDebInfo",
+            "inherits": "linux-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+            }
+        },
+        {
+            "name": "linux-i686-release",
+            "displayName": "Linux x86 (i686) Release (-O3, ThinLTO, static libstdc++; the release zips' settings)",
+            "inherits": "linux-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "SK8_OPT_LEVEL": "-O3",
+                "SK8_LTO": "THIN",
+                "SK8_LINUX_STATIC_CXX": "ON"
+            }
+        },
+        {
+            "name": "linux-i686-debug",
+            "displayName": "Linux x86 (i686) Debug",
+            "inherits": "linux-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "win32-debug",
+            "configurePreset": "win32-debug"
+        },
+        {
+            "name": "win32-relwithdebinfo",
+            "configurePreset": "win32-relwithdebinfo"
+        },
+        {
+            "name": "win32-release",
+            "configurePreset": "win32-release"
+        },
+        {
+            "name": "linux-i686-relwithdebinfo",
+            "configurePreset": "linux-i686-relwithdebinfo"
+        },
+        {
+            "name": "linux-i686-release",
+            "configurePreset": "linux-i686-release"
+        },
+        {
+            "name": "linux-i686-debug",
+            "configurePreset": "linux-i686-debug"
+        }
+    ]
+}

@@ -1,0 +1,645 @@
+--- a/src/physsystems/biped_spu.cpp
++++ b/src/physsystems/biped_spu.cpp
+@@ -27,6 +27,7 @@
+ #include "physics/systems/biped.h"
+ #include <new>
+ #include <string.h>
++#include <stdlib.h>   // getenv (TEST ONLY switch in GetLaunchInfo)
+ #include "physics/systems/bipedcadence.h"
+ #include "physics/systems/offboardtrajectoryselector.h"   // OffboardLaunchInfo (sk83 layout, see GetLaunchInfo)
+ #include "physics/privatephysdata.h"                      // ProcessedPhysIn (lane B)
+@@ -34,7 +35,7 @@
+ #include "physics/physicsutility_inline.h"                // ClampVector* (sk83 physutility inlines, external)
+ #include "physics/phystypes.h"                            // kUpdateTime
+ #include "generated/attribsys/classes/physics_biped.h"
+-#include "andale/andaleattribute.h"                       // Andale::GetClipAttribute (external, see LoadAnimSpeeds)
++#include "glue/ob_andale.h"   // PORT-FIX: was andale/andaleattribute.h (guest stand-in): the view of Skate 1's Anim::AnimTree::Attribute
+ #include "scaffold/core/confman/consolevar.h"
+ #include "scaffold/core/math/math.h"
+ #include "rw/math/fpu/constants.h"
+@@ -173,6 +174,12 @@
+     mFootTargetValid = false;
+     mFootTargetPos = zero;
+     mFootTargetDir = zero;
++    // RETAIL: BipedInput ctor 0x82D2DF30 zeroes the new fields
++    mWorldStick = zero;
++    mFirstFrames = false;
++    mOnEdge = false;
++    mDirectInput = false;
++    mPredictedCOM = zero;
+ }
+ 
+ /// Identity transforms (zero translation), zero vectors, flags clear.
+@@ -216,21 +223,23 @@
+     mAnimOffset = zero;
+ 
+     // Root motion speed of the three cycles: -AnimTransZ / clip length (0 when not found).
++    // PORT-FIX: sk83 Andale::Attribute's mValue (+0x00) / mLength (+0x1C) are Skate 1 Attribute's AsReal() /
++    // end time (same fields; glue/ob_andale.h GetLength).
+     Andale::Attribute query;
+     float walkSpeed = 0.0f;
+     if (Andale::GetClipAttribute("OffBoard", "NB_WALK_FWD_CYC", "AnimTransZ", &query))
+     {
+-        walkSpeed = (-1.0f / query.mLength) * query.mValue;
++        walkSpeed = (-1.0f / query.GetLength()) * query.AsReal();
+     }
+     float runSpeed = 0.0f;
+     if (Andale::GetClipAttribute("OffBoard", "NB_RUN_FWD_CYC", "AnimTransZ", &query))
+     {
+-        runSpeed = (-1.0f / query.mLength) * query.mValue;
++        runSpeed = (-1.0f / query.GetLength()) * query.AsReal();
+     }
+     float sprintSpeed = 0.0f;
+     if (Andale::GetClipAttribute("OffBoard", "NB_SPRINT_FWD_CYC", "AnimTransZ", &query))
+     {
+-        sprintSpeed = (-1.0f / query.mLength) * query.mValue;
++        sprintSpeed = (-1.0f / query.GetLength()) * query.AsReal();
+     }
+ 
+     mGait = 0;
+@@ -253,19 +262,29 @@
+ void Biped::LoadAttributes()
+ {
+     const Attrib::Gen::physics_biped attribs(0xD7EDBD362D7D2152ull, 0);   // "default"
+-    const Attrib::Gen::physics_biped::LayoutStruct &layout = attribs.GetLayout();
+-    mJumpHeight = layout.mJumpHeight;
+-    mJumpHorizontalScale = layout.mJumpHorizontalScale;
+-    mRunSpeedFromStick = layout.mRunSpeedFromStick;
+-    mSlideAccelFromSlope = layout.mSlideAccelFromSlope;
+-    mSlideAccelFromSpeed = layout.mSlideAccelFromSpeed;
+-    mRunBlendFromRunTime = layout.mRunBlendFromRunTime;
+-    mSlideTurnFromAngle = layout.mSlideTurnFromAngle;
+-    mSpeedScaleFromSlope = layout.mSpeedScaleFromSlope;
+-    mTurnRateFromSpeed = layout.mTurnRateFromSpeed;
+-    mMaxTurnChangeFromSpeed = layout.mMaxTurnChangeFromSpeed;
+-    mWalkSpeedFromStick = layout.mWalkSpeedFromStick;
+-    mTurnScaleFromCadence = layout.mTurnScaleFromCadence;
++    // PORT-FIX: the decomp names the sk83 layout fields by use; the mod's generated class (data lane, offboard.vlt)
++    // has the vault names: the same layout offsets (+0x384 JumpHeight ... +0x000 Key_CE8C0D4C6B92FD27).
++    mJumpHeight = attribs.JumpHeight();                               // +0x384
++    mJumpHorizontalScale = attribs.JumpSpeedScalar();                 // +0x380
++    mRunSpeedFromStick = attribs.Key_7209DCFDF3015EBF();              // +0x350
++    mSlideAccelFromSlope = attribs.SlideVsSlope();                    // +0x260
++    mSlideAccelFromSpeed = attribs.SlideVsSpeed();                    // +0x210
++    mRunBlendFromRunTime = attribs.Key_6B93C51256A30FB4();            // +0x1C0
++    mSlideTurnFromAngle = attribs.AutoTurnVsAngle();                  // +0x300
++    mSpeedScaleFromSlope = attribs.Key_31309236050A8F09();            // +0x2B0
++    mTurnRateFromSpeed = attribs.TurnVsSpeed();                       // +0x120
++    mMaxTurnChangeFromSpeed = attribs.TurnDeltaVsSpeed();             // +0x170
++    mWalkSpeedFromStick = attribs.SpeedVsInput();                     // +0x090
++    mTurnScaleFromCadence = attribs.Key_CE8C0D4C6B92FD27();           // +0x000
++
++    // RETAIL: the overlay vault is sk83_na_m's (Dec 2009), where A gives a 0.25 s burst (1.0 to 0.11 s, 0.28 at
++    // 0.28 s, 0.10 at 1.6 s, 0 at 5 s). Retail Skate 3 (default.xex TU, db.big physics_biped "default" 0x6B93C51256A30FB4)
++    // keeps the full run speed 0.35 s and fades it over 4 s: holding A runs faster than full stick for seconds.
++    static const PointNegGraphData8 kRetailRunBlendFromRunTime = {
++        0.0f, 0.0f, 4.0f, 1.0f,
++        {0.0f, 0.345276892f, 0.749185681f, 1.45276904f, 2.98371291f, 3.39413691f, 3.84364796f, 4.0f},
++        {1.0f, 1.0f, 0.885714293f, 0.496428609f, 0.285714298f, 0.107142903f, 0.0f, 0.0f}};
++    mRunBlendFromRunTime = kRetailRunBlendFromRunTime;
+ }
+ 
+ /**
+@@ -316,6 +335,8 @@
+     mTurnLimitTime = 0.0f;
+     mLastStickTurn = 0.0f;
+     mFootTargetRate = -1.0f;
++    mProxyLean = zero;          // RETAIL: Reset 0x82D7B1C0 clears +464 / +448
++    mProxyUpLeaned = zero;
+ }
+ 
+ /**
+@@ -334,9 +355,15 @@
+     if (state == PHYSICS_STATE_BIPED_GROUND)
+     {
+         Reset();
+-        if (ppi->mLastPhysicsState == PHYSICS_STATE_BIPED_AIR)
+-        {
+-            const Matrix44Affine animTransform = ppi->mEffectiveAnimTransform;
++        // RETAIL (default.xex TU Enter 0x82D7B7A0): the landing offset from Biped_Air is kept only when the new facing
++        // (params z) points at the air target (dot(z, airTarget - animPos) > 0) and agrees with the anim's facing
++        // (dot(z, animZ) > 0.9); otherwise offset and air target are cleared (sk83 always kept it).
++        const Matrix44Affine animTransform = ppi->mEffectiveAnimTransform;
++        const Vector3 paramsZ = params.mTransform.zAxis;
++        if (ppi->mLastPhysicsState == PHYSICS_STATE_BIPED_AIR &&
++            rw::math::vpu::Dot(paramsZ, mAirTargetPos - animTransform.wAxis).GetFloat() > 0.0f &&
++            rw::math::vpu::Dot(paramsZ, animTransform.zAxis).GetFloat() > 0.9f)
++        {
+             const Vector3 z = animTransform.zAxis;
+             const Vector3 airTarget = mAirTargetPos;
+             mAnimOffset = z * rw::math::vpu::Dot(z, animTransform.wAxis - airTarget);
+@@ -360,13 +387,19 @@
+     mTransform = transform;
+     mDisplayTransform = transform;
+     mProxyTransform = transform;
+-    mProxyCentre = transform.wAxis;
++    // RETAIL (default.xex TU Enter 0x82D7B7A0): the proxy centre starts at params +80, which Biped_Ground's Enter fills
++    // with the skeleton's last proxy position (skeleton +0x3E00); sk83 started it at the transform (on the ground).
++    mProxyCentre = params.mProxyCentre;
+     const Vector3 velocity = params.mVelocity;
+     mVelocity = velocity;
+     mSpeed = rw::math::vpu::Magnitude(velocity).GetFloat();
+     mProxyUp = transform.yAxis;
+     mProxyUpDelta = zero;
+-    mUseDismountVelocityDelta = true;
++    // RETAIL (default.xex TU Enter 0x82D7B7A0): no mUseDismountVelocityDelta (the 0.1 post-dismount velocity cap is
++    // gone); the lean starts at zero and the leaned up at the transform's up.
++    mUseDismountVelocityDelta = false;
++    mProxyLean = zero;
++    mProxyUpLeaned = transform.yAxis;
+ }
+ 
+ // ---------------------------------------------------------------------------------------------
+@@ -394,10 +427,9 @@
+         UpdateProxyUp(input);
+         UpdateMovement(input);
+         UpdateProxyTransform();
+-        const float proxyHeight = ((float)kBiped_HalfLengthOfProxy + (float)kBiped_RadiusOfProxy) + (float)kBiped_HeightOfProxyAboveGround;
+-        const Matrix44Affine proxy = mProxyTransform;
+-        const Matrix44Affine transform = mTransform;
+-        mProxyCentre = rw::math::vpu::MultAdd(proxy.yAxis, Vector3(VecFloat(proxyHeight)), transform.wAxis);
++        // RETAIL (default.xex TU Update 0x82D7C818): the proxy centre is UpdateProxyCentre 0x82D80548 (below). sk83 put it
++        // at the root + proxy up * 1.25 (kBiped_HalfLengthOfProxy + kBiped_RadiusOfProxy + kBiped_HeightOfProxyAboveGround).
++        UpdateProxyCentre(input);
+         UpdateCadence(input);
+     }
+     else
+@@ -415,6 +447,47 @@
+ }
+ 
+ /**
++  \brief RETAIL: the proxy centre (the outer proxy part's drive target): 0.95 above the ground, under the predicted COM.
++*/
++// 0x82D80548 (Skate 3 TU default.xex; sk83_na_m: inline in Biped::Update)
++void Biped::UpdateProxyCentre(const BipedInput &input)
++{
++    const Vector3 up = mProxyUp;                                         // +416
++    // base: the display position (+112), or the air target (+592) while the landing anim offset is on (+711)
++    Vector3 base = mHasAnimOffset ? Vector3(mAirTargetPos) : Vector3(Matrix44Affine(mDisplayTransform).wAxis);
++    // kHasGround (not with the anim offset): up to the ground position when that is higher along the proxy up
++    if (!mHasAnimOffset && (input.mGround.mFlags & OBGroundResult::kHasGround) != 0 &&
++        rw::math::vpu::Dot(Vector3(input.mGround.mGroundPos) - base, up).GetFloat() > 0.0f)
++    {
++        base = input.mGround.mGroundPos;
++    }
++    // kHasTarget: raised by the higher of the stair / ramp target's start (input +96) and the proxy frame's position
++    // (+176) above it, at most 0.3
++    if ((input.mGround.mFlags & OBGroundResult::kHasTarget) != 0)
++    {
++        const float toTarget = rw::math::vpu::Dot(Vector3(input.mGround.mTargetStart) - base, up).GetFloat();
++        const float toProxy = rw::math::vpu::Dot(Vector3(Matrix44Affine(mProxyTransform).wAxis) - base, up).GetFloat();
++        const float higher = (float)SK3_FSEL(toTarget - toProxy, toTarget, toProxy);
++        const float raise = (float)SK3_FSEL(higher - 0.3f, 0.3f, higher);
++        if (raise > 0.0f)
++        {
++            base = rw::math::vpu::MultAdd(up, Vector3(VecFloat(raise)), base);
++        }
++    }
++    // target: across the up at the predicted COM (input +272), 0.95 above the base along it
++    const Vector3 toPredicted = Vector3(input.mPredictedCOM) - base;
++    const Vector3 across = toPredicted - up * rw::math::vpu::Dot(up, toPredicted);
++    const Vector3 target = rw::math::vpu::MultAdd(up, Vector3(VecFloat(0.95f)), base + across);
++    // the centre (+368) moves there at once across the up and at most 0.1 per update along it
++    const Vector3 current = mProxyCentre;
++    const Vector3 delta = target - current;
++    const float along = rw::math::vpu::Dot(delta, up).GetFloat();
++    const float atLeast = (float)SK3_FSEL(-0.1f - along, -0.1f, along);
++    const float clamped = (float)SK3_FSEL(0.1f - atLeast, atLeast, 0.1f);
++    mProxyCentre = current + rw::math::vpu::MultAdd(up, Vector3(VecFloat(clamped - along)), delta);
++}
++
++/**
+   \brief Push-out from the inner proxy (scaled by kBiped_CollAdjustScalarInner, at least the
+          outer push-out along the same normal) or else from the outer proxy beyond
+          kBiped_MinAllowedOuterDeflection (made horizontal against mProxyUp); clamped to
+@@ -425,43 +498,34 @@
+ void Biped::UpdateCollisionAdjust(const BipedInput &input)
+ {
+     SK3_NESTED_FRAME(0x8305BA58);
++    // RETAIL (Skate 3 TU default.xex 0x82D7C9E0): one path. The larger of the inner / outer push-out; beyond 1 cm
++    // (|d|^2 > 1e-4) it sets the normal and pushes max(|d| - 0.05, 0) * 0.5 along it, made horizontal against mProxyUp
++    // and clamped to 0.1; then the push-out loses its component along the root's up. sk83's inner path (0.9 scalar,
++    // max(inner, outer) along the normal, no dead zone) is gone: walls push about half as hard, with a 5 cm dead zone.
+     mCollisionAdjust = Vector3(0.0f, 0.0f, 0.0f);
++    const Vector3 inner = input.mInnerCollisionDisp;
+     const Vector3 outer = input.mOuterCollisionDisp;
+-    const Vector3 inner = input.mInnerCollisionDisp;
++    const float innerSq = rw::math::vpu::Dot(inner, inner).GetFloat();
++    const float outerSq = rw::math::vpu::Dot(outer, outer).GetFloat();
++    const Vector3 disp = (innerSq > outerSq) ? inner : outer;
++    const float dispSq = (float)SK3_FSEL(innerSq - outerSq, innerSq, outerSq);
+     mCollided = false;
+-    const float outerSq = rw::math::vpu::Dot(outer, outer).GetFloat();
+-    const float innerSq = rw::math::vpu::Dot(inner, inner).GetFloat();
+-    const float minDisp = (float)kBiped_MinCollisionDisp;
+-
+-    if (kBiped_UseInnerCollision && innerSq > minDisp * minDisp)
+-    {
+-        const Vector3 normal = rw::math::vpu::Normalize(inner);
++    if (dispSq > 0.0001f)
++    {
++        VecFloat magnitude;
++        const Vector3 normal = rw::math::vpu::Normalize(disp, magnitude);
+         mCollisionNormal = normal;
+         mCollided = true;
+-        float outerAlong = 0.0f;
+-        if (kBiped_UseOuterCollision)
+-        {
+-            outerAlong = rw::math::vpu::Dot(normal, outer).GetFloat();
+-        }
+-        const float innerAlong = rw::math::vpu::Dot(normal, inner).GetFloat();
+-        const float scalar = (float)kBiped_CollAdjustScalarInner;
+-        const float along = (float)SK3_FSEL(innerAlong - outerAlong, innerAlong, outerAlong);   // max
+-        const Vector3 adjust = normal * VecFloat(along) * VecFloat(scalar);
+-        mCollisionAdjust = PhysicsUtility::ClampVectorWithinMaxLength(adjust, (float)kBiped_CollisionMaxAdjust);
+-    }
+-    else if (kBiped_UseOuterCollision && outerSq > minDisp * minDisp)
+-    {
+-        VecFloat magnitude;
+-        const Vector3 normal = rw::math::vpu::Normalize(outer, magnitude);
+-        mCollisionNormal = normal;
+-        mCollided = true;
+-        const float beyond = magnitude.GetFloat() - (float)kBiped_MinAllowedOuterDeflection;
++        const float beyond = magnitude.GetFloat() - 0.05f;
+         const float push = (float)SK3_FSEL(beyond, beyond, 0.0f);                              // max(beyond, 0)
+         const Vector3 up = mProxyUp;
+-        Vector3 adjust = normal * VecFloat(push) * VecFloat((float)kBiped_CollAdjustScalarOuter);
++        Vector3 adjust = normal * VecFloat(push) * VecFloat(0.5f);
+         adjust = adjust - up * rw::math::vpu::Dot(up, adjust);
+-        mCollisionAdjust = PhysicsUtility::ClampVectorWithinMaxLength(adjust, (float)kBiped_CollisionMaxAdjust);
+-    }
++        mCollisionAdjust = PhysicsUtility::ClampVectorWithinMaxLength(adjust, 0.1f);
++    }
++    const Vector3 rootUp = Matrix44Affine(mTransform).yAxis;
++    const Vector3 adjust = mCollisionAdjust;
++    mCollisionAdjust = adjust - rootUp * rw::math::vpu::Dot(adjust, rootUp);
+ }
+ 
+ /**
+@@ -517,7 +581,8 @@
+ {
+     SK3_NESTED_FRAME(0x83061188);
+     // ground below (OBGroundResult::kGroundBelow): at least half speed
+-    const float minStick = (input.mGround.mFlags & OBGroundResult::kGroundBelow) ? 0.5f : 0.0f;
++    // RETAIL (default.xex TU 0x82D7CF50): also during the first 20 frames after a state change (BipedInput +318)
++    const float minStick = ((input.mGround.mFlags & OBGroundResult::kGroundBelow) || input.mFirstFrames) ? 0.5f : 0.0f;
+     const float stick = (float)SK3_FSEL(minStick - input.mStickSpeed, minStick, input.mStickSpeed);   // max
+ 
+     if (input.mRun)
+@@ -528,58 +593,33 @@
+     {
+         mRunHoldTime = mRunHoldTime - kUpdateTime;
+     }
+-    const bool running = (mRunHoldTime > 0.0f) || input.mRun;
++    // RETAIL: no running on an edge (BipedInput +353)
++    const bool running = ((mRunHoldTime > 0.0f) || input.mRun) && !input.mOnEdge;
+ 
+     float runTime = mRunTime + (running ? kUpdateTime : -kUpdateTime);
+     runTime = (float)SK3_FSEL(-runTime, 0.0f, runTime);                   // max(runTime, 0)
+     mRunTime = runTime;
+     const float rampTime = mRunBlendFromRunTime.max_x;
+-    // past the ramp the run time folds back (2 * ramp - t): the blend eases out again
+-    if ((!running && runTime > rampTime) || runTime >= rampTime * 2.0f)
+-    {
+-        const float folded = SK3_FMSUBS(rampTime, 2.0f, runTime);
+-        mRunTime = (float)SK3_FSEL(-folded, 0.0f, folded);
+-    }
++    // RETAIL (default.xex TU 0x82D7CF50): the run time stops at the graph's end (min(t, max_x)). sk83_na_m folded it
++    // back past the ramp (2 * ramp - t) and wrapped a 2 * ramp hold to 0, a new burst every 10 s of holding A.
++    mRunTime = (float)SK3_FSEL(runTime - rampTime, rampTime, runTime);
+ 
+     const float runSpeed = mRunSpeedFromStick.Evaluate(stick);
+     const float walkSpeed = mWalkSpeedFromStick.Evaluate(stick);
+     const float runBlend = running ? mRunBlendFromRunTime.Evaluate(mRunTime) : 0.0f;
+     mSpeedIntent = SK3_FMADDS(1.0f - runBlend, walkSpeed, runBlend * runSpeed);
+ 
+-    if (kBiped_AllowTurnLimiting)
+-    {
+-        const float t = mTurnLimitTime - kUpdateTime;
+-        mTurnLimitTime = (float)SK3_FSEL(-t, 0.0f, t);
+-        // a new turn direction: limit turning for half a second
+-        if (!(mLastStickTurn * input.mStickTurn > 0.0f) && fabsf(input.mStickTurn) > 0.2f)
+-        {
+-            mTurnLimitTime = 0.5f;
+-        }
+-    }
+-    else
+-    {
+-        mTurnLimitTime = 0.0f;
+-    }
++    // RETAIL: no turn limiting (sk83's kBiped_AllowTurnLimiting defaulted off: same result) and no TurnScaleFromCadence
++    mTurnLimitTime = 0.0f;
+     mTurnIntent = input.mStickTurn;
+     mLastStickTurn = input.mStickTurn;
+-    if (mTurnLimitTime > 0.0f)
+-    {
+-        const bool turningLeft = input.mStickTurn < 0.0f;
+-        float phase = mCadence.mPhase;
+-        if (turningLeft == input.mCadenceMirrored)
+-        {
+-            phase = phase + ((phase < 0.5f) ? 0.5f : -0.5f);
+-        }
+-        mTurnIntent = mTurnIntent * mTurnScaleFromCadence.Evaluate(phase);
+-    }
+-
+-    if (mCollided && mSpeedIntent > 0.0f)
++
++    // RETAIL: the wall auto turn is skipped in the direct mode (+432) and takes the world stick (+256) as the stick
++    // direction (sk83: proxy z * stick speed + proxy x * stick turn).
++    if (mCollided && !input.mDirectInput && mSpeedIntent > 0.0f)
+     {
+         const Vector3 up(0.0f, 1.0f, 0.0f);
+-        const Matrix44Affine proxy = mProxyTransform;
+-        // the stick direction in the proxy frame
+-        const Vector3 stickDir = rw::math::vpu::MultAdd(proxy.zAxis, Vector3(VecFloat(input.mStickSpeed)),
+-                                                        proxy.xAxis * VecFloat(input.mStickTurn));
++        const Vector3 stickDir = input.mWorldStick;
+         const Vector3 intoWall = -mCollisionNormal;
+         const float stickAngle = rw::math::vpu::NormalizeAngle(
+             Math::AngleBetweenVectors(intoWall, stickDir, up)).GetFloat();
+@@ -720,10 +760,7 @@
+ void Biped::UpdateVelocity(const BipedInput &input)
+ {
+     SK3_NESTED_FRAME(0x830697B8);
+-    if (fabsf(mSpeedIntent) > 0.0f)
+-    {
+-        mUseDismountVelocityDelta = false;
+-    }
++    // RETAIL (default.xex TU 0x82D7D9B0): mUseDismountVelocityDelta is gone (no 0.1 cap after a dismount).
+ 
+     const Matrix44Affine transform = mTransform;
+     const Vector3 normal = mGroundNormal;
+@@ -753,17 +790,43 @@
+                                              heading * VecFloat(speed) * VecFloat(newFraction));
+     const float turnRate = mTurnRateFromSpeed.Evaluate(mSpeed);
+     const float yawRateDelta = SK3_FMSUBS(mTurnIntent * turnRate, rw::math::fpu::DEGREES_TO_RADIANS, mYawRate);
+-    float maxDelta = mUseDismountVelocityDelta ? (float)kBiped_MaxVelDeltaDismount : (float)kBiped_MaxVelDelta;
++    float maxDelta = 0.2f;   // RETAIL: always 0.2 (0.5 with the ramp latch, not ported)
+ 
+     if (input.mCadenceTarget >= 0.0f)
+     {
+-        if (mVelocityBlendTime < 0.0f)
++        const bool first = mVelocityBlendTime < 0.0f;
++        if (first)
+         {
+             mVelocityBlendTime = input.mVelocityBlendTime;
+         }
+-        const float keep = (input.mVelocityBlendTime < 0.001f) ? 0.0f : mVelocityBlendTime / input.mVelocityBlendTime;
++        // RETAIL foot-plant blend: keep = min(1.25 * t / T, 1); after the first frame, when the target is more than
++        // 1.1x faster than the velocity, keep <= 0.5 (catch up faster); with kGroundBelow at least 1 m/s.
++        const float ratio = (input.mVelocityBlendTime < 0.001f) ? 0.0f : mVelocityBlendTime / input.mVelocityBlendTime;
++        float keep = ratio * 1.25f;
++        keep = (float)SK3_FSEL(1.0f - keep, keep, 1.0f);
++        if (!first)
++        {
++            const float speedNow = rw::math::vpu::Magnitude(velocity).GetFloat();
++            const float speedTarget = rw::math::vpu::Magnitude(input.mTargetVelocity).GetFloat();
++            if (speedTarget > speedNow * 1.1f)
++            {
++                keep = (float)SK3_FSEL(keep - 0.5f, 0.5f, keep);
++            }
++        }
+         desired = rw::math::vpu::MultAdd(velocity, Vector3(VecFloat(keep)),
+                                          input.mTargetVelocity * VecFloat(1.0f - keep));
++        if (input.mGround.mFlags & OBGroundResult::kGroundBelow)
++        {
++            const float mag = rw::math::vpu::Magnitude(desired).GetFloat();
++            if (mag < 0.01f)
++            {
++                desired = heading;
++            }
++            else if (mag < 1.0f)
++            {
++                desired = desired * VecFloat(1.0f / mag);
++            }
++        }
+         const float t = mVelocityBlendTime - kUpdateTime;
+         mVelocityBlendTime = (float)SK3_FSEL(-t, 0.0f, t);
+         maxDelta = 100.0f;
+@@ -779,7 +842,10 @@
+     mYawRate = (float)SK3_FSEL(maxTurnChange - limited, limited, maxTurnChange) + mYawRate;
+     if (mCollided)
+     {
+-        newVelocity = PhysicsUtility::RemovePositiveComponent(newVelocity, -input.mInnerCollisionDisp);
++        // RETAIL: the into-wall part goes from the desired and the new velocity, against -mCollisionNormal
++        // (sk83: the new velocity only, against -inner push-out)
++        desired = PhysicsUtility::RemovePositiveComponent(desired, -mCollisionNormal);
++        newVelocity = PhysicsUtility::RemovePositiveComponent(newVelocity, -mCollisionNormal);
+     }
+ 
+     mForwardAccel = rw::math::vpu::Dot(desired - velocity, transform.zAxis).GetFloat();
+@@ -797,6 +863,12 @@
+ void Biped::UpdateGroundNormal(const BipedInput &input)
+ {
+     SK3_NESTED_FRAME(0x83061770);
++    // RETAIL (default.xex TU 0x82D7E2A8): only with kHasGround, and the blend is 0.5 (sk83 kBiped_GroundNormalBlend
++    // 0.9): the root up follows the ground about 5x faster. Not ported: the kHasSplineGround tilted normal.
++    if (!(input.mGround.mFlags & OBGroundResult::kHasGround))
++    {
++        return;
++    }
+     const Vector3 groundNormal = input.mGround.mGroundNormal;
+     const Vector3 current = mGroundNormal;
+     const float angle = AbsNormalizedAngle(Math::AngleBetweenVectors(current, groundNormal));
+@@ -807,7 +879,7 @@
+             return;
+         }
+     }
+-    const float blend = (float)kBiped_GroundNormalBlend;
++    const float blend = 0.5f;
+     const Vector3 blended = rw::math::vpu::MultAdd(current, Vector3(VecFloat(blend)), groundNormal * VecFloat(1.0f - blend));
+     mGroundNormal = NormalizeOr(blended, current);
+ }
+@@ -822,33 +894,53 @@
+ void Biped::UpdateProxyUp(const BipedInput &input)
+ {
+     SK3_NESTED_FRAME(0x8305C1E8);
++    // RETAIL (Skate 3 TU default.xex 0x82D7E840). Target as sk83 (ground normal weighted by speed / 8, within 36 deg of
++    // it) but without the acceleration lean. The step (blend 0.2, sk83 0.1) is limited in the proxy frame: its x part
++    // to +-0.025, the change of step to +-0.006 on x and +-0.05 on z (y free); sk83 clamped |delta| <= 0.1 and
++    // |change| <= 0.05. The lean (0.7 x side, 0.04 x forward, none with mNoGroundReaction) is a separate vector,
++    // smoothed 0.95, and the proxy transform is built from mProxyUp + lean (mProxyUpLeaned).
+     const VecFloat invMaxSpeed(1.0f / (float)kBiped_ReckoningMaxSpeed);
+     const Vector3 velocity = mVelocity;
+     const float speedFraction = FselClamp((invMaxSpeed * rw::math::vpu::Magnitude(velocity)).GetFloat(), 0.0f, 1.0f);
+     const float normalWeight = speedFraction * (float)kBiped_GroundNormalScalar;
+-    const float upBlend = (float)kBiped_UpVectorBlend;
+-    const float maxDeltaDelta = (float)kBiped_UpVectorMaxDeltaDelta;
+     const float maxAngle = (VecFloat((float)kBiped_MaxGroundAngleDegs) * VecFloat(rw::math::fpu::DEGREES_TO_RADIANS)).GetFloat();
+     const Matrix44Affine transform = mTransform;
+ 
++    const Vector3 up(0.0f, 1.0f, 0.0f);
++    const Vector3 groundNormal = mGroundNormal;
++    const Vector3 target = rw::math::vpu::MultAdd(groundNormal, Vector3(VecFloat(normalWeight)), up * VecFloat(1.0f - normalWeight));
++    const Vector3 clamped = PhysicsUtility::ClampVectorWithinAngleRange(target, groundNormal, maxAngle);
++    const Vector3 targetUp = NormalizeOr(clamped, transform.yAxis);
++
++    const Matrix44Affine proxy = mProxyTransform;
++    const Vector3 px = proxy.xAxis;
++    const Vector3 pz = proxy.zAxis;
++    const Vector3 proxyUp = mProxyUp;
++    const Vector3 lastDelta = mProxyUpDelta;
++    // the step, its x part within +-0.025
++    Vector3 delta = (targetUp - proxyUp) * VecFloat(0.2f);
++    const float dx = rw::math::vpu::Dot(delta, px).GetFloat();
++    delta = (delta - px * VecFloat(dx)) + px * VecFloat(FselClamp(dx, -0.025f, 0.025f));
++    // the change of step: x within +-0.006, z within +-0.05
++    Vector3 change = delta - lastDelta;
++    const float cx = rw::math::vpu::Dot(change, px).GetFloat();
++    change = (change - px * VecFloat(cx)) + px * VecFloat(FselClamp(cx, -0.006f, 0.006f));
++    const float cz = rw::math::vpu::Dot(change, pz).GetFloat();
++    change = (change - pz * VecFloat(cz)) + pz * VecFloat(FselClamp(cz, -0.05f, 0.05f));
++    const Vector3 step = lastDelta + change;
++    mProxyUp = NormalizeOr(proxyUp + step, proxyUp);
++    mProxyUpDelta = step;
++
+     Vector3 lean(0.0f, 0.0f, 0.0f);
+     if (!input.mNoGroundReaction)
+     {
+-        lean = rw::math::vpu::MultAdd(transform.zAxis, Vector3(VecFloat((float)kBiped_ZLeanScalar * mForwardAccel)),
+-                                      transform.xAxis * VecFloat((float)kBiped_XLeanScalar * mSideAccel));
+-    }
+-    const Vector3 up(0.0f, 1.0f, 0.0f);
+-    const Vector3 groundNormal = mGroundNormal;
+-    const Vector3 target = rw::math::vpu::MultAdd(groundNormal, Vector3(VecFloat(normalWeight)), up * VecFloat(1.0f - normalWeight)) + lean;
+-    const Vector3 clamped = PhysicsUtility::ClampVectorWithinAngleRange(target, groundNormal, maxAngle);
+-    const Vector3 targetUp = NormalizeOr(clamped, transform.yAxis);
+-
+-    const Vector3 proxyUp = mProxyUp;
+-    const Vector3 delta = PhysicsUtility::ClampVectorWithinMaxLength((targetUp - proxyUp) * VecFloat(upBlend), (float)kBiped_UpVectorMaxDelta);
+-    const Vector3 lastDelta = mProxyUpDelta;
+-    const Vector3 step = PhysicsUtility::ClampVectorAWithinRangeOfVectorB(delta, lastDelta, maxDeltaDelta);
+-    mProxyUp = NormalizeOr(proxyUp + step, proxyUp);
+-    mProxyUpDelta = step;
++        lean = rw::math::vpu::MultAdd(transform.xAxis, Vector3(VecFloat(mSideAccel * 0.7f)),
++                                      transform.zAxis * VecFloat(mForwardAccel * 0.04f));
++    }
++    const Vector3 smoothed = rw::math::vpu::MultAdd(Vector3(mProxyLean), Vector3(VecFloat(0.95f)), lean * VecFloat(0.05f));
++    mProxyLean = smoothed;
++    const Vector3 upNow = mProxyUp;
++    mProxyUpLeaned = NormalizeOr(smoothed + upNow, upNow);
+ }
+ 
+ /**
+@@ -1082,7 +1174,7 @@
+ {
+     SK3_NESTED_FRAME(0x83069D10);
+     const Matrix44Affine transform = mTransform;
+-    const Vector3 up = mProxyUp;
++    const Vector3 up = mProxyUpLeaned;   // RETAIL (0x82D80360): Biped +448, mProxyUp + the smoothed lean
+     Matrix44Affine proxy = mProxyTransform;
+     proxy.xAxis = rw::math::vpu::Normalize(rw::math::vpu::Cross(up, transform.zAxis));
+     proxy.yAxis = up;
+@@ -1130,7 +1222,13 @@
+ {
+     SK3_NESTED_FRAME(0x83069F00);
+     const Matrix44Affine proxy = mProxyTransform;
+-    const Vector3 relativeVelocity = Vector3(mProxyVelocity) - Vector3(mGroundVelocity);
++    Vector3 relativeVelocity = Vector3(mProxyVelocity) - Vector3(mGroundVelocity);
++    if (mCollided)
++    {
++        // RETAIL (default.xex TU 0x82D80720): no wall component (no fast cadence against a wall)
++        const Vector3 n = mCollisionNormal;
++        relativeVelocity = relativeVelocity - n * rw::math::vpu::Dot(n, relativeVelocity);
++    }
+     const Vector3 horizontal = relativeVelocity - proxy.yAxis * rw::math::vpu::Dot(proxy.yAxis, relativeVelocity);
+     const float horizontalSpeed = rw::math::vpu::Magnitude(horizontal).GetFloat();
+     float cadenceSpeed = horizontalSpeed;
+@@ -1197,20 +1295,52 @@
+         }
+         mCadence.mRate = rate;
+         mCadence.mTargetPhase = -1.0f;
+-        if (kBiped_AllowCadenceWarping && (input.mGround.mFlags & 0x180))   // steep up / steep down target
++        // RETAIL: warping always allowed, but not when collided or on an edge
++        if (!mCollided && !input.mOnEdge && (input.mGround.mFlags & 0x180))   // steep up / steep down target
+         {
+             const Matrix44Affine transform = mTransform;
+             const float distance = (rw::math::vpu::Magnitude(input.mGround.mTargetStart - transform.wAxis) - VecFloat(0.2f)).GetFloat();
+             const float time = distance / cadenceSpeed;
+             if (time > 0.00833333f)                                  // half a frame (0x82252730)
+             {
++                // RETAIL: rates within [0.4, 2.5] x the current rate, foot-down phases 0.45 / 0.95 (sk83 0.4 / 0.9 and
++                // no change when the rate would exceed 3.5x)
++                const float lo = mCadence.mRate * 0.4f;
++                const float hi = mCadence.mRate * 2.5f;
++                const float phase = mCadence.mPhase;
+                 if (input.mGround.mFlags & 0x100)
+                 {
+-                    mCadence.SlowToNearest(0.4f, 0.9f, time, 3.5f);
++                    // 0x82D7AB48 with one phase: 0.9 when the phase is in (0.37, 0.87], else 0.4
++                    const float target = (phase > 0.37f && phase <= 0.87f) ? 0.9f : 0.4f;
++                    const float rate = BipedCadence::Wrap(0.0f, target - phase, 1.0f) / time;
++                    mCadence.mRate = FselClamp(rate, 0.0f, hi);
+                     mCadence.Update(kUpdateTime);
+                     return;
+                 }
+-                mCadence.MatchNearestRate(0.4f, 0.9f, time, 3.5f);
++                // 0x82D7AC30
++                const float rateA = BipedCadence::Wrap(0.0f, 0.45f - phase, 1.0f) * (1.0f / time);
++                const float rateB = BipedCadence::Wrap(0.0f, 0.95f - phase, 1.0f) * (1.0f / time);
++                const float current = mCadence.mRate;
++                const bool inA = !(rateA < lo) && !(rateA > hi);
++                const bool inB = !(rateB < lo) && !(rateB > hi);
++                if (inA && inB)
++                {
++                    mCadence.mRate = (fabsf(current - rateA) < fabsf(current - rateB)) ? rateA : rateB;
++                }
++                else if (inA)
++                {
++                    mCadence.mRate = rateA;
++                }
++                else if (inB)
++                {
++                    mCadence.mRate = rateB;
++                }
++                else
++                {
++                    const float outA = (rateA < lo) ? lo - rateA : rateA - hi;
++                    const float outB = (rateB < lo) ? lo - rateB : rateB - hi;
++                    mCadence.mRate = FselClamp(outA < outB ? rateA : rateB, lo, hi);
++                }
+             }
+         }
+     }
+@@ -1323,7 +1453,29 @@
+         yawRate = (float)SK3_FSEL(hi - yawRate, yawRate, hi);
+         const float angle = FselClamp(yawRate * (float)kBiped_JumpTurnTime, -maxAngle, maxAngle);
+         const Matrix33 rotation = AxisRotation(up, VecFloat(angle));
+-        const Vector3 horizontal = bodyVelocity - alongUp;
++        Vector3 horizontal = bodyVelocity - alongUp;
++        // RETAIL (default.xex TU GetLaunchInfo 0x82D7BA78, the OffBoardJump case; offboard_cars.cpp in the decomp's
++        // retail/src): the part of the horizontal velocity that points back against the heading (launch normal = the
++        // flat anim z, PPI +224) is dropped, and while it is slower than 1 m/s the world stick (PPI +2692 / +2688, the
++        // mod's mOB_BipedWorldX / Z) is added and the sum clamped to 1 m/s (ClampVectorWithinMaxLength 0x82BD3D90): a
++        // standing jump goes where the stick points (sk83: almost straight up). Retail skips the stick while its PPI
++        // word +2472 bit 28 is set (not mapped in the mod's sk83 PPI: APPROXIMATION, always on). Retail's collided branch
++        // (Biped +708 mCollided, |h| >= 1, stick > 0.9: the stick turned along the wall within 45 deg) only feeds the
++        // retail trajectory selector's new launch vector (+16), which the mod's sk83 selector does not have.
++        static const bool sk83Launch = getenv("OFFBOARD_TEST_SK83LAUNCH") != NULL;   // TEST ONLY: sk83's launch
++        if (!sk83Launch)
++        {
++            Vector3 heading = processedPhysIn->mEffectiveAnimTransform.zAxis;
++            heading.SetY(0.0f);
++            heading = NormalizeOr(heading, Vector3(0.0f, 0.0f, 0.0f));
++            const float along = rw::math::vpu::Dot(horizontal, heading).GetFloat();
++            horizontal = horizontal + heading * VecFloat((float)SK3_FSEL(-along, 0.0f, along) - along);
++            if (rw::math::vpu::Dot(horizontal, horizontal).GetFloat() < 1.0f)
++            {
++                const Vector3 stick(processedPhysIn->mOB_BipedWorldX, 0.0f, processedPhysIn->mOB_BipedWorldZ);
++                horizontal = PhysicsUtility::ClampVectorWithinMaxLength(stick + horizontal, 1.0f);
++            }
++        }
+         velocity = rw::math::vpu::Transform(rw::math::vpu::MultAdd(horizontal, Vector3(VecFloat(mJumpHorizontalScale)), upVelocity),
+                                             rotation);
+         numTrajectories = (int)kBiped_NumTrajectories;
+@@ -1363,6 +1515,10 @@
+     physOut->GetOffBoard()->mAirComVelocity = mProxyVelocity;     // +0x40 (Biped_Air writes it too)
+     physOut->GetOffBoard()->mCadence = mCadence.mPhase;         // +0x50
+     physOut->GetOffBoard()->mLocoState = mGait;                 // +0x54
++    // RETAIL (ProcessOutput 0x82DB6EC0): PhysOut_OffBoard +333 = mCollided, +288 = mCollisionNormal (the input
++    // listener's OB_Mag reads them next frame)
++    physOut->GetOffBoard()->mBipedCollided = mCollided;
++    physOut->GetOffBoard()->mBipedCollisionNormal = mCollisionNormal;
+ }
+ 
+ // ---------------------------------------------------------------------------------------------

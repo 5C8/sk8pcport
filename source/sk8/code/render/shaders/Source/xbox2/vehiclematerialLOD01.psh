@@ -1,0 +1,47 @@
+#include "character_defines.h"
+
+sampler diffuse;
+
+float4 colorize_red;
+float4 colorize_blue;
+                              
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{  
+	half4	cDiffuse		 = tex2D( diffuse, In.UV.xy );
+
+	GetLightConstants(1.0);
+
+	half	fNdotKL = max(0, dot(In.vNormal, key_light_direction.xyz));
+	half4	d_key_light = fNdotKL * key_light_color * light_intensities.x;
+	
+	half	fNdotSL = max(0, dot(In.vNormal, sec_light_direction.xyz));
+	half4	d_sec_light = fNdotSL * sec_light_color * light_intensities.y;
+	  
+	half4	fill_light = max(0, dot(In.vNormal, fill_light_direction.xyz))*fill_light_color * light_intensities.z;
+		
+	half4	rim_light = max(0, dot(In.vNormal, rim_light_direction.xyz))*rim_light_color * light_intensities.w;
+
+	half3  vViewDir = normalize(vViewPos.xyz - In.vPos);
+	half4 fenv = GetReflection(In.vNormal, vViewDir, 1) * max(0, dot(In.vNormal, half3(0, 1, 0)));
+
+  	if(cDiffuse.y < 0.035f) // This is the minimum green level that one needs to apply if they don't want to colorize a part
+  	{
+	  	cDiffuse.xyz = (cDiffuse.x * colorize_red + cDiffuse.z * colorize_blue).xyz;
+  	}
+
+	half4 ir = CalculateIrradiance(half4(In.vNormal, 1.0), irradiance) * cDiffuse;
+	ir.w = 1;
+
+	half4 outcol =  (
+			ambient_color * light_channels.x + //ambient
+			ir *light_channels.z +  //irradiance
+			cDiffuse * (d_key_light+ d_sec_light + fill_light + rim_light)*light_channels.y * diffuse_tint * diffuse_tint.w  + //diffuse
+			fenv * brightness_modulator.w);
+
+#ifdef SHADERDEBUG
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0, 0, 0, 1), fenv, half4(0,0,0,1), half4(0,0,0,1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 	
+#endif
+    return PS_Fog_Bloom_Tone(outcol, In.Fog);
+  
+}                                             

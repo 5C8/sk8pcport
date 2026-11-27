@@ -1,0 +1,6 @@
+#include "character_defines.h"
+                                  
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In) : COLOR               
+{                                             
+    return half4(0, 0, 0, 1);
+}                                             

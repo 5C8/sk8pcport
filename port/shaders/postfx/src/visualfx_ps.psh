@@ -1,0 +1,156 @@
+// Hand-written from the disassembly of the Xbox 360 microcode array visualFX_PS (port/shaders/postfx/disasm).
+// D3D9 dialect: goes through port/shaders/tools/prep_shader.py with the original CTAB as the register map.
+// Checked against the microcode on the GPU: port/shaders/tools/postfx_gpu.py (docs/postfx_verification.md).
+//
+// The first full-screen post-FX pass (PostFX::ApplyVisualFX), main -> main2:
+//   screen_texture  s0  the resolved scene
+//   depth_texture   s1  the depth / stencil surface as the Xbox colour bytes (x = depth bits 8-15, y = bits 0-7,
+//                       z = stencil, w = bits 16-23: re_pc's DEPTHBYTES_PS copy)
+//   bloom_texture   s3  the quarter size bloom
+// rgb: bloom (screen blend), the two NIS colour effects (colour matrix, saturate colour, posterize) blended by view
+// depth, the grunge-centred quantise vignette, the character stencil mask, the deck ambient occlusion.
+// a:   the depth of field / motion blur weight uberPostFX blends the half size blur buffer with.
+
+float4 g_focalConstantsNear;      // x: 1 / ramp length, y: focal plane (PostFX::SetLinearFocalPlanes)
+float4 g_focalConstantsFar;       // x: -1 / ramp length, y: focal plane
+float4 g_DOFCameraInfoX;          // -(far * near / (far - near))
+float4 g_DOFCameraInfoY;          // far / (far - near): view z = X / (depth - Y)
+float4 g_MotionBlurMatrix_row1;   // current view -> previous view (columns)
+float4 g_MotionBlurMatrix_row2;
+float4 g_MotionBlurMatrix_row3;
+float4 g_MotionBlur_Intensity;    // x
+float4 g_GrungeVignette_Center;   // xy
+float4 g_Quantise_Radius_Feather; // x: radius, y: 1 / feather width
+float4 g_bDOFLerpScale;           // x
+float4 g_NISNear_Dist;            // x
+float4 g_NISFar_Dist;             // x
+float4 g_bDOF;                    // x: motion blur on
+float4 g_Saturate_Colour_A;       // effect A (the far effect): rgb
+float4 g_Saturate_Intensity_A;    // x
+float4 g_PostBrightness_A;        // x: posterize brightness * steps
+float4 g_PostModulate_A;          // x: posterize modulation * steps
+float4 g_PostQuantise_A;          // x: posterize steps (0 = off: see QuantiseEffect)
+float4 g_FxMatrixR_A;             // colour matrix rows: contrast, brightness, greyscale, negative
+float4 g_FxMatrixG_A;
+float4 g_FxMatrixB_A;
+float4 g_Saturate_Colour_B;       // effect B (the near effect)
+float4 g_Saturate_Intensity_B;
+float4 g_PostBrightness_B;
+float4 g_PostModulate_B;
+float4 g_PostQuantise_B;
+float4 g_FxMatrixR_B;
+float4 g_FxMatrixG_B;
+float4 g_FxMatrixB_B;
+float4 g_StencilLerpMod;          // x: how much of the effects the character (stencil) keeps off
+float4 g_Deck_Matrix_row1;        // view -> deck space (rows)
+float4 g_Deck_Matrix_row2;
+float4 g_Deck_Matrix_row3;
+float4 g_FOV;                     // xy: -2 * the half field of view extents (quarter turns)
+float4 DeckAO_XLen;
+float4 DeckAO_ZLen;
+float4 DeckAO_Radius;
+float4 DeckAO_HeightFallOff;
+float4 DeckAO_Colour;
+sampler screen_texture;
+sampler depth_texture;
+sampler bloom_texture;
+
+// Xenos multiply: 0 * anything = 0, also for inf / NaN. The program divides by the posterize step count, which is 0
+// when an effect is off (its brightness and modulation are 0 too, PostFX::ApplyFX), and by the NIS distance range.
+// The console's multiply rule turns the resulting 0 * inf into 0; IEEE gives NaN (black pixels), and a Vulkan driver
+// may assume no inf / NaN at all, so the reciprocals are written to stay finite with the console's results instead.
+float xmul(float a, float b) { return (a == 0.0 || b == 0.0) ? 0.0 : a * b; }
+float3 xmul(float3 a, float3 b) { return float3(xmul(a.x, b.x), xmul(a.y, b.y), xmul(a.z, b.z)); }
+float3 xmad(float3 a, float3 b, float3 c) { return xmul(a, b) + c; }
+
+static const float3 kLum = float3(0.3, 0.6, 0.1);
+
+// One NIS effect: colour matrix, saturate colour, posterize (quantise) by `steps`, faded to plain by `keep`.
+float3 ColourEffect(float3 c, float4 mr, float4 mg, float4 mb, float3 satColour, float satIntensity,
+                    float brightness, float modulate, float steps, float keep)
+{
+    float4 c1 = float4(c, 1.0);
+    float3 m = float3(dot(mr.zxyw, c1.zxyw), dot(mg.zxyw, c1.zxyw), dot(mb.zxyw, c1.zxyw));
+    float lum = dot(m.bgr, kLum.bgr) ;
+    float3 s = saturate(m * (lum * satIntensity + satColour));
+    float3 p = s * modulate + brightness;
+    float inv = steps != 0.0 ? 1.0 / steps : 0.0;   // console: inf, times p = 0 (no steps: no brightness / modulation)
+    float t = xmul(floor(dot(p.bgr, kLum.bgr)), inv);
+    float3 pq = xmul(p, inv);
+    t = t + t;
+    float3 q = xmul(pq, xmad(t, 1.0 - pq, pq));
+    return xmad(pq - q, keep, q);
+}
+
+float4 main(float2 uv : TEXCOORD0) : COLOR
+{
+    float3 bloom = tex2D(bloom_texture, uv).rgb;
+    float3 scene = tex2D(screen_texture, uv).rgb;
+    float4 zs = tex2D(depth_texture, uv);
+
+    // Depth (24 bits from three bytes) and stencil (the character mask).
+    float depth = dot(zs.ywx, float3(1.5199185e-05, 0.99609381, 0.0038909914));
+    float stencil = saturate(zs.z);
+    float character = saturate(stencil * 2.0 - 1.0);
+    float stencilLerp = saturate(stencil + stencil) * g_StencilLerpMod.x;
+    float z = (1.0 / (depth - g_DOFCameraInfoY.x)) * g_DOFCameraInfoX.x;
+
+    // View-space position and the deck's ambient occlusion.
+    float2 ndc = uv - 0.5;
+    float4 P = float4(g_FOV.x * ndc.x * z, g_FOV.y * ndc.y * z, z, 1.0);
+    float3 deck = float3(dot(g_Deck_Matrix_row1.zxyw, P.zxyw), dot(g_Deck_Matrix_row2.zxyw, P.zxyw), dot(g_Deck_Matrix_row3.zxyw, P.zxyw));
+    float ax = saturate(abs(deck.x) - DeckAO_XLen.x);
+    float az = saturate(abs(deck.z) - DeckAO_ZLen.x);
+    float aoDist = sqrt(abs(ax * ax + az * az));
+    float ao = DeckAO_Radius.x > aoDist ? 1.0 - saturate(aoDist * (1.0 / DeckAO_Radius.x)) : 0.0;
+    ao = ao * (1.0 - saturate((0.08 - deck.y) * DeckAO_HeightFallOff.x));
+    if (deck.y - 0.08 > -0.04)
+        ao = 0.0;
+    // PC-only deviation (docs/postfx_verification.md 6): no deck AO on the character pixels (stencil 255: the skater
+    // and the board). The console darkens every pixel below 4 cm in deck space, which put a hard-edged dark band over
+    // the lower half of the wheels and trucks; the AO is meant for the ground under the board, which keeps it.
+    ao = ao * (1.0 - character);
+    float3 aoTint = (1.0 - DeckAO_Colour.rgb) * saturate(1.0 - ao) + DeckAO_Colour.rgb;
+
+    // Camera motion: where this pixel's view position was on the previous frame's screen (NDC, y down).
+    float4 V = float4(-2.0 * ndc * z, z, 1.0);
+    float w = max(dot(g_MotionBlurMatrix_row3, V), 0.5 * z);
+    float2 motion = -float2(dot(g_MotionBlurMatrix_row1, V), dot(g_MotionBlurMatrix_row2, V)) * (1.0 / w) - 2.0 * ndc;
+    // Blur length 45 * intensity * |motion| with x in units of the screen height (console 16:9: x * 9 / 16); PC:
+    // the render target's aspect, the same at 16:9.
+    float tw, th;
+    screen_texture_t.GetDimensions(tw, th);
+    float xAspect = 0.5625 * ((tw * 9.0) / (th * 16.0));
+    float mbx = 80.0 * ((xAspect * g_MotionBlur_Intensity.x) * motion.x);
+    float mby = 45.0 * (g_MotionBlur_Intensity.x * motion.y);
+    float blur = saturate(sqrt(abs(mbx * mbx + mby * mby)));
+
+    // Depth of field: the far ramp beyond its focal plane, else the near ramp.
+    bool far = z >= g_focalConstantsNear.y;
+    float plane = far ? g_focalConstantsFar.y : g_focalConstantsNear.y;
+    float slope = far ? g_focalConstantsFar.x : g_focalConstantsNear.x;
+    float coc = saturate((plane - z) * slope);
+    float nearCharacter = saturate(((10.0 - z) * 0.2) * character);   // the skater close to the camera stays sharp
+    float dofWeight = saturate(coc * g_bDOFLerpScale.x);
+    float blurWeight = saturate(g_bDOF.x * blur * (1.0 - nearCharacter));
+
+    // Quantise vignette around the grunge centre (PC: the shape of uberPostFX's grunge vignette, the console's in screen
+    // pixels with the corners matched; the same at 16:9).
+    float k = (tw * 9.0) / (th * 16.0);
+    float2 g = (uv - g_GrungeVignette_Center.xy) * (float2(k, 1.0) * (k != 1.0 ? sqrt(2.0 / (k * k + 1.0)) : 1.0));
+    g = g + g;
+    float quantise = saturate(g_Quantise_Radius_Feather.y * (sqrt(abs(g.x * g.x + g.y * g.y)) - g_Quantise_Radius_Feather.x));
+    float keep = 1.0 - quantise;
+
+    // Bloom (screen blend), the two effects blended by NIS distance, the character kept back by the stencil.
+    float3 c = (1.0 - scene) * bloom + scene;
+    float3 fxA = ColourEffect(c, g_FxMatrixR_A, g_FxMatrixG_A, g_FxMatrixB_A, g_Saturate_Colour_A.rgb, g_Saturate_Intensity_A.x,
+                              g_PostBrightness_A.x, g_PostModulate_A.x, g_PostQuantise_A.x, keep);
+    float3 fxB = ColourEffect(c, g_FxMatrixR_B, g_FxMatrixG_B, g_FxMatrixB_B, g_Saturate_Colour_B.rgb, g_Saturate_Intensity_B.x,
+                              g_PostBrightness_B.x, g_PostModulate_B.x, g_PostQuantise_B.x, keep);
+    float nisRange = g_NISFar_Dist.x - g_NISNear_Dist.x;
+    float nis = nisRange != 0.0 ? saturate((z - g_NISNear_Dist.x) * (1.0 / nisRange)) : (z - g_NISNear_Dist.x > 0.0 ? 1.0 : 0.0);
+    float3 fx = xmad(nis, fxA - fxB, fxB);
+    fx = xmad(stencilLerp, c - fx, fx);
+    return float4(xmul(fx, aoTint), max(dofWeight, blurWeight));
+}

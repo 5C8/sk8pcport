@@ -1,0 +1,37 @@
+--- a/inc/audio/footstepcommon.h
++++ b/inc/audio/footstepcommon.h
+@@ -40,6 +40,8 @@
+ class Playercharacter_footstep;
+ } // namespace Csis
+ 
++class Splice;   // PORT-FIX: Skate 1's splice (audio/splicer/spliceobjects.h), wrapped by Splicer::Splice below
++
+ // ---------------------------------------------------------------------------------------------
+ // Splicer (Skate 2/3 version; not decompiled, src/externals/e_audio.tsv). Skate 1's Splicer is an
+ // older API (Splice(type, index, submix, wetmix, wetVol), Play(int, int, int, float)).
+@@ -75,7 +77,7 @@
+ {
+ public:
+     // 0x82B3FB00 operator new (splice pool), 0x82B3FB60 operator delete (size_t: an operator new
+-    // must take size_t; 32-bit in the sk83 build)
++    // must take size_t; 32-bit in the sk83 build). PORT-FIX: the mod's audio heap (src/audio/offboard_audio.cpp).
+     static void *operator new(size_t size);
+     static void operator delete(void *ptr);
+ 
+@@ -91,11 +93,11 @@
+     // 0x82B406D8
+     bool IsPlaying();
+ 
+-    // The object is opaque to the decomp but its SIZE is not: `new Splice` passes sizeof(Splice) to
+-    // the pool operator new 0x82B3FB00 (sk83: li r3,92). An empty class asked for 1 byte, and the pool
+-    // handed the request to another heap (A/B: SFXObj_OffBoard splice pointers 0x41302Bxx instead of
+-    // pool blocks).
+-    unsigned char mOpaque[0x5C];
++    // PORT-FIX: the sk83 object is opaque to the decomp (0x5C bytes from the splice pool). In the Skate 1 mod it
++    // wraps one of Skate 1's splices (::Splice, spliceobjects.h) made from the mod's splice bank: the sk83 bank /
++    // index is remapped to a variant of sk83_offboard.bnk (src/audio/offboard_audio.cpp). NULL when the mod's bank
++    // has no such splice (then the methods do nothing and IsPlaying is false).
++    ::Splice *mpSplice;
+ };
+ SK3_CHECK_SIZE(Splice, 0x5C);
+ 

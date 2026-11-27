@@ -1,0 +1,65 @@
+#include "environment_defines.h"
+#ifdef SHADOWMAP
+#include "common_shadow.h"
+#endif	// SHADOWMAP
+
+
+sampler diffuse;
+sampler diffuse2;
+sampler normal;
+sampler normal2;
+sampler specular;
+
+float4 normal_map_multiplier;
+float4 transition;       
+
+
+float4 main( VS_OUT_UV_NORMAL_TANGENT_BINORMAL In ) : COLOR               
+{
+	half3x3 matTBN = half3x3(normalize(In.vTangent), normalize(In.vBinormal), normalize(In.vNormal));
+	half TransitionNormalPower = transition.x;
+	half TransitionNormalOffset = transition.y;
+	half TransitionDiffusePower = transition.z;
+	half TransitionDiffuseOffset = transition.w;
+	half4	flat_texture		= GetDiffuseTexture( diffuse, In.UV.xy/normal_map_multiplier.x);
+	half4	slope_texture		= GetDiffuseTexture( diffuse2, In.UV.xy/normal_map_multiplier.y); 
+	half3	normal_map_flat		= tex2D( normal, In.UV.xy/normal_map_multiplier.x);
+	half3	normal_map_slope	= tex2D( normal2, In.UV.xy/normal_map_multiplier.y);
+	half  cSpecularMask		= tex2D( specular, In.UV.xy);
+	half3 geo_normal = In.vNormal.xyz;
+	half blendN = 1-abs(pow( abs(geo_normal.y), TransitionNormalPower ) - TransitionNormalOffset);
+	half3 normal = half4(lerp(normal_map_flat , normal_map_slope, blendN), 1.0);
+	//convert between unsigned and signed normal map data
+	normal = normalize(normal * 2.0 - 1.0);
+	half3	wNormal = normalize(mul(normal, matTBN));
+
+	blendN = 1-abs(pow( abs(wNormal.y), TransitionDiffusePower ) - TransitionDiffuseOffset);
+	half4 cDiffuse = lerp(flat_texture, slope_texture, blendN);		
+
+#ifdef SHADOWMAPNEW	
+	half shadow_inv_lerp = CSM_ShadowMap_PS(	float4(In.vPos,1), dot(vLightDir.xyz, wNormal.xyz));	
+	half4 cLightMap = GetShadowedLightMap(In.UV.zw, shadow_color.x, shadow_inv_lerp);
+#else
+	half4 cLightMap = GetLightMap( In.UV.zw );
+#endif	
+
+	half kd = HackDiffuse_NDotL(normal, cLightMap.x);
+	half4 vDiffuse = cDiffuse * (cLightMap + kd);
+	//blendN - 0 is grass
+	half4 fspec = blendN * GetSpecularLighting(wNormal, normalize(vViewPos.xyz - In.vPos), cSpecularMask,cLightMap, In.vNormal);
+
+#ifdef SHADOWMAPOLD
+	half shadow;
+
+	ShadowJitter4_PS(	float4(In.vPos,1), 1, shadow );
+	half4 outcol =(ambient_color + vDiffuse + fspec)*MakeShadowColor(shadow);
+#else
+	half4 outcol = (ambient_color + vDiffuse + fspec);
+#endif	// SHADOWMAP
+#ifdef SHADERDEBUG
+	outcol = GetLightingValue(half4(kd, kd, kd, 1.0), fspec, cLightMap, outcol);
+	outcol = GetDebugTexture(half4(0, 0, 0, 1), cDiffuse, half4(0, 0, 0, 1), half4(0, 0, 0, 1), half4((normal+1)/2, 1), half4(cSpecularMask.xxx, 1), outcol);
+	outcol = CheckAndReturnComponents(outcol, In.vNormal, In.vTangent, In.vBinormal); 	
+#endif
+	return PS_Fog_Bloom_Tone_SpecBias(outcol, In.Fog, fspec.a);
+}                                             

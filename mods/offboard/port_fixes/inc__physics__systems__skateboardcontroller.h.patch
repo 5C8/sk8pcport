@@ -1,0 +1,11 @@
+--- a/inc/physics/systems/skateboardcontroller.h
++++ b/inc/physics/systems/skateboardcontroller.h
+@@ -189,6 +189,8 @@
+     bool IsDeckInHand() const;                                      // 0x83050820
+     bool IsMounting() const;                                        // 0x83050838 (sk83, name chosen; lane B: IsHeld)
+     void FillPhysOut(PhysOut *physOut) const;                       // 0x83050850
++    /// RETAIL: PhysState_Biped_Ground::UpdateState 0x82D31CA0 reads the state (+448 in retail) for the mount gate.
++    eSkateboardState GetState() const { return mState; }
+ 
+ private:
+     void InitHandDrives();                                          // 0x8304FDA0

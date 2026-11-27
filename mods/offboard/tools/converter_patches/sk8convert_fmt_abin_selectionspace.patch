@@ -1,0 +1,46 @@
+--- a/port/converter/src/fmt_abin.cpp
++++ b/port/converter/src/fmt_abin.cpp
+@@ -46,6 +46,7 @@
+     HT_BLENDSPACE = 6,
+     HT_PHASEBLEND = 7,
+     HT_SWITCHNODE = 8,
++    HT_SELECTIONSPACE = 11,   // Skate 3 Andale node (OffBoard port): see switch below
+ };
+ constexpr uint32_t kHeader = 48;      // kAlignedDataHeaderSize
+ 
+@@ -125,6 +126,7 @@
+             case HT_BLENDSPACE: blendspace(d); break;
+             case HT_PHASEBLEND: phaseblend(d); break;
+             case HT_SWITCHNODE: switchnode(d); break;
++            case HT_SELECTIONSPACE: selectionspace(d); break;
+             default: throw Error(strf("record at 0x%zX: unknown type %u", o, type));
+             }
+             pad_fill(o, sz);
+@@ -372,6 +374,27 @@
+         words(d + vo, 5 * size_t(nc), "values");
+     }
+ 
++    // Skate 3 SelectionSpace (Andale treenodes/selectionspace.cpp; data as sk83 OffBoard.abin stores it):
++    // {u32 mNbDimensions, u32 mDimensionsOffset, u32 mNbEntries, u32 mEntriesOffset};
++    // dimension (40 bytes) {FastString<30> attribute, u32 0, u32 flags, f32 weight, f32 min, f32 max};
++    // entry (mSize bytes) {u32 mSize, FastString<36> child, u32 coordinates offset, f32 coords[dims]}.
++    // Every field is 32-bit.
++    void selectionspace(size_t d) {
++        in_rec(d, 16, "selection space");
++        const uint32_t nd = s_.u32(d), dof = s_.u32(d + 4), ne = s_.u32(d + 8), eof = s_.u32(d + 12);
++        words(d, 4, "selection space header");
++        words(d + dof, 10 * size_t(nd), "selection space dimensions");
++        size_t e = d + eof;
++        for (uint32_t i = 0; i < ne; ++i) {
++            in_rec(e, 32, "selection space entry");
++            const uint32_t esz = s_.u32(e), co = s_.u32(e + 28);
++            if (esz < 32 + 4 * size_t(nd) || esz % 4 || co + 4 * size_t(nd) > esz)
++                throw Error(strf("selection space entry at 0x%zX: size %u", e, esz));
++            words(e, esz / 4, "selection space entry");
++            e += esz;
++        }
++    }
++
+     FlatSwap& s_;
+     WalkStats dummy_;
+     WalkStats& st_;

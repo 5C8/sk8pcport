@@ -1,0 +1,149 @@
+--- a/src/physsystems/offboardgroundanalyzer.cpp
++++ b/src/physsystems/offboardgroundanalyzer.cpp
+@@ -70,7 +70,7 @@
+ SK3_CVAR_FLOAT(kOBGA_HorizVolumeRadius, 0x833D1A4C, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_HorizVolumeRadius", "Horiz Volume Radius", 0.01f, 0.001f, 2.0f);
+ SK3_CVAR_FLOAT(kOBGA_HorizVolumeGap, 0x833D19A4, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_HorizVolumeGap", "Horiz Volume Gap", 0.1f, 0.001f, 2.0f);
+ SK3_CVAR_FLOAT(kOBGA_VolumeLength, 0x833D14A8, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_VolumeLength", "Volume Length", 1.8f, 0.001f, 3.0f);
+-SK3_CVAR_FLOAT(kOBGA_VolumeWidth, 0x833D0B38, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_VolumeWidth", "Volume Width", 0.085f, 0.001f, 2.0f);
++SK3_CVAR_FLOAT(kOBGA_VolumeWidth, 0x833D0B38, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_VolumeWidth", "Volume Width", 0.075f, 0.001f, 2.0f);   // RETAIL 0.075 (template 0x82D856C8; sk83 0.085)
+ SK3_CVAR_BOOL(kOBGA_UseSplinesForGround, 0x833D165C, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_UseSplinesForGround", "Use Splines for Ground", false);
+ SK3_CVAR_BOOL(kOBGA_UseSplines, 0x833D0FD0, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_UseSplines", "Use Splines", true);
+ SK3_CVAR_BOOL(kOBGA_UseHorizLines, 0x833D04CC, "Physics_Biped_OBGroundAnalyzer_LineTest", "kOBGA_UseHorizLines", "Use Horiz Lines", true);
+@@ -80,7 +80,7 @@
+ SK3_CVAR_BOOL(kOBGA_OnlyUseAboveFeatures, 0x833CF770, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_OnlyUseAboveFeatures", "Collate 1: Only Use Above Features", true);
+ SK3_CVAR_FLOAT(kOBGA_CloseFeatureEps, 0x833D041C, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_CloseFeatureEps", "Collate 1: Close Feature Eps", 0.001f, 0.00001f, 1.0f);
+ SK3_CVAR_BOOL(kOBGA_DoCollatePass2, 0x833D07D4, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_DoCollatePass2", "Collate 2: Enabled", true);
+-SK3_CVAR_BOOL(kOBGA_IntervalGuessing, 0x833D008C, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_IntervalGuessing", "Collate 2: Interval Guessing", true);
++SK3_CVAR_BOOL(kOBGA_IntervalGuessing, 0x833D008C, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_IntervalGuessing", "Collate 2: Interval Guessing", false);   // RETAIL: CollatePass2 0x82D82940 has no interval guessing
+ SK3_CVAR_BOOL(kOBGA_IsNewIntervalResolve, 0x833D037C, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_IsNewIntervalResolve", "Collate 2: Use New Interval Resolve", false);
+ SK3_CVAR_BOOL(kOBGA_ClampNormalToRange, 0x833D0C80, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_ClampNormalToRange", "Collate 2: Clamp Normals To Range", true);
+ SK3_CVAR_BOOL(kOBGA_ProjectNormalOnPlane, 0x833D0DE8, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_ProjectNormalOnPlane", "Collate 2: Project Normal On Plane", true);
+@@ -92,9 +92,9 @@
+ SK3_CVAR_FLOAT(kOBGA_StripThresh, 0x833D0060, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_StripThresh", "Strip: Thresh", 0.05f, 0.0f, 1.0f);
+ SK3_CVAR_BOOL(kOBGA_MergeVertIntervals, 0x833D1C70, "Physics_Biped_OBGroundAnalyzer_Process", "kOBGA_MergeVertIntervals", "Merge Vert Intervals", true);
+ SK3_CVAR_FLOAT(kOBGA_MinRampDeg, 0x833CF438, "Physics_Biped_OBGroundAnalyzer_Slope", "kOBGA_MinRampDeg", "Min Ramp Angle (deg)", 6.0f, 1.0f, 85.0f);
+-SK3_CVAR_FLOAT(kOBGA_MinSteepRampDeg, 0x833CF858, "Physics_Biped_OBGroundAnalyzer_Slope", "kOBGA_MinSteepRampDeg", "Min Steep Ramp Angle (deg)", 25.0f, 1.0f, 85.0f);
++SK3_CVAR_FLOAT(kOBGA_MinSteepRampDeg, 0x833CF858, "Physics_Biped_OBGroundAnalyzer_Slope", "kOBGA_MinSteepRampDeg", "Min Steep Ramp Angle (deg)", 32.0f, 1.0f, 85.0f);   // RETAIL 0.558505 rad (ClassifySlope 0x82D848D0)
+ SK3_CVAR_FLOAT(kOBGA_MinStairDeg, 0x833CF3BC, "Physics_Biped_OBGroundAnalyzer_Slope", "kOBGA_MinStairDeg", "Min Stair Angle (deg)", 6.0f, 1.0f, 85.0f);
+-SK3_CVAR_FLOAT(kOBGA_MinSteepStairDeg, 0x833CF500, "Physics_Biped_OBGroundAnalyzer_Slope", "kOBGA_MinSteepStairDeg", "Min Steep Stair Angle (deg)", 25.0f, 1.0f, 85.0f);
++SK3_CVAR_FLOAT(kOBGA_MinSteepStairDeg, 0x833CF500, "Physics_Biped_OBGroundAnalyzer_Slope", "kOBGA_MinSteepStairDeg", "Min Steep Stair Angle (deg)", 32.0f, 1.0f, 85.0f);   // RETAIL 32 deg
+ 
+ // LineBatch::AddTest keeps the ADDRESSES of start / end (PPC: r4 / r5 = &line.mStart / &line.mEnd):
+ // pass the members themselves (*SK3_ADDR), not copies.
+@@ -171,6 +171,10 @@
+     mSelectedTarget.mStart = vpu::Vector3(0.0f, 0.0f, 0.0f);
+     mSelectedTarget.mEnd = vpu::Vector3(0.0f, 1.0f, 0.0f);
+     mSelectedTarget.mDir = vpu::Vector3(0.0f, 0.0f, 0.0f);
++    mSlopeStable = 0;   // RETAIL: the slope debounce ring
++    mSlopeRing[0] = mSlopeRing[1] = mSlopeRing[2] = 0;
++    mSlopeRingIndex = 0;
++    mStripDistance = 1.0e10f;   // RETAIL: strip distance (none)
+ }
+ 
+ /**
+@@ -326,8 +330,13 @@
+ 
+     // Vertical (ground) lines: every kOBGA_VolumeWidth along forward, from 0.8 above to 0.8 below.
+     mNumGroundLines = 0;
+-    for (float x = (float)kOBGA_VolumeWidth * 0.5f; x < SK3_FNMSUBS((float)kOBGA_VolumeWidth, 0.5f, (float)kOBGA_VolumeLength); x += (float)kOBGA_VolumeWidth)
+-    {
++    // RETAIL (0x82D856C8, the precomputed template): columns at width / 2 + i * width up to and including
++    // length - width / 2 (0.0375 .. 1.7625: 24 columns; sk83 stopped short of the end: 21 at 0.085).
++    const float columnWidth = (float)kOBGA_VolumeWidth;
++    const int numColumns = (int)(((float)kOBGA_VolumeLength - columnWidth) / columnWidth + 0.001f) + 1;
++    for (int column = 0; column < numColumns; ++column)
++    {
++        const float x = SK3_FMADDS((float)column, columnWidth, columnWidth * 0.5f);
+         const vpu::Vector3 qpos = query.mPosition;
+         const vpu::Vector3 qup = query.mUp;
+         const vpu::Vector3 qfwd = query.mForward;
+@@ -472,8 +481,8 @@
+         const Segment &seg = mSegments[segment];
+         if (seg.mType != kSegmentWalkable)
+         {
+-            const vpu::Vector3 far = (seg.mType == kSegmentRiserDown) ? vpu::Vector3(seg.mStart) : vpu::Vector3(seg.mEnd);
+-            const float farDist = vpu::Dot(vpu::Vector3(mQuery.mForward), far - vpu::Vector3(mQuery.mPosition));
++            const vpu::Vector3 farPoint = (seg.mType == kSegmentRiserDown) ? vpu::Vector3(seg.mStart) : vpu::Vector3(seg.mEnd);   // PORT-FIX: `far` is a <windows.h> macro on the MSVC target (renamed)
++            const float farDist = vpu::Dot(vpu::Vector3(mQuery.mForward), farPoint - vpu::Vector3(mQuery.mPosition));
+             if (farDist < dist)
+             {
+                 target->mMinDist = farDist;
+@@ -770,6 +779,31 @@
+         }
+         mResult.mSlopeType = type;
+     }
++}
++
++/**
++  \brief RETAIL (Skate 3 TU default.xex ClassifySlope 0x82D848D0, tail): the slope type is debounced. No slope resets
++         at once; a new type is reported only once it fills the 3-entry ring of the last types (the 4th frame in a
++         row), until then the last stable type stays.
++*/
++void OffboardGroundAnalyzer::DebounceSlopeType()
++{
++    const int type = mResult.mSlopeType;
++    if (type == OBGroundResult::kSlopeNone)
++    {
++        mSlopeStable = 0;
++        mSlopeRing[0] = mSlopeRing[1] = mSlopeRing[2] = 0;
++        mSlopeRingIndex = 0;
++        return;
++    }
++    if (mSlopeRing[0] == type && mSlopeRing[1] == type && mSlopeRing[2] == type)
++    {
++        mSlopeStable = type;
++        return;
++    }
++    mSlopeRingIndex = (mSlopeRingIndex + 1) % 3;
++    mSlopeRing[mSlopeRingIndex] = type;
++    mResult.mSlopeType = mSlopeStable;
+ }
+ 
+ /**
+@@ -1348,6 +1382,7 @@
+ void OffboardGroundAnalyzer::StripFeatures()
+ {
+     SK3_NESTED_FRAME(0x83075D38);
++    mStripDistance = 1.0e10f;   // RETAIL 0x82D830A8: R+284 = 1e10 first
+     const int count = mNumGroundFeatures;
+     if (count < 2)
+     {
+@@ -1366,6 +1401,8 @@
+         Feature &f = mGroundFeatures[i];
+         if (f.mFlags & kFeatureHigh)
+         {
++            // RETAIL 0x82D830A8: the strip distance = forward distance to this feature (dot(f.pos - query pos, query fwd))
++            mStripDistance = vpu::Dot(vpu::Vector3(f.mPos) - vpu::Vector3(mQuery.mPosition), vpu::Vector3(mQuery.mForward));
+             keep = keep + (i - mNumGroundFeatures) + 1;
+             break;
+         }
+@@ -1521,7 +1558,8 @@
+             unsigned int flags = 0;
+             if (!continued)
+             {
+-                if (vpu::Dot(vpu::Vector3(mQuery.mForward), vpu::Vector3(seg.mStart) - vpu::Vector3(mQuery.mPosition)) > 0.5f)
++                // RETAIL (FindTargets 0x82D837C8): riser-down look-ahead 0.75 (sk83 0.5)
++                if (vpu::Dot(vpu::Vector3(mQuery.mForward), vpu::Vector3(seg.mStart) - vpu::Vector3(mQuery.mPosition)) > 0.75f)
+                     continue;
+                 FindDownTarget(i, high ? 0x100u : 0u, slope, 4);
+                 flags = high ? 0x80u : 0u;
+@@ -1651,6 +1689,7 @@
+         mResult.mGroundNormal = mQuery.mUp;
+     }
+     ClassifySlope(vpu::Vector3(picked->mDir));
++    DebounceSlopeType();   // RETAIL
+ }
+ 
+ /**
+@@ -1789,7 +1828,10 @@
+     float bestHeightError = 0.04f;
+     for (int i = 0; i < splines.mNumResults; ++i)
+     {
+-        const GrindPrimitive &prim = splines.GetGrindPrimitive(i);   // physdata.h:96 asserted twice
++        // PORT-FIX: sk83 GrindDataQueryResult::GetGrindPrimitive(i) (physdata.h:96 asserts i < kMaxNumResults) is Skate 1's
++        // public array.
++        XCORE_ASSERT(i < GrindDataQueryResult::kMaxNumResults);
++        const GrindPrimitive &prim = splines.mPrimitives[i];
+         const vpu::Vector3 closest = PhysicsUtility::CalcClosestPointOnLine(vpu::Vector3(mQuery.mPosition), vpu::Vector3(prim.mStartPoint), vpu::Vector3(prim.mEndPoint));
+         const vpu::Vector3 up = mQuery.mUp;
+         const vpu::Vector3 rel = closest - vpu::Vector3(mQuery.mPosition);

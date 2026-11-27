@@ -1,0 +1,58 @@
+--- a/src/skater/state/motiongraphbehaviours_e2.cpp
++++ b/src/skater/state/motiongraphbehaviours_e2.cpp
+@@ -30,7 +30,6 @@
+ AirDismounting::Data::Data()
+ {
+     SK3_SET_VPTR(0x8235D9E4);
+-    mRefCount = 0;
+     mNumFramesToPlayAnimation = 0;
+ }
+ 
+@@ -38,7 +37,6 @@
+ MonitorUnderflip::Data::Data()
+ {
+     SK3_SET_VPTR(0x8235D9E4);
+-    mRefCount = 0;
+     mFrameCount = 0;
+ }
+ 
+@@ -46,7 +44,6 @@
+ HippyJumpAntic::Data::Data()
+ {
+     SK3_SET_VPTR(0x8235D9E4);
+-    mRefCount = 0;
+     mAnticLength = 0.0f;
+ }
+ 
+@@ -251,16 +248,27 @@
+     const float time = data->mAnticLength + 0.016666668f;
+     data->mAnticLength = time;
+     // anim_motion layout +0x370: antic_length_to_hippy_height (PointNegGraphData8; x at +0x380, y at +0x3A0)
++#if defined(SK3_GUEST)
+     const Attrib::Gen::anim_motion &animMotion = mAttribs;
++#else
++    const Attrib::Gen::offboard_ext_anim_motion &animMotion = mAttribs;
++#endif
+     const float trickHeight = animMotion.antic_length_to_hippy_height().Evaluate(time);   // 0x825E0A88 (8 points)
+     animatable->AddSettableAtt(mHippyHeightName, trickHeight, false, -1);                // slot 20
+ }
+ 
+ #if !defined(SK3_GUEST)   // the guest build registers nothing (sk83 factories already have these)
+-static bool RegisteredAirDismounting = tBehaviourFactorySingleton::Instance().RegisterNewClass<AirDismounting>("AirDismounting");
+-static bool RegisteredLandOnBoard = tBehaviourFactorySingleton::Instance().RegisterNewClass<LandOnBoard>("LandOnBoard");
+-static bool RegisteredMonitorUnderflip = tBehaviourFactorySingleton::Instance().RegisterNewClass<MonitorUnderflip>("MonitorUnderflip");
+-static bool RegisteredHippyJumpAntic = tBehaviourFactorySingleton::Instance().RegisterNewClass<HippyJumpAntic>("HippyJumpAntic");
++// mod: registration moved from static initialisers into a function that Mods::OffBoard::RegisterGraphClasses
++// (graph/graph_register.cpp) calls from OnBoot; returns the number of classes registered.
++int RegisterGraphClasses_BehavioursE2()
++{
++    int n = 0;
++    n += tBehaviourFactorySingleton::Instance().RegisterNewClass<AirDismounting>("AirDismounting") ? 1 : 0;
++    n += tBehaviourFactorySingleton::Instance().RegisterNewClass<LandOnBoard>("LandOnBoard") ? 1 : 0;
++    n += tBehaviourFactorySingleton::Instance().RegisterNewClass<MonitorUnderflip>("MonitorUnderflip") ? 1 : 0;
++    n += tBehaviourFactorySingleton::Instance().RegisterNewClass<HippyJumpAntic>("HippyJumpAntic") ? 1 : 0;
++    return n;
++}
+ #endif
+ 
+ } // namespace Behaviours

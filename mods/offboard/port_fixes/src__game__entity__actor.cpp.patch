@@ -1,0 +1,66 @@
+--- a/src/game/entity/actor.cpp
++++ b/src/game/entity/actor.cpp
+@@ -27,8 +27,12 @@
+ #include "entity/actor.h"
+ 
+ #include "physics/output/data/physout.h"
++#include "physics/output/data/physout_skeleton.h"
++#include "physics/output/data/physout_state.h"
++#include "obshared/ui/playerui.h"
+ 
+ namespace Sk8 { namespace OB {
++#if defined(SK3_GUEST)
+ 
+ /**
+   \brief Whether the skater's current physics state is an off-board one (category 500).
+@@ -74,5 +78,50 @@
+ }
+ #endif
+ 
++#else
++
++// mod (native): Skate 1's Actor is not grown (MOD_DESIGN 1.7: sk83 methods of Skate 1 classes become free functions).
++// Declared in obshared/ui/playerui.h (ActorOB); WipeoutStartedOffBoard is input/input_offboard.cpp's.
++namespace ActorOB {
++
++int PhysicsState(const ::Sk8::Actor &actor)
++{
++    const ::Sk8::Physics::PhysOut *physOut = actor.GetPhysOut();
++    return physOut != NULL ? static_cast<int>(GetPhysOutVar(physOut, State, PhysicsState)) : 0;
++}
++
++// 0x826F9F48 (sk83_na_m): PhysOut_State::mIsOffboard (category OffBoard). The mod's view carries it when the physics
++// side filled it; Skate 1's own state number (800..803 = the mod's states) answers the same question regardless.
++bool IsOffboard(const ::Sk8::Actor &actor)
++{
++    const ::Sk8::Physics::PhysOut *physOut = actor.GetPhysOut();
++    if (physOut == NULL)
++        return false;
++    const int state = PhysicsState(actor);
++    return ::Sk8::OB::Physics::ViewOf(physOut)->mState->mIsOffboard
++           || (state >= Physics::PHYSICS_STATE_BIPED_GROUND && state <= Physics::PHYSICS_STATE_LANDINGONDECK);
++}
++
++// 0x826FA488 (sk83_na_m)
++bool IsWipeoutStickInCameraFrame(const ::Sk8::Actor &actor)
++{
++    const ::Sk8::Physics::PhysOut *physOut = actor.GetPhysOut();
++    return physOut != NULL && ::Sk8::OB::Physics::ViewOf(physOut)->mState->mWipeoutStickInCameraFrame;
++}
++
++rw::math::vpu::Matrix44Affine EffectiveSkeletonRootMatrix(const ::Sk8::Actor &actor)
++{
++    const ::Sk8::Physics::PhysOut *physOut = actor.GetPhysOut();
++    if (physOut == NULL)
++        return rw::math::vpu::GetMatrix44Affine_Identity();
++    const rw::math::vpu::Matrix44Affine &view = ::Sk8::OB::Physics::ViewOf(physOut)->mSkeleton->mEffectiveSkeletonRootMatrix;
++    const rw::math::vpu::Vector3 z = view.GetZ();
++    if ((float)rw::math::vpu::Dot(z, z) > 0.25f)   // filled by the physics side (an unknown skater's view is zero)
++        return view;
++    return GetPhysOutVar(physOut, Skeleton, SkeletonRootMatrix);
++}
++
++} // namespace ActorOB
++#endif
+ } } // namespace Sk8
+ 
