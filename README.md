@@ -29,6 +29,8 @@ Third-party code and its licences are listed in [THIRD_PARTY.md](THIRD_PARTY.md)
 - Game data from an Xbox 360 copy (disc image `.iso` or the game folder) or a PlayStation 3 copy (disc image `.iso`,
   decrypted or with its `.dkey`, or the extracted disc folder). The first-run window checks and converts it.
 - Saves are plain files in your documents folder.
+  Xbox 360 skater saves can be brought over with `python tools/saves/xbox_save_to_pc.py <save>`
+  (docs/saves_xbox_import.md).
 - Two optional mods, compiled in and switchable in the game (SETTINGS > MODS):
   - **OffBoard**: Skate 3's off-board controls in Skate 1. Y gets off the board (stand, walk, run, jump), Y gets back on.
     The carried board is gripped with Skate 3's hand poses, the world (streaming, traffic, pedestrians) follows the

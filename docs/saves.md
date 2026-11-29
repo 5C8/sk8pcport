@@ -113,6 +113,12 @@ TEST ONLY: `SK8_TEST_OLD_SAVES=<dir>` replaces the old folder (and imports into 
 is), `SK8_TEST_DOCUMENTS=<dir>` replaces the Documents folder.  Tests never read or write the
 user's real folders.
 
+## Xbox 360 saves
+
+The console's skater saves are big-endian and the PC's little-endian (DECISIONS.md), so the game does
+not read them as they are; `tools/saves/xbox_save_to_pc.py` converts one (Xenia folder, payload file
+or STFS package) into `ALIAS_<name>.sav` + `.info`: docs/saves_xbox_import.md.
+
 ## Tests
 
 - `sk8pc_saves_test` (CMake target, EXCLUDE_FROM_ALL): realmemcard's XenonUtil on the layer in a
