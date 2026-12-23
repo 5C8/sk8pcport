@@ -53,6 +53,10 @@ public:
 
     static bool IsModuleBankRemoved(int);
 
+#if defined(SK8_PC)
+    static bool IsMemoryFreeOfModuleBanks(const void *, int);
+#endif
+
     static void SetFxBusSubMix(rw::audio::core::PlugIn *);
 
     static rw::audio::core::PlugIn *GetFxBusSubMix();

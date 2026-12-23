@@ -203,6 +203,20 @@ static cVarEnumRef kDebugAudioMaterial("Audio_Debug_Collisions", "kDebugAudioMat
 static cVarBoolRef kUseDebugImpactForce("Audio_Debug_Collisions", "kUseDebugImpactForce", "Debug Impact Force - Use", false, NULL);
 static cVarFloatRef kDebugImpactForce("Audio_Debug_Collisions", "kDebugImpactForce", "Debug Impact Force - Value", 0.0, 0.0, 1.0, NULL);
 static cVarBoolRef kShowOllieAndLandSurface("Audio_Debug", "kShowOllieAndLandSurface", "Show Ollie and Land Surface Mapping", false, NULL);
+
+#if defined(SK8_PC)
+/// PC: the frames one audio update takes off the collision hold-offs (aud_collisions NumFramesOfNoBoardCollision,
+/// NumFramesOfNoCollision / NumFramesOfNoTorsoCollision). The console updated the audio once per rendered frame,
+/// 30 per second (GameModule::Render), and took one frame (at game speed) per update. The PC updates it once per
+/// rendered frame at the monitor's rate or uncapped, so the board's 9 frames lasted 62 ms at 144 fps and 13 ms at
+/// 700 fps: shorter than the deck contact force the audio reads (the largest of the last four 60 Hz physics ticks,
+/// 67 ms), and one tail strike on a pop played the board hit twice at 144 fps and 4 to 8 times uncapped. Counting
+/// the console's frames by elapsed time gives one board hit per pop again at any frame rate.
+static float CollisionHoldOffStep(float gameSpeed, float deltaTime)
+{
+    return eastl::min_alt(gameSpeed, 1.0f) * deltaTime * 30.0f;
+}
+#endif
 static cVarBoolRef kShowFootPushSurface("Audio_Debug", "kShowFootPushSurface", "Show Foot Push Surface Mapping", false, NULL);
 static cVarBoolRef kShowFootStopSurface("Audio_Debug", "kShowFootStopSurface", "Show Foot Stop Surface Mapping", false, NULL);
 static cVarBoolRef kShowBodySlideSurface("Audio_Debug", "kShowBodySlideSurface", "Show Body Slide Surface Mapping", false, NULL);
@@ -2116,7 +2130,11 @@ void SFXObj_Contacts::CheckForBodyCollisions()
 
         // Count the part's no-collision frames down at game speed (at most one per update).
         if (mBodyPartCollisionCounter[part] > 0.0f)
+#if defined(SK8_PC)
+            mBodyPartCollisionCounter[part] -= CollisionHoldOffStep(mpPhysicsCtrl->GetGameSpeed(), m_pStateBase->GetDeltaTime());
+#else
             mBodyPartCollisionCounter[part] -= eastl::min_alt(mpPhysicsCtrl->GetGameSpeed(), 1.0f);
+#endif
     }
 }
 
@@ -2164,7 +2182,11 @@ void SFXObj_Contacts::CheckForBoardCollisions()
     }
 
     if (mBoardCollisionCounter > 0.0f)
+#if defined(SK8_PC)
+        mBoardCollisionCounter -= CollisionHoldOffStep(mpPhysicsCtrl->GetGameSpeed(), m_pStateBase->GetDeltaTime());
+#else
         mBoardCollisionCounter -= eastl::min_alt(mpPhysicsCtrl->GetGameSpeed(), 1.0f);
+#endif
 }
 
 /**

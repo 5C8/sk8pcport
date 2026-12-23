@@ -30,6 +30,7 @@
 #include "physics/output/data/physout_state.h"
 
 #include "sk8pc/log.h"
+#include "glue/ob_views.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -189,6 +190,70 @@ bool GestureBlendPose(const ::Anim::AnimTree::ChannelBlend *node, ::Anim::AnimTr
 #else
     (void)node; (void)buffer; (void)channel; (void)coef;
     return false;
+#endif
+}
+
+
+// OFFBOARD_TRACE_PICKUP=1 (test only, session 38): player 0 every update off board (and 10 after): the skateboard
+// controller's state and hand, the drawn board (the skeleton's SKATEBOARD_ROOT bone in the pose buffer, animation space)
+// and the drawn wrists of both hands in that board's frame (x across the deck, y its normal, z along it; metres), the
+// physics deck body in that frame, and the same wrist offsets in the animation's targets (anim part 0 / 3 / 7, world).
+bool TraceDrawnHandBone(Player &p, int handBone, const rw::math::vpu::Matrix44Affine *pose, rw::math::vpu::Matrix44Affine &out);   // glue/physics_hooks.cpp
+void TraceCarryGrip(Player &p, int state)
+{
+#if defined(SK8_MOD_OFFBOARD_PORT) && SK8_MOD_OFFBOARD_PORT
+    static const bool on = getenv("OFFBOARD_TRACE_PICKUP") != NULL;
+    static int after = 99;
+    if (!on || p.id != 0 || p.s1Skeleton == NULL || p.views == NULL || p.views->skeleton == NULL || p.systems == NULL ||
+        p.systems->skateboardController == NULL)
+        return;
+    after = IsModState(state) ? 0 : after + 1;
+    if (after > 10)
+        return;
+    using namespace rw::math::vpu;
+    typedef ::Sk8::Physics::SkeletonData SD;
+    ::Sk8::Physics::Skeleton &s1 = *p.s1Skeleton;
+    SD &sd = Access::SkeletonData(s1);
+    const Matrix44Affine *pose = Access::SkelAnimOutPhysIn(s1)->poseBuffer;
+    const Matrix44Affine &B = pose[sd.GetBoneId(SD::PART_SKATEBOARD_ROOT)];
+    const Matrix44Affine &HL = pose[sd.GetBoneId(SD::PART_LEFTHAND)];
+    const Matrix44Affine &HR = pose[sd.GetBoneId(SD::PART_RIGHTHAND)];
+    struct F
+    {
+        static void Rel(const Matrix44Affine &b, const Vector3 &w, float *o)
+        {
+            const Vector3 d = w - b.GetW();
+            o[0] = (float)Dot(d, Normalize(b.GetX())); o[1] = (float)Dot(d, Normalize(b.GetY())); o[2] = (float)Dot(d, Normalize(b.GetZ()));
+        }
+    };
+    float l[3], r[3], dk[3], al[3], ar[3];
+    F::Rel(B, HL.GetW(), l);
+    F::Rel(B, HR.GetW(), r);
+    // the board hand as drawn (Skate 1's arm on the post-physics rotations), session 38c
+    float dr[3] = { 0.0f, 0.0f, 0.0f };
+    {
+        Matrix44Affine dh;
+        const int hb = Access::SkelIKHandBone(s1, p.ppi.GetFlag(OBP::kPPI_mAnimIsMirrored));
+        if (TraceDrawnHandBone(p, hb, pose, dh))
+            F::Rel(B, dh.GetW(), dr);
+    }
+    const ::Sk8::Physics::SkateboardBody *body = p.s1Skateboard ? Access::BoardBody(*p.s1Skateboard) : NULL;
+    const Matrix44Affine deck = body ? Matrix44Affine(body->GetAssembly()->Part(::Sk8::Physics::SkateboardBody::DECK).GetTransform())
+                                     : GetMatrix44Affine_Identity();
+    F::Rel(B, TransformPoint(deck.GetW(), Access::SkelWorldToAnim(s1)), dk);
+    const Matrix44Affine aB = p.views->skeleton->GetAnimPartTransformWorld(0);
+    F::Rel(aB, p.views->skeleton->GetAnimPartTransformWorld(3).GetW(), al);
+    F::Rel(aB, p.views->skeleton->GetAnimPartTransformWorld(7).GetW(), ar);
+    const char *c = reinterpret_cast<const char *>(p.systems->skateboardController);
+    const int sbc = (int)p.systems->skateboardController->GetState();
+    const int hand = *reinterpret_cast<const int *>(c + 0x1A8);
+    sk8pc::Logf("[offboard] pickup u=%d st=%d sbc=%d hand=%d held=%d ret=%d L=%.3f,%.3f,%.3f R=%.3f,%.3f,%.3f deck=%.3f,%.3f,%.3f "
+                "aL=%.3f,%.3f,%.3f aR=%.3f,%.3f,%.3f dw=%.3f,%.3f,%.3f drawn=%.3f,%.3f,%.3f\n",
+                p.s1Ppi ? (int)p.s1Ppi->mUpdateCount : -1, state, sbc, hand, (int)p.offBoard.mIsHoldingSkateboard,
+                (int)p.offBoard.mIsRetrievingBoard, l[0], l[1], l[2], r[0], r[1], r[2], dk[0], dk[1], dk[2], al[0], al[1], al[2],
+                ar[0], ar[1], ar[2], (float)deck.GetW().GetX(), (float)deck.GetW().GetY(), (float)deck.GetW().GetZ(), dr[0], dr[1], dr[2]);
+#else
+    (void)p; (void)state;
 #endif
 }
 

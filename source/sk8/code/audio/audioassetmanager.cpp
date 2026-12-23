@@ -257,6 +257,12 @@ void AudioAssetManager::UpdateAsyncLoads()
                 }
                 asset->ResetAssetType();
             }
+#if defined(SK8_PC)
+            // PC: nor may another module bank still be in AEMS where the data goes (a swap block region another
+            // system used last); Snd9::Aems::IsMemoryFreeOfModuleBanks starts its removal and we wait.
+            if (pInfo->pBuffer != NULL && !Snd9::Aems::IsMemoryFreeOfModuleBanks(pInfo->pBuffer, pInfo->bufferSize))
+                return;
+#endif
 
             // Read into memory from the audio allocator, 16-byte aligned, or into the request's
             // buffer (AsyncLoadAt).

@@ -223,8 +223,29 @@ float IChannelAnimatable::TimeLeftInChannel(const Util::FastString<36> &channel,
     return left > 0.0f ? left : 0.0f;
 }
 
+// RETAIL ChannelAnimatable::TimeElapsedInChannel 0x82D1D4B8 (sk83 0x82FFB870, same code): the channel animation's own
+// time, clamped to [0, its length] (after a TransitionTo, the new animation's time). Session 38b (user: "board still not
+// aligning properly with the hand"): the mod measured from the time left at the last TransitionTo, which also counted
+// the previous animation, so ToggleBoard's WaitingForEnd ended the retrieve Out (and the drop / throw play-out) on its
+// first update: the Out's grip (pose 45 from its first frame, the board held up, then lowered) was blended away at once
+// and the catching hand went from the Cyc's open pose 5 through the base animation's open pose 0 while the board swung
+// down. OFFBOARD_TEST_OLDELAPSED=1: the old measure (A / B).
 float IChannelAnimatable::TimeElapsedInChannel(const Util::FastString<36> &channel) const
 {
+    static const bool old = getenv("OFFBOARD_TEST_OLDELAPSED") != NULL;
+    if (!old)
+    {
+        const ::Anim::ChannelAnimatable *a = static_cast<const ::Anim::ChannelAnimatable *>(
+            static_cast<const ::Anim::IChannelAnimatable *>(this));
+        ::Anim::AnimTree::ChannelBlend *node = ::Mods::OffBoard::Access::ChannelNode(*a, channel);
+        if (node == NULL)
+            return 0.0f;
+        const ::Anim::AnimTree::Animation *channelAnim = node->GetChannelAnim();
+        const float t = channelAnim->GetTime();
+        const float length = channelAnim->GetLength();
+        const float clamped = t > 0.0f ? t : 0.0f;
+        return clamped < length ? clamped : length;
+    }
     const ::Anim::IChannelAnimatable *self = this;
     const ::Mods::OffBoard::ChannelStart *s = ::Mods::OffBoard::FindChannelStart(self, channel);
     if (s == NULL || !HasChannel(channel))

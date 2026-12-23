@@ -220,7 +220,7 @@ protected:
     /// shows the menu again.
     void ChangePcRow(int pcRow, int dir);
 
-    /// Back on a PC page: to the Settings menu. False when no PC page is open.
+    /// Back on a PC page: to the Settings menu (EFFECTS: to DISPLAY SETTINGS). False when no PC page is open.
     bool PcBack();
 
     /// Moves the movie's menu selection to the first row (before a PC page opens or closes).

@@ -151,6 +151,20 @@ struct Access
         s.mSkateboardOffsetTransformActiveCount = frames;
         s.SetSkateboardOffsetY(y, frames);
     }
+    /// RETAIL SkeletonIK 0x82BF1A78 (sk83 0x82E70400): the animated hand bone relative to its "_Reparented" IK target,
+    /// Mult(InverseOfMatrixWithOrthonormal3x3(pose[target]), pose[hand]); left (IK_BONE_HAND_LEFT) or right. H09 (session 38).
+    static rw::math::vpu::Matrix44Affine SkelHandToIKTarget(Skel &s, bool leftHand)
+    {
+        const int i = leftHand ? Skel::IK_BONE_HAND_LEFT : Skel::IK_BONE_HAND_RIGHT;
+        const rw::math::vpu::Matrix44Affine *pose = s.mAnimOutPhysIn->poseBuffer;
+        return rw::math::vpu::Mult(rw::math::vpu::InverseOfMatrixWithOrthonormal3x3(pose[s.mIKTargetBoneIds[i]]), pose[s.mIKBoneIds[i]]);
+    }
+    /// The animated hand bone (Skate 1 mIKBoneIds[IK_BONE_HAND_LEFT / RIGHT], the body hierarchy) (session 38c).
+    static int SkelIKHandBone(Skel &s, bool leftHand) { return s.mIKBoneIds[leftHand ? Skel::IK_BONE_HAND_LEFT : Skel::IK_BONE_HAND_RIGHT]; }
+    static const rw::math::vpu::Matrix44Affine &SkelIKTargetPose(Skel &s, bool leftHand)   // H09 (session 38c); test trace (session 38)
+    {
+        return s.mAnimOutPhysIn->poseBuffer[s.mIKTargetBoneIds[leftHand ? Skel::IK_BONE_HAND_LEFT : Skel::IK_BONE_HAND_RIGHT]];
+    }
     static void UpdatePhysicsRecords(Skel &s) { s.UpdatePhysicsRecords(); }
     static void UpdateRecords(Skel &s, float dt) { s.UpdateRecords(dt); }
 

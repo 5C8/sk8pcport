@@ -151,6 +151,42 @@ static bool DebugOverlaysOn()
     return true;
 #endif
 }
+
+/// A debug menu switch the PC settings drive: the setting (video.ini, the settings menu's EFFECTS page) sets it when
+/// off at start and whenever it changes; otherwise it keeps its own value (startup.ini, the debug menu).
+#if !defined(EA_PLATFORM_XENON)
+static bool PcSettingSwitch(cVarBoolRef &debugSwitch, bool setting, bool &seen)
+{
+    if (setting != seen)
+    {
+        seen = setting;
+        debugSwitch.Set(setting);
+    }
+    return debugSwitch;
+}
+#endif
+
+/// The debug menu's Enable Motion Blur (kbEnableDof); PC: video.ini motion_blur, MOTION BLUR.
+static bool MotionBlurOn()
+{
+#if !defined(EA_PLATFORM_XENON)
+    static bool sSetting = true;
+    return PcSettingSwitch(kbEnableDof, sk8pc::GetOptions().motionBlur, sSetting);
+#else
+    return kbEnableDof;
+#endif
+}
+
+/// The debug menu's Enable Color Tint (kbEnableTint: the district colour cube); PC: video.ini color_tint, COLOR TINT.
+static bool ColorTintOn()
+{
+#if !defined(EA_PLATFORM_XENON)
+    static bool sSetting = true;
+    return PcSettingSwitch(kbEnableTint, sk8pc::GetOptions().colorTint, sSetting);
+#else
+    return kbEnableTint;
+#endif
+}
 static cVarBoolRef kbShowRenderMetrics("Render_Metrics", "kbShowRenderMetrics", "Show Render Metrics", false, NULL);
 static cVarEnumRef kShowMemStatsState("Memory", "kShowMemStatsState", "Show Memory Stats", 1, "Off,MemAvail,MemAvailVerbose,Category,CategoryVerbose,SOAStatus,", NULL);
 static cVarBoolRef kUseCalcNormal("Render_Debug", "kUseCalcNormal", "Use Shader Calculated Normals", false, NULL);
@@ -798,7 +834,7 @@ void RenderMan::RenderModeScene(float dT)
     {
         activeEffects = PostFX::eFishEye;
     }
-    if (kbEnableDof)
+    if (MotionBlurOn())
     {
         activeEffects = (PostFX::ePostEffects)(activeEffects | PostFX::eDof);
     }
@@ -806,7 +842,7 @@ void RenderMan::RenderModeScene(float dT)
     {
         activeEffects = (PostFX::ePostEffects)(activeEffects | PostFX::eBloom);
     }
-    if (kbEnableTint)
+    if (ColorTintOn())
     {
         activeEffects = (PostFX::ePostEffects)(activeEffects | PostFX::eTint);
     }

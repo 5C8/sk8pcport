@@ -28,6 +28,14 @@ namespace postfx {
 
 RenderTargetDebugger *RenderTarget::m_debugger;
 
+#if !defined(EA_PLATFORM_XENON)
+/// PC: whether the target's texture keeps a CPU copy (SetUseSystemMemory; AllocateAndInitializeTexture).
+bool Target::Parameters::GetUseSystemMemory() const
+{
+    return m_bSystemMemory;
+}
+#endif
+
 /**
   \brief An empty target: no pixel buffer, texture or sampler state, not shared.
 */
@@ -64,6 +72,23 @@ void Target::Release()
 // 0x82F15C28
 static renderengine::Texture *AllocateAndInitializeTexture(const Target::Parameters &params, const renderengine::Texture::Parameters &texParams)
 {
+#if !defined(EA_PLATFORM_XENON)
+    // PC: a target's texture is a GPU resource of the renderer (re_pc), filled by resolves; only the system memory
+    // targets (the 32x16 luminance the CPU reads back through Lock) need a CPU copy of their pixels. The console
+    // allocates that copy for every target from the physical heap (MainGFX), and on PC the screen-sized ones grow
+    // with the render size: at 5120x2880 the main colour, main depth, second main colour and depth of field
+    // copies took ~190 of MainGFX's ~213 MB, and loading a skater save then ran the heap out (a NULL block written
+    // in NonLocalAllocator::MallocAligned: the 2026-11-29 player crash with full screen and render scale 2).
+    if (!params.GetUseSystemMemory())
+    {
+        renderengine::Texture::Parameters gpuOnly = texParams;
+        gpuOnly.SetFlags(texParams.flags | renderengine::Texture::FLAG_DONTALLOCATE);
+        rw::ResourceDescriptor gpuOnlyDesc = renderengine::Texture::GetResourceDescriptor(gpuOnly);
+        rw::Resource gpuOnlyResource;
+        gpuOnlyResource = params.GetAllocator()->Allocate(gpuOnlyDesc);
+        return renderengine::Texture::Initialize(gpuOnlyResource, gpuOnly);
+    }
+#endif
     rw::ResourceDescriptor resDesc = renderengine::Texture::GetResourceDescriptor(texParams);
     rw::Resource resource;
     resource = params.GetAllocator()->Allocate(resDesc);

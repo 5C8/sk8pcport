@@ -80,6 +80,23 @@ clips also key the busy hand (pose 0, an open hand), so while the board is carri
 that hand's pose stream out and the grip stays through the whole gesture (hook H57, ChannelBlend::EvalBlendPose,
 session 37b; trace `OFFBOARD_TRACE_GRIP=1`).
 
+Off board the animated board follows the hand that holds it, as in retail Skate 3 (Skeleton::UpdateOffboardAdjust,
+retail 0x82BD8F10; session 38): every update the board is offset by the hand bone relative to its
+`RightHand_Reparented` / `LeftHand_Reparented` target (where the animation puts the hand on the board; the left hand
+when the animation is mirrored), so the board's grip point sits on the hand as Skate 1's arm draws it (the hand bone's rotation on Skate 1's
+rig_Tpose bone lengths, as SkaterPresentation draws it; the clips keep Skate 3's arm, 2-3 cm off; session 38c,
+`OFFBOARD_TEST_ANIMHAND=1` = the animated hand). Without it the
+board followed the clip's board bone: picking the dropped or thrown board up (LT / RT) drew the board 0.2-0.3 m from the
+hand for about 0.3 s, and a fast dismount up to 0.24 m for a few updates. It runs in H09 before the landing-on-deck
+adjust, as retail's ProcessData; no hook lines (all in `mods/offboard`, glue/physics_hooks.cpp). Test switch
+`OFFBOARD_TEST_NOHANDADJUST=1` (the old behaviour), trace `OFFBOARD_TRACE_PICKUP=1`.
+
+Picking the board up with LT / RT plays retail's retrieve: the hand reaches out open (Into / Cyc, hand pose 5), the board
+flies into it at the carry grip spot, and the Out closes the hand into the grip (pose 45) and lowers the board into the
+carry over 10 frames before it blends out (ToggleBoard's play-out uses IChannelAnimatable::TimeElapsedInChannel = the
+channel animation's own time, as retail 0x82D1D4B8; session 38b). Test switch `OFFBOARD_TEST_OLDELAPSED=1` (the old
+measure, which cut the Out and the drop / throw play-out on their first update).
+
 ## Walls, gates and narrow openings
 
 Off the board the walking skater is kept out of walls by two collision proxy parts that follow him (sk83 / retail parts

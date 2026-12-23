@@ -78,6 +78,9 @@ struct Options
                                  // default) = the monitor's refresh rate (240 when unknown), resolved at parse
     unsigned anisotropy;         // 0 = the game's samplers; 2..16 = anisotropic filtering of mipmapped textures
     bool hudSpread;              // wide screens: HUD elements move out to the screen edges (else a centred 16:9 band)
+    bool motionBlur;             // the post effects' motion blur (the debug menu's Enable Motion Blur); default on
+    bool depthOfField;           // the post effects' depth of field (distance blur); default on
+    bool colorTint;              // the district colour cube grade (the debug menu's Enable Color Tint); default on
     bool debugOverlays;          // the debug build's overlays (debug text, shapes, statistics); default off
     float fxReferenceFps;        // post-FX smoothing that the console steps once per rendered frame (tone map
                                  // exposure, colour cube crossfade, noise scroll, PB pulse) runs at this rate in

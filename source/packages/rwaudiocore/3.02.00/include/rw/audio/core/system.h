@@ -288,6 +288,11 @@ public:
     // 0x83127B10
     Command *GetCommandSlot(int sizeOfCommand)
     {
+#if defined(SK8_PC)
+        // PC: never past the end (the console had no check; GrowCommandBuffer, system.cpp).
+        if (mCommandIndex + sizeOfCommand > mCommandBufferSize)
+            GrowCommandBuffer(mCommandIndex + sizeOfCommand);
+#endif
         Command *pCommand = reinterpret_cast<Command *>(&mpCommandBuffer[mCommandIndex]);
         mCommandIndex += sizeOfCommand;
         return pCommand;
@@ -302,6 +307,10 @@ public:
     void DecRef();
 
     void ExecuteCommands();
+
+#if defined(SK8_PC)
+    void GrowCommandBuffer(int bytesNeeded);
+#endif
 
     /**
       \brief Queues a command without parameters for the mixer thread.

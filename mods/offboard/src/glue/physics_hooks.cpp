@@ -37,6 +37,10 @@
 #include "physics/skeleton/physicsskeletonbody.h"
 #include "physics/skateboard/physicsskateboardbody.h"
 #include "entity/actor.h"
+#include "anim/skateranim.h"
+#include "anim/playbackdata.h"
+#include "anim/animcmd/animsys.h"
+#include "scaffold/singletons/thexallocator.h"
 #include "sk8pc/log.h"
 #include "sk8mods/sk8mods.h"
 #include "scaffold/core/confman/consolevar.h"
@@ -415,7 +419,120 @@ void UpdateLandingOnSkateboardAdjust(Player &p)
                     (float)target.GetW().GetX(), (float)target.GetW().GetY(), (float)target.GetW().GetZ(),
                     (float)adjust.GetW().GetX(), adjustY, (float)adjust.GetW().GetZ(), deckY, (float)deck.GetW().GetY());
 }
+
+/// Session 38c (user, carrying: "still the grab isn't aligned properly with the board"): the board hand as the
+/// presentation draws it. The off-board clips keep Skate 3's bone translations (the anim / physics pose has Skate 3's
+/// arm), but SkaterPresentation draws only the bones' rotations on Skate 1's rig_Tpose bone lengths (the hips and the
+/// board keep their translations): the drawn wrist sits 10-30 mm from the animated one (carry clips; Skate 1's upper arm
+/// is 28 mm shorter, its forearm 12 mm longer), and the hand mesh with it, so the board, placed at the animated wrist,
+/// hung beside the drawn hand. Here: the animated hand bone's rotation, at the position Skate 1's rig gives it from the
+/// hips (each bone = its parent + the parent's rotation of its rig_Tpose translation). False until the skater's rig is
+/// read (its playback data's rig_Tpose, the bind pose SkaterAnim uses).
+bool DrawnHandBone(Player &p, int handBone, const rw::math::vpu::Matrix44Affine *pose, rw::math::vpu::Matrix44Affine &out)
+{
+    using namespace rw::math::vpu;
+    enum { kMaxBones = 64 };
+    struct Rig { const void *pbd; int nb; int parent[kMaxBones]; float t[kMaxBones][3]; };
+    static Rig rig = { NULL, 0 };
+    ::Sk8::Skater::ISkaterAnim *ia = NULL;
+    if (p.actor == NULL || !p.actor->QueryInterface(&ia) || ia == NULL)
+        return false;
+    const ::Anim::PlaybackData *pbd = static_cast<const ::Sk8::Skater::SkaterAnim *>(ia)->GetPlaybackData();
+    if (pbd == NULL)
+        return false;
+    if (rig.pbd != pbd)
+    {
+        rig.pbd = NULL;
+        const ::Anim::HierarchyData *hir = pbd->GetSkeleton();
+        const ::Anim::DataHeaderSt *bind = pbd->GetPose("rig_Tpose");
+        const int nb = hir ? (int)hir->GetNbBones() : 0;
+        if (bind == NULL || nb <= 0 || nb > kMaxBones)
+            return false;
+        ::Anim::AnimCmd::FetchSys *fs = pbd->GetFetchSys();
+        xcore::XVectorPtr<AnimCmdSys::SQTExt> sqt =
+            TheXAllocator::Get().GetVectorAllocator(kMemCategory_Anim).AllocVectorPtr<AnimCmdSys::SQTExt>(nb, "OffBoard rig_Tpose");
+        fs->GetSQTsForPose(fs->GetPoseGuid(bind), sqt);
+        for (int b = 0; b < nb; ++b)
+        {
+            rig.parent[b] = hir->GetParent(b);
+            rig.t[b][0] = (float)sqt[b].mTrans.GetX();
+            rig.t[b][1] = (float)sqt[b].mTrans.GetY();
+            rig.t[b][2] = (float)sqt[b].mTrans.GetZ();
+        }
+        TheXAllocator::Get().GetVectorAllocator(kMemCategory_Anim).Free(sqt);
+        rig.nb = nb;
+        rig.pbd = pbd;
+    }
+    if (handBone < 0 || handBone >= rig.nb)
+        return false;
+    // the chain from the hand up to the hips (the bone under the trajectory root, drawn at its own translation)
+    int chain[kMaxBones];
+    int n = 0;
+    for (int b = handBone; b >= 0 && rig.parent[b] > 0 && n < kMaxBones; b = rig.parent[b])
+        chain[n++] = b;
+    if (n == 0 || n == kMaxBones)
+        return false;
+    Vector3 pos = pose[rig.parent[chain[n - 1]]].GetW();
+    for (int i = n - 1; i >= 0; --i)
+    {
+        const int b = chain[i];
+        pos = pos + TransformVector(Vector3(rig.t[b][0], rig.t[b][1], rig.t[b][2]), pose[rig.parent[b]]);
+    }
+    out = pose[handBone];
+    out.SetW(pos);
+    return true;
+}
+
+/// RETAIL Skeleton::UpdateOffboardAdjust 0x82BD8F10 (sk83 0x82E805D0, src/skel reference; session 38, user: "when skater
+/// picks the board the board and hand doesn't align"). Off board (not LandingOnDeck) the animated board follows the
+/// animated hand that holds it: the offset is the hand bone relative to its "_Reparented" IK target (the hand as the
+/// animation parents it to the board, SkeletonIK 0x82BF1A78), so the board's hand point sits on the skater's real
+/// animated hand; the left hand when the animation is mirrored (HoldSkateboard's rule). Retail runs it every update off
+/// board in Skeleton::ProcessData, before the landing-on-deck adjust (which then overrides it). It was never ported: the
+/// board followed the clip's board bone, placed for Skate 3's arm lengths, while the hand is drawn with Skate 1's. Held,
+/// the hand drive hid most of it (8-25 mm, session 34); while picking up (the dismount clips bend the arm, the retrieve
+/// clips reach out) the board hung 0.1-0.3 m beside the hand. OFFBOARD_TEST_NOHANDADJUST=1: not run (A / B).
+void UpdateOffboardAdjust(Player &p)
+{
+    using namespace rw::math::vpu;
+    static const bool off = getenv("OFFBOARD_TEST_NOHANDADJUST") != NULL;
+    static const bool trace = getenv("OFFBOARD_TRACE_PICKUP") != NULL;   // test only
+    const OBP::ProcessedPhysIn &ppi = p.ppi;
+    const int state = (int)ppi.mPhysicsState;
+    if (!IsModState(state) || state == kState_LandingOnDeck)
+        return;
+    ::Sk8::Physics::Skeleton &s1 = *p.s1Skeleton;
+    // Session 38c: the target is the hand as drawn (Skate 1's arm), so the drawn hand holds the board where the
+    // animation's hand holds it. OFFBOARD_TEST_ANIMHAND=1: the animated hand (Skate 3's arm; session 38).
+    static const bool animHand = getenv("OFFBOARD_TEST_ANIMHAND") != NULL;
+    const bool leftHand = ppi.GetFlag(OBP::kPPI_mAnimIsMirrored);
+    Matrix44Affine adjust = Access::SkelHandToIKTarget(s1, leftHand);
+    Matrix44Affine drawnHand;
+    if (!animHand && DrawnHandBone(p, Access::SkelIKHandBone(s1, leftHand), Access::SkelAnimOutPhysIn(s1)->poseBuffer, drawnHand))
+        adjust = Mult(InverseOfMatrixWithOrthonormal3x3(Access::SkelIKTargetPose(s1, leftHand)), drawnHand);
+    if (trace && p.id == 0)
+    {
+        // the target (the animation's grip point) in the animated board's frame: where the hand belongs on the deck
+        typedef ::Sk8::Physics::SkeletonData SD;
+        const bool left = ppi.GetFlag(OBP::kPPI_mAnimIsMirrored);
+        const Matrix44Affine *pose = Access::SkelAnimOutPhysIn(s1)->poseBuffer;
+        const Matrix44Affine &b = pose[Access::SkeletonData(s1).GetBoneId(SD::PART_SKATEBOARD_ROOT)];
+        const Vector3 d = Access::SkelIKTargetPose(s1, left).GetW() - b.GetW();
+        sk8pc::Logf("[offboard] handadjust u=%d st=%d mir=%d off=%d w=%.3f,%.3f,%.3f T=%.3f,%.3f,%.3f\n", (int)ppi.mUpdateCount, state,
+                    (int)left, (int)off, (float)adjust.GetW().GetX(), (float)adjust.GetW().GetY(), (float)adjust.GetW().GetZ(),
+                    (float)Dot(d, Normalize(b.GetX())), (float)Dot(d, Normalize(b.GetY())), (float)Dot(d, Normalize(b.GetZ())));
+    }
+    if (off)
+        return;
+    Access::SkelSetSkateboardOffset(s1, adjust, adjust.GetW().GetY(), 15.0f);   // kLandingAdjustFramesToBlendAwayOffset (retail 15)
+}
 } // namespace
+
+// OFFBOARD_TRACE_PICKUP (test only, glue/carry_gesture.cpp): the drawn hand of a pose buffer.
+bool TraceDrawnHandBone(Player &p, int handBone, const rw::math::vpu::Matrix44Affine *pose, rw::math::vpu::Matrix44Affine &out)
+{
+    return DrawnHandBone(p, handBone, pose, out);
+}
 
 // Session 27b: the tipslide contact tolerance for the off-board drop-in hand-over. Skate 1's GrindInvestigator::CheckForTipslide
 // takes the coping only within kContactDist_Tipslide (0.05 m) of the deck plane (IsWithinDistToDeck); at the release the
@@ -675,6 +792,7 @@ void ProcessInput(HiLOD &player)
     // already; Skate 1's ProcessData then applies the offset (UpdateSkateboardOffsetTransform) and, once on the board,
     // blends it away over kLandingAdjustFramesToBlendAwayOffset frames, so the on-board anim-to-world (anim board at the
     // deck) continues the landing pose instead of jumping.
+    UpdateOffboardAdjust(*p);
     if (!(Skip() & 0x200) && ppi.GetFlag(OBP::kPPI_mOB_CanLandOnSkateboard) && !ppi.GetFlag(OBP::kPPI_mOB_OnDeck))
         UpdateLandingOnSkateboardAdjust(*p);
 
@@ -1203,6 +1321,7 @@ extern float gTraceStick[6];   // input/input_offboard.cpp
 void UpdateDampedCom(Player &p);   // camera/camera_offboard.cpp
 void TraceCars(Player &p, int state);   // glue/car_trace.cpp (OFFBOARD_TRACE_CAR, test only)
 void TraceWorld(Player &p, int state);  // glue/world_trace.cpp (OFFBOARD_TRACE_WORLD, test only)
+void TraceCarryGrip(Player &p, int state);   // glue/carry_gesture.cpp (OFFBOARD_TRACE_PICKUP, test only)
 void UpdateStandingOnObject(Player &p, int state);   // glue/standing_on_object.cpp (retail OffBoard +256..+264)
 // H36 PhysState_PhysicsAir::Update, in place of Skate 1's UpdateAnimatedSkateboard in the air after a mount from off
 // board: sk83 PhysState_PhysicsAir::Update (0x83023DD8, Enter's flag +173) integrates the launch (pos += vel dt +
@@ -1639,6 +1758,7 @@ void FillPhysOut(HiLOD &player)
     TraceSprintPress(*p, state);
     TraceCars(*p, state);
     TraceWorld(*p, state);
+    TraceCarryGrip(*p, state);
     if (p->id == 0 && state == kState_BipedGround && getenv("OFFBOARD_TRACE") && (p->s1Ppi->mUpdateCount % TraceEvery()) == 0)
         sk8pc::Logf("[offboard] fill loco=%d cadence=%.3f\n", p->offBoard.mLocoState, p->offBoard.mCadence);
     // OFFBOARD_TRACE_DISP=1: every update off board, the collision drive strength and the per-part translation error

@@ -397,17 +397,20 @@ void BackEndState_OptionsBase::ChangePcRow(int pcRow, int dir)
         mMenuControl = pcRow == 0 ? eMenuControl_Display : eMenuControl_Settings;
         mMenuIndex = 0;
     }
-    else if (PcSettings::IsModsLinkRow(static_cast<PcSettings::Page>(page), pcRow))
+    else if (PcSettings::IsModsLinkRow(static_cast<PcSettings::Page>(page), pcRow) ||
+             PcSettings::IsEffectsLinkRow(static_cast<PcSettings::Page>(page), pcRow))
     {
-        // the MODS link moved to the end of CONTROLLER SETTINGS (pc_settings.h SetSettingsGameRows): opens with A
+        // the MODS link moved to the end of CONTROLLER SETTINGS (pc_settings.h SetSettingsGameRows), and DISPLAY
+        // SETTINGS' EFFECTS row: open with A
         if (dir != 0)
         {
             return;
         }
+        const bool effects = PcSettings::IsEffectsLinkRow(static_cast<PcSettings::Page>(page), pcRow);
         FE::GlobalFEPlaySound(FE::FE_SOUND_OPTIONS_ON);
         PcPickerToTop();
-        mPcPage = PcSettings::kPage_Mods;
-        mMenuControl = eMenuControl_Settings;
+        mPcPage = effects ? PcSettings::kPage_Effects : PcSettings::kPage_Mods;
+        mMenuControl = effects ? eMenuControl_Display : eMenuControl_Settings;
         mMenuIndex = 0;
     }
     else
@@ -439,8 +442,9 @@ bool BackEndState_OptionsBase::PcBack()
     }
     FE::GlobalFEPlaySound(FE::FE_SOUND_OPTIONS_MENU_CANCEL);
     PcPickerToTop();
+    // EFFECTS goes back to DISPLAY SETTINGS, the other PC pages to the Settings menu.
+    mMenuControl = mPcPage == PcSettings::kPage_Effects ? eMenuControl_Display : eMenuControl_Settings;
     mPcPage = -1;
-    mMenuControl = eMenuControl_Settings;
     mMenuIndex = 0;
     FE::FrontEndManager &fe = SingletonHolder<FE::FrontEndManager, DynamicMemorySingletonTypeTraits<FE::FrontEndManager> >::Get();
     fe.SetScreenState(mScreenId, mMenuControl);

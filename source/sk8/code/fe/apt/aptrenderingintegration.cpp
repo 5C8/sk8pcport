@@ -90,25 +90,10 @@ void SetupScreensCameraPC()
 /// The affine part of Apt's current vertex matrix (SetVertexMatrix).
 float sAptA = 1.0f, sAptB = 0.0f, sAptC = 0.0f, sAptD = 1.0f, sAptTx = 0.0f, sAptTy = 0.0f;
 
-/// PC, a screen of another shape than the 16:9 stage: a shape that covers the stage's whole width (height) - the
-/// full-screen backgrounds, dim overlays, fades, letterbox bars and vignettes of the menus and the HUD - is
-/// stretched across the screen's whole width (height), the way the console's 4:3 screens get the stage's full
-/// backgrounds; everything else (text, buttons, panels) stays in the centred stage. Returns the matrix to draw with
-/// (`base`, Apt's vertex matrix, or `out`).
-const rw::math::vpu::Matrix44 &StretchFullScreenShape(AptShape *pShape, const rw::math::vpu::Matrix44 &base,
-                                                      rw::math::vpu::Matrix44 &out)
+/// The shape's bounds on the stage (Apt's current vertex matrix).
+void ShapeBoundsPC(AptShape *pShape, float &minX, float &maxX, float &minY, float &maxY)
 {
-    float visibleL, visibleT, visibleW, visibleH;
-    VisibleStagePC(visibleL, visibleT, visibleW, visibleH);
-    const bool wider = visibleW > kAptScreenWidth + 1.0f;
-    const bool taller = visibleH > kAptScreenHeight + 1.0f;
-    if (!wider && !taller)
-    {
-        return base;
-    }
-
-    // The shape's bounds on the stage.
-    float minX = 1e30f, maxX = -1e30f, minY = 1e30f, maxY = -1e30f;
+    minX = 1e30f, maxX = -1e30f, minY = 1e30f, maxY = -1e30f;
     for (int u = 0; u < pShape->GetNumUnits(); ++u)
     {
         AptRenderingUnit *unit = pShape->GetRenderingUnit(u);
@@ -132,6 +117,45 @@ const rw::math::vpu::Matrix44 &StretchFullScreenShape(AptShape *pShape, const rw
             }
         }
     }
+}
+
+/// PC: the movies hide some pieces by parking them just past the screen's edge, where the console's TV overscan cut
+/// off what still reached in (the trick display's action prompt, "ENTER STATION" / "SPOT INFORMATION": its torn
+/// paper stays 23 stage pixels inside the left edge, at the left of the 21:9 screen with the HUD spread). The PC
+/// shows the whole picture, so a shape that is more than half past an edge of the screen and reaches no further in
+/// than the overscan (a tenth of the stage height) is not drawn. Panels, splats and vignettes that run off an
+/// edge reach further in or lie mostly inside; a full-screen shape is never more than half outside.
+bool ParkedOffScreenPC(AptShape *pShape)
+{
+    float l, t, w, h;
+    VisibleStagePC(l, t, w, h);
+    float minX, maxX, minY, maxY;
+    ShapeBoundsPC(pShape, minX, maxX, minY, maxY);
+    const float overscan = kAptScreenHeight * 0.1f;
+    const float cx = (minX + maxX) * 0.5f, cy = (minY + maxY) * 0.5f;
+    return (cx < l && maxX <= l + overscan) || (cx > l + w && minX >= l + w - overscan) ||
+           (cy < t && maxY <= t + overscan) || (cy > t + h && minY >= t + h - overscan);
+}
+
+/// PC, a screen of another shape than the 16:9 stage: a shape that covers the stage's whole width (height) - the
+/// full-screen backgrounds, dim overlays, fades, letterbox bars and vignettes of the menus and the HUD - is
+/// stretched across the screen's whole width (height), the way the console's 4:3 screens get the stage's full
+/// backgrounds; everything else (text, buttons, panels) stays in the centred stage. Returns the matrix to draw with
+/// (`base`, Apt's vertex matrix, or `out`).
+const rw::math::vpu::Matrix44 &StretchFullScreenShape(AptShape *pShape, const rw::math::vpu::Matrix44 &base,
+                                                      rw::math::vpu::Matrix44 &out)
+{
+    float visibleL, visibleT, visibleW, visibleH;
+    VisibleStagePC(visibleL, visibleT, visibleW, visibleH);
+    const bool wider = visibleW > kAptScreenWidth + 1.0f;
+    const bool taller = visibleH > kAptScreenHeight + 1.0f;
+    if (!wider && !taller)
+    {
+        return base;
+    }
+
+    float minX, maxX, minY, maxY;
+    ShapeBoundsPC(pShape, minX, maxX, minY, maxY);
     float a = sAptA, b = sAptB, c = sAptC, d = sAptD, tx = sAptTx, ty = sAptTy;
     bool changed = false;
     // A few stage pixels of slack: the front end's paper vignette overlay (main menu, sidekick, options) drifts by up
@@ -340,6 +364,12 @@ void AptRenderingIntegration::DrawRenderingUnit(void *renderingUnit, AptMaskRend
     switch (eMaskOperation)
     {
     case AptMaskRenderOperation_None:
+#if !defined(EA_PLATFORM_XENON)
+        if (ParkedOffScreenPC(pShape))
+        {
+            break;
+        }
+#endif
         {
             AutoDepthState currDepthState(States::ZTestEnable_ZWriteDisable);
             AutoBlendState currBlendState(States::CSrcSrcAlpha_CDestInvSrcAlpha_Add);

@@ -3399,7 +3399,12 @@ void AudioSystem::UpdateLoadScreen(float delta_time)
         case eLoadLoopStatus_WaitingToLoad:
 #line 2843
             XCORE_ASSERT(mpEmitterSystem);
-            if (!mpEmitterSystem->IsSwapEnabled())
+            if (!mpEmitterSystem->IsSwapEnabled()
+#if defined(SK8_PC)
+                // PC: and no module bank is still in AEMS there (Snd9::Aems::IsMemoryFreeOfModuleBanks).
+                && Snd9::Aems::IsMemoryFreeOfModuleBanks(mpBigFileSwapBlock, EMITTER_SWAP_SLOT_SIZE)
+#endif
+                )
             {
                 mpLoadLoopLoadOp = FileLoaderSingleton::Get().ASyncLoadAt("Loading_Screens.abk", mpBigFileSwapBlock, EMITTER_SWAP_SLOT_SIZE, NULL, 0);
                 mLoadLoopStatus = eLoadLoopStatus_Loading;

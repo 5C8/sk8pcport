@@ -19,6 +19,9 @@
 #include "saemsi.h"
 #include "saemssp.h"
 #include "sndcmn.h"
+#if defined(SK8_PC)
+#include "sk8pc/log.h"
+#endif
 #if !defined(EA_SYSTEM_LITTLE_ENDIAN) && !defined(EA_SYSTEM_BIG_ENDIAN)
 #error "saems.cpp: EABase gives no byte order (PlayerPlay's azimuth read depends on it)"
 #endif
@@ -1805,6 +1808,59 @@ bool Snd9::Aems::IsModuleBankRemoved(int moduleBankHandle)
     pSystem->Unlock();
     return true;
 }
+
+#if defined(SK8_PC)
+/**
+  \brief PC: whether new data may be read into [pMemory, pMemory + size): no module bank of the bank list lives there.
+         Banks still listed there are put on their way out (BeginRemoveModuleBank, logged) and the caller waits for
+         them, as for its own slot's bank. Seen 2026-12-02 (render thread frozen in free skate): the bank list
+         ended in a node whose next was itself, the bank in emitter swap slot 4, so every later walk of the list
+         (IsModuleBankRemoved) spun forever with the system locked. That is a bank pushed again while it was
+         still the list's head: data loaded (and added) over memory a listed bank still lived in. Removals run on
+         the mixer thread, so a bank's removal is not done the moment it starts; at the PC's frame rates the next
+         load can begin before it is.
+  \param pMemory  Where the data will be read.
+  \param size     Bytes it will take.
+  \return         True when nothing listed overlaps the range.
+*/
+bool Snd9::Aems::IsMemoryFreeOfModuleBanks(const void *pMemory, int size)
+{
+    if (!sndgs.installed)
+        return true;
+
+    const char *pStart = static_cast<const char *>(pMemory);
+    const char *pEnd = pStart + size;
+    enum { kMaxToRemove = 8 };
+    int toRemove[kMaxToRemove];
+    int numToRemove = 0;
+    bool isFree = true;
+
+    rw::audio::core::System *pSystem = rw::audio::core::System::GetInstance();
+    pSystem->Lock();
+    for (CListDNode *pNode = sndaems.modulebank.GetHead(); pNode; )
+    {
+        AemsDef::ModuleBank *pModuleBank = GetModuleBank(pNode);
+        const char *pBank = reinterpret_cast<const char *>(pModuleBank);
+        if (pBank < pEnd && pBank + pModuleBank->totalsize > pStart)
+        {
+            isFree = false;
+            // midibhandle is the bank's removed flag (BeginRemoveModuleBank): 0 while nobody removes it.
+            if (pModuleBank->midibhandle == 0 && numToRemove < kMaxToRemove)
+                toRemove[numToRemove++] = pModuleBank->modulebankhandle;
+        }
+        pNode = pModuleBank->ln.GetNext();
+    }
+    pSystem->Unlock();
+
+    for (int i = 0; i < numToRemove; ++i)
+    {
+        sk8pc::Logf("[sk8pc] audio: module bank %d still in AEMS where %p..%p is about to be loaded: removing it first\n",
+                    toRemove[i], pMemory, pEnd);
+        BeginRemoveModuleBank(toRemove[i]);
+    }
+    return isFree;
+}
+#endif
 
 /**
   \brief Removes a module bank at once: as BeginRemoveModuleBank, but runs the removal command here instead of

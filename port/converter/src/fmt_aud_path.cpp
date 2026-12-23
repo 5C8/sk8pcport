@@ -105,6 +105,10 @@ std::vector<uint8_t> mus_swap(const std::vector<uint8_t>& in, Endian from) {
     const size_t n = mus_entries(in, from);
     const uint32_t numsamples = le32(&in[4]);
     if (n != size_t(numsamples) + 1) throw Error(strf("mus: %zu entries before the terminator, header says %u", n - 1, numsamples));
+    // The terminator can run into the first SNR header (Ipod_Stream.mus: its last word is the first iPod song's
+    // header word, which must stay big-endian): convert only what lies before the sample data.
+    size_t dataStart = in.size();
+    for (size_t i = 0; i + 1 < n; ++i) dataStart = std::min<size_t>(dataStart, size_t(from.r32(&in[kMusHeader + i * kMusEntry + 8])) << 4);
     std::vector<uint8_t> out = in;
     std::swap(out[0], out[3]);   // checksum
     std::swap(out[1], out[2]);
@@ -112,6 +116,7 @@ std::vector<uint8_t> mus_swap(const std::vector<uint8_t>& in, Endian from) {
         uint8_t* e = &out[kMusHeader + i * kMusEntry];
         static const unsigned widths[] = {4, 2, 2, 4, 4, 4, 4, 4};   // ... gstream (run time) as a word
         for (unsigned w : widths) {
+            if (size_t(e - out.data()) + w > dataStart) break;
             for (unsigned k = 0; k < w / 2; ++k) std::swap(e[k], e[w - 1 - k]);
             e += w;
         }

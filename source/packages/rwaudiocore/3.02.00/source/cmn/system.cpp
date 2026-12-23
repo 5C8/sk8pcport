@@ -18,6 +18,12 @@
 #include "coreallocator/icoreallocator_interface.h"
 #include "ibase.h"
 
+#if defined(SK8_PC)
+#include "sk8pc/log.h"
+#include <stdlib.h>
+#include <string.h>
+#endif
+
 namespace rw {
 namespace audio {
 namespace core {
@@ -129,6 +135,40 @@ int System::GetCommandBufferHighWater()
     return mCommandBufferHighWater;
 }
 
+#if defined(SK8_PC)
+/// PC: the command buffer from malloc (the allocator had no room for a larger one); Release frees it with free.
+static bool sCommandBufferMalloced = false;
+
+/**
+  \brief PC: makes the command buffer at least bytesNeeded long (doubling), keeping the queued commands. The console
+         wrote past the end of its 512 KB when more was queued between two mixer frames, which its 30 fps game never
+         did; the PC queues once per rendered frame (hundreds of frames per second), so when the mixer misses frames
+         for a moment while a world loads, the queue ran ~400 KB past the end and over whatever the heap had there
+         (a scene graph list node: RenderMan::DebugRender read a NULL render object, 2 s into free skate). Called with
+         the system locked, as every GetCommandSlot is. The old buffer is not freed: ExecuteCommands may be walking it
+         (a command handler that queues a command).
+  \param bytesNeeded  The command index after the command being queued.
+*/
+void System::GrowCommandBuffer(int bytesNeeded)
+{
+    int newSize = mCommandBufferSize;
+    while (newSize < bytesNeeded)
+        newSize *= 2;
+    char *pNew = static_cast<char *>(Alloc(newSize, "rw::audio::core::CommandBuffer", 4));
+    const bool malloced = pNew == 0;
+    if (malloced)
+        pNew = static_cast<char *>(malloc(newSize));
+    memcpy(pNew, mpCommandBuffer, mCommandIndex);
+    sk8pc::Logf("[sk8pc] audio: command buffer full (%d of %d bytes queued since mixer frame %u, %d at most before): "
+                "now %d bytes%s\n",
+                mCommandIndex, mCommandBufferSize, mCommandTimeStamp, mCommandBufferHighWater, newSize,
+                malloced ? " (malloc)" : "");
+    mpCommandBuffer = pNew;
+    mCommandBufferSize = newSize;
+    sCommandBufferMalloced = malloced;
+}
+#endif
+
 // 0x831483C8
 int System::GetProcessorsCount()
 {
@@ -198,6 +238,11 @@ void System::Release()
     mTimerManager.Release();
     Unlock();
 
+#if defined(SK8_PC)
+    if (mpCommandBuffer && sCommandBufferMalloced)
+        free(mpCommandBuffer);
+    else
+#endif
     if (mpCommandBuffer)
         Free(mpCommandBuffer);
     if (mpVoiceListNodes)

@@ -26,7 +26,7 @@ namespace sk8 {
 
 namespace {
 
-const char kFormatVersion[] = "sk8tree-1";
+const char kFormatVersion[] = "sk8tree-2";   // 2: Ipod_Stream.mus header fix (music player mute), every import is redone
 
 uint64_t fnv64(const uint8_t* p, size_t n) {
     uint64_t h = 0xCBF29CE484222325ull;

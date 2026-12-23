@@ -32,10 +32,12 @@ enum Page
 {
     kPage_Video = 0,          ///< "VIDEO SETTINGS": its own page (the Display screen state, "DISPLAY SETTINGS")
     kPage_Controls = 1,       ///< "CONTROLLER SETTINGS": its own page (the Settings screen state, "SETTINGS")
-    kPage_DisplayExtra = 2,   ///< after the game's Display rows (HUD at screen edges, debug overlays)
+    kPage_DisplayExtra = 2,   ///< after the game's Display rows (HUD at screen edges, EFFECTS link, debug overlays)
     kPage_SettingsLinks = 3,  ///< after the game's Settings rows: the entries that open the pages above (and MODS)
-    kPage_Mods = 4            ///< "MODS": one row per compiled-in mod (mods/sk8mods; the Settings screen state); the
+    kPage_Mods = 4,           ///< "MODS": one row per compiled-in mod (mods/sk8mods; the Settings screen state); the
                               ///< MODS link is shown only when a mod is compiled in
+    kPage_Effects = 5         ///< "EFFECTS" (from DISPLAY SETTINGS; the Display screen state): motion blur, depth of
+                              ///< field, color tint
 };
 
 /// The number of game rows above the Settings links (set by the options screen before it counts its rows). The
@@ -45,6 +47,9 @@ void SetSettingsGameRows(int rows);
 
 /// Whether the CONTROLLER SETTINGS row opens the MODS page (the moved MODS link).
 bool IsModsLinkRow(Page page, int row);
+
+/// Whether the row is DISPLAY SETTINGS' EFFECTS row (opens kPage_Effects; Back returns to DISPLAY SETTINGS).
+bool IsEffectsLinkRow(Page page, int row);
 
 /// The number of PC rows on a page.
 int GetCount(Page page);

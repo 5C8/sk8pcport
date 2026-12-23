@@ -25,6 +25,9 @@ ASPECT RATIO: WINDOW); values already in video.ini win. The command line overrid
 | `fps_cap` | `--fps-cap n` | auto | Frame rate limit (high-resolution waitable timer, then spin the last 0.5 ms; a frame more than a period late does not wait: docs/perf_profile.md): auto = the monitor's refresh rate (240 when unknown); 0 = none, but the renderer still stops at 1000 fps |
 | `anisotropy` | `--anisotropy n` | 8 | 2..16 for linear-filtered mipmapped textures; 0 = the game's filtering |
 | `hud_spread` | `--hud-spread`, `--no-hud-spread` | true | Wider than 16:9: HUD edge elements at the screen edges, else in a centred 16:9 band |
+| `motion_blur` | `--video-set motion_blur=false` | true | The game's motion blur post effect, the same switch as the debug menu's Render_PostFx "Enable Motion Blur" (`kbEnableDof`): false sets it off at start, a change sets it at the next frame; left at true the debug menu / startup.ini keep their own value. Depth of field stays on (below) |
+| `depth_of_field` | `--video-set depth_of_field=false` | true | The game's depth of field (distance blur). PC only, as the game has no switch of its own for it (`kbEnableDof` is the motion blur one): false sets visual FX's depth of field weight to 0 (`PostFX::Apply`), read every frame (below) |
+| `color_tint` | `--video-set color_tint=false` | true | The district colour grade (colour cube), the same switch as the debug menu's Render_PostFx "Enable Color Tint" (`kbEnableTint`), set like `motion_blur` |
 | `debug_overlays` (`[debug]`) | `--debug-overlays`, `--no-debug-overlays` | false | The zd build's debug overlays: debug overlay text and shapes, presentation debug draws (physics / state text, sign-up markers, AI paths), heap / frame statistics, FE screen and BE state names. Run time: `sk8pc::SetDebugOverlays(bool)` / `GetDebugOverlays()` (sk8pc/options.h), for the settings menu |
 | `fx_reference_fps` (`[debug]`) | | 30 | Post-FX smoothing that the console steps once per rendered frame (~30 fps) runs in real time at this rate: tone map exposure adaptation (factor^(dt*ref)), district colour cube crossfade (0.001*dt*ref per frame, ~33 s), noise scroll, PB pulse phase. dt = frame time, at most 0.1 s. 0 = once per rendered frame as on the console (faster at high frame rates). PostProcessor.cpp PcFxSteps |
 
@@ -44,8 +47,10 @@ docs/DECISIONS.md 2026-11-19 "keep this native"):
     Filtering;
   - **CONTROLLER SETTINGS** (drawn with the Settings state): Rumble Strength, Controller Backend. The game's own
     VIBRATION row stays the on/off switch (the profile's setting).
-- **DISPLAY SETTINGS** (the game's page) gets HUD AT SCREEN EDGES and DEBUG OVERLAYS (`sk8pc::SetDebugOverlays`)
-  after the game's rows.
+- **DISPLAY SETTINGS** (the game's page) gets HUD AT SCREEN EDGES, EFFECTS and DEBUG OVERLAYS
+  (`sk8pc::SetDebugOverlays`) after the game's rows (at most 5 game rows in game, 3 from the main menu). EFFECTS opens
+  its own page (the Display state; B goes back to DISPLAY SETTINGS): MOTION BLUR, DEPTH OF FIELD, COLOR TINT (video.ini
+  `motion_blur`, `depth_of_field`, `color_tint`), as the page itself is at the menu's 8 rows in game.
 
 No list grows past the menu's 8 visible rows: the game's lists never scroll, and a refreshed list scrolled past
 its 8th row loses the selected row's text. The movie keeps the selected index when the screen state stays the same
@@ -131,6 +136,11 @@ the hudbase clips that exist by the difference, by the movie's own rule (and hud
 overlays open during a change (action overlay, film / skate / tutorial challenge, spectator, online event log)
 keep their edges until they are opened again.
 
+Pieces the movies hide by parking them just past an edge (the trick display's action prompt) were cut off by the
+console's TV overscan; the PC shows the whole picture, at every aspect. `ParkedOffScreenPC` (aptrenderingintegration.cpp)
+skips a shape that is more than half past an edge of the screen and reaches no further in than a tenth of the stage
+height.
+
 **Other 2D.** Debug text (`Render::Debug::Text`, `OutlinedText`) is laid out for 1280x720:
 `ViewCamera::LayoutToScreen` scales it with the screen height (width when narrower) and centres it, moving
 points outside the middle +-256 out with the edges on wide screens; the debug font's base scale follows the
@@ -200,6 +210,34 @@ D3D12 and Vulkan.
 **Anisotropy, vsync, frame cap.** re_pc `SamplerOf` raises `max_anisotropy` of samplers with linear
 min and mip filters; the vsync setting overrides the game's presentation interval (`SyncIntervalOf`,
 rwgdevice.cpp); the frame cap runs after Present (`LimitFrameRate`).
+
+**Render size and memory (2026-11-30).** The post effect targets (`renderengine::postfx::Target`) are GPU
+resources of re_pc, filled by resolves; on the console each target's texture also took a CPU copy of its pixels
+from the physical heap MainGFX (~213 MB on PC). On PC those copies grew with the render size: main colour, main
+depth, the second main colour and depth of field at 5120x2880 (full screen on a 2560x1440 monitor, render scale 2)
+took ~190 MB of it, and loading a skater save then ran MainGFX out: `--- OUT OF MEMORY (MainGFX ...)`, then a
+NULL block written in `xcore::NonLocalAllocator::MallocAligned` (sk8.exe+0x4E634B in v1.0.0, thread rwfilesys,
+~25 s after start; 7680x4320 already at start-up, thread load_thread). Player report 2026-11-29 ("restarted the
+game and now I can't load into my profile"; video.ini: fullscreen, render_scale 2.00, msaa 8). Now only the
+system-memory targets (the 32x16 luminance the CPU reads back with `Lock`) keep a CPU copy
+(`AllocateAndInitializeTexture`, rwgpfxrendertarget.cpp); MainGFX use no longer depends on the render size. A side
+effect: after a live resize a target's texture no longer has a CPU copy of the old (smaller) size that re_pc
+could upload as the new size.
+
+## Motion blur off
+
+`kbEnableDof` off (the debug menu's Enable Motion Blur, now also video.ini `motion_blur` / MOTION BLUR) drops `eDof`, and
+`PostFX::Apply` then skipped the half size depth of field / motion blur buffer. uberPostFX still blends towards that
+buffer by visual FX's depth of field weight (which `g_bDOF` does not gate), so it showed the previous frame's
+`DownsampleForScreenshot`: a shrunken copy of the picture in the top left, fed back every frame, black sky, see-through
+legs (docs/postfx_verification.md 3; the console code does the same, v1.0.0 too). With motion blur off the PC now renders
+the depth of field buffer alone (`GenerateDOFBuffers`, the game's own, unused on the console): no motion blur, depth of
+field as with it on. Motion blur on runs the unchanged path.
+
+Depth of field off (`depth_of_field=false`) sets `m_lerpScale`, visual FX's depth of field weight, to 0 after
+`SetParameters`: uberPostFX then takes the half size buffer only by the motion blur weight. Motion blur on: the buffer is
+rendered as before and only moving parts blend it in. Motion blur off too: no buffer is rendered and every weight is 0,
+so nothing stale can show.
 
 ## Verified (2026-11-19, offscreen captures)
 

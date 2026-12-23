@@ -36,6 +36,10 @@ enum DisplayRow
     kRow_FrameCap,
     kRow_Anisotropy,
     kRow_HudSpread,
+    kRow_MotionBlur,
+    kRow_DepthOfField,
+    kRow_ColorTint,
+    kRow_EffectsLink,   // DISPLAY SETTINGS' EFFECTS row: opens kPage_Effects (no value)
     kRow_DebugOverlays,
     kRow_DisplayCount
 };
@@ -199,6 +203,15 @@ int DisplayIndex(int row, int *count)
     case kRow_HudSpread:
         *count = 2;
         return o.hudSpread ? 1 : 0;
+    case kRow_MotionBlur:
+        *count = 2;
+        return o.motionBlur ? 1 : 0;
+    case kRow_DepthOfField:
+        *count = 2;
+        return o.depthOfField ? 1 : 0;
+    case kRow_ColorTint:
+        *count = 2;
+        return o.colorTint ? 1 : 0;
     case kRow_DebugOverlays:
         *count = 2;
         return sk8pc::GetDebugOverlays() ? 1 : 0;
@@ -284,6 +297,18 @@ void SetDisplay(int row, int index)
         // The HUD movie's edge offset (FrontEndManager::SetScreenSize); debug text follows by itself.
         SingletonHolder<FE::FrontEndManager, DynamicMemorySingletonTypeTraits<FE::FrontEndManager> >::Get().RefreshScreenSize();
         break;
+    case kRow_MotionBlur:
+        // The debug menu's Enable Motion Blur follows at the next frame (render/renderman.cpp MotionBlurOn).
+        sk8pc::SetVideoSetting("motion_blur", index != 0 ? "true" : "false", true);
+        break;
+    case kRow_DepthOfField:
+        // PostFX::Apply reads it each frame.
+        sk8pc::SetVideoSetting("depth_of_field", index != 0 ? "true" : "false", true);
+        break;
+    case kRow_ColorTint:
+        // The debug menu's Enable Color Tint follows at the next frame (render/renderman.cpp ColorTintOn).
+        sk8pc::SetVideoSetting("color_tint", index != 0 ? "true" : "false", true);
+        break;
     case kRow_DebugOverlays:
         sk8pc::SetVideoSetting("debug_overlays", index != 0 ? "true" : "false", true);
         sk8pc::SetDebugOverlays(index != 0);
@@ -366,6 +391,18 @@ const char *TextOf(bool display, int row)
         case kRow_HudSpread:
             snprintf(text, sizeof(text), "#HUD AT SCREEN EDGES: %s", OnOff(index != 0));
             break;
+        case kRow_MotionBlur:
+            snprintf(text, sizeof(text), "#MOTION BLUR: %s", OnOff(index != 0));
+            break;
+        case kRow_DepthOfField:
+            snprintf(text, sizeof(text), "#DEPTH OF FIELD: %s", OnOff(index != 0));
+            break;
+        case kRow_ColorTint:
+            snprintf(text, sizeof(text), "#COLOR TINT: %s", OnOff(index != 0));
+            break;
+        case kRow_EffectsLink:
+            snprintf(text, sizeof(text), "#EFFECTS");
+            break;
         case kRow_DebugOverlays:
             snprintf(text, sizeof(text), "#DEBUG OVERLAYS: %s", OnOff(index != 0));
             break;
@@ -422,7 +459,8 @@ const RowRef kVideoRows[] = {
     { true, kRow_Msaa }, { true, kRow_Vsync }, { true, kRow_FrameCap }, { true, kRow_Anisotropy },
 };
 const RowRef kControlsRows[] = { { false, kRow_RumbleStrength }, { false, kRow_InputBackend } };
-const RowRef kDisplayExtraRows[] = { { true, kRow_HudSpread }, { true, kRow_DebugOverlays } };
+const RowRef kDisplayExtraRows[] = { { true, kRow_HudSpread }, { true, kRow_EffectsLink }, { true, kRow_DebugOverlays } };
+const RowRef kEffectsRows[] = { { true, kRow_MotionBlur }, { true, kRow_DepthOfField }, { true, kRow_ColorTint } };
 const char *const kLinks[] = { "#VIDEO SETTINGS", "#CONTROLLER SETTINGS", "#MODS" };
 
 int gSettingsGameRows = 0;
@@ -469,6 +507,7 @@ const RowRef *RowsOf(Page page, int *count)
     case kPage_Video:        *count = PC_COUNT(kVideoRows); return kVideoRows;
     case kPage_Controls:     *count = PC_COUNT(kControlsRows); return kControlsRows;
     case kPage_DisplayExtra: *count = PC_COUNT(kDisplayExtraRows); return kDisplayExtraRows;
+    case kPage_Effects:      *count = PC_COUNT(kEffectsRows); return kEffectsRows;
     default:                 *count = 0; return NULL;
     }
 }
@@ -483,6 +522,13 @@ void SetSettingsGameRows(int rows)
 bool IsModsLinkRow(Page page, int row)
 {
     return page == kPage_Controls && ModsOnControlsPage() && row == PC_COUNT(kControlsRows);
+}
+
+bool IsEffectsLinkRow(Page page, int row)
+{
+    int count = 0;
+    const RowRef *rows = RowsOf(page, &count);
+    return row >= 0 && row < count && rows[row].display && rows[row].id == kRow_EffectsLink;
 }
 
 int GetCount(Page page)

@@ -2462,6 +2462,13 @@ void PostFX::Apply(PostFX::ePostEffects activeEffects)
     SetParameters();
     if ((activeEffects & eDof) == 0)
         m_MotionBlurIntensity = rw::math::vpu::Vector4(0.0f, 0.0f, 0.0f, 0.0f);
+#if !defined(EA_PLATFORM_XENON)
+    // PC: depth of field off (video.ini depth_of_field): visual FX's depth of field weight is 0, so uberPostFX takes
+    // the half size buffer only where motion blur weighs it in (nowhere with motion blur off too).
+    const bool pcDepthOfField = sk8pc::GetOptions().depthOfField;
+    if (!pcDepthOfField)
+        m_lerpScale = 0.0f;
+#endif
 
     // The pixel shader GPR share of the post effects.
     const int pixelGPRs = (int)kGPR_PostFX;
@@ -2472,6 +2479,14 @@ void PostFX::Apply(PostFX::ePostEffects activeEffects)
     ApplyVisualFX(activeEffects);
     if ((activeEffects & eDof) != 0)
         GenerateDOFMotionBlurBuffers();
+#if !defined(EA_PLATFORM_XENON)
+    // PC: motion blur off (debug menu kbEnableDof, video.ini motion_blur) still renders the depth of field buffer.
+    // uberPostFX blends towards it by visual FX's depth of field weight either way; without this it holds the
+    // previous frame's DownsampleForScreenshot, a shrunken copy of the picture fed back into the top left (the
+    // console code has the same bug, reachable there only through the debug menu). Both off: no buffer, weight 0.
+    else if (pcDepthOfField)
+        GenerateDOFBuffers();
+#endif
     ApplyUber(activeEffects);
     if (m_DebugAttribs.debug_showprocess())
         Debug_DrawBloomProcess();

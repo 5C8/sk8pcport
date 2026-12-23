@@ -410,6 +410,12 @@ bool SetVideoKey(Options& o, const char* key, const char* v)
         o.anisotropy = a <= 1 ? 0 : a;
     else if (!_stricmp(key, "hud_spread") && ParseBool(v, &flag))
         o.hudSpread = flag;
+    else if (!_stricmp(key, "motion_blur") && ParseBool(v, &flag))
+        o.motionBlur = flag;
+    else if (!_stricmp(key, "depth_of_field") && ParseBool(v, &flag))
+        o.depthOfField = flag;
+    else if (!_stricmp(key, "color_tint") && ParseBool(v, &flag))
+        o.colorTint = flag;
     else if (!_stricmp(key, "debug_overlays") && ParseBool(v, &flag))
         o.debugOverlays = flag;
     else if (!_stricmp(key, "fx_reference_fps"))
@@ -485,6 +491,10 @@ const char kDefaultVideoIni[] =
     "anisotropy=8\n"
     "; Wide screens: HUD elements at the screen edges (true) or in a centred 16:9 band (false).\n"
     "hud_spread=true\n"
+    "; The game's post effects: motion blur, depth of field (distance blur), district colour grade (colour cube).\n"
+    "motion_blur=true\n"
+    "depth_of_field=true\n"
+    "color_tint=true\n"
     "\n"
     "[debug]\n"
     "; The debug build's overlays: debug text and shapes, physics / state text, heap and frame statistics.\n"
@@ -635,6 +645,9 @@ int ParseOptions(int argc, char** argv, Options* options, char** gameArgv)
     o.vsync = -1;
     o.fpsCap = kFpsCapAuto;
     o.hudSpread = true;
+    o.motionBlur = true;
+    o.depthOfField = true;
+    o.colorTint = true;
     o.fxReferenceFps = 30.0f;
     gVideoOverrides[0] = 0;
     bool videoConfigGiven = false;
@@ -860,10 +873,11 @@ int ParseOptions(int argc, char** argv, Options* options, char** gameArgv)
         snprintf(notes + strlen(notes), sizeof(notes) - strlen(notes), "%s", videoNote);
     snprintf(notes + strlen(notes), sizeof(notes) - strlen(notes),
              "[sk8pc] video: window %ux%u%s, render %s%ux%u scale %.2f, aspect %s%.3f, msaa %d, vsync %d, fps cap %u, "
-             "anisotropy %u, hud spread %d, fx reference fps %.1f (%s)\n",
+             "anisotropy %u, hud spread %d, motion blur %d, depth of field %d, color tint %d, fx reference fps %.1f (%s)\n",
              o.width, o.height, o.fullscreen ? " full screen" : "", o.renderWidth ? "" : "auto ", o.renderWidth,
              o.renderHeight, o.renderScale, o.aspect > 0.0f ? "" : "auto ", o.aspect, o.msaa, o.vsync, o.fpsCap,
-             o.anisotropy, o.hudSpread ? 1 : 0, o.fxReferenceFps, o.videoConfig[0] ? o.videoConfig : "no video.ini");
+             o.anisotropy, o.hudSpread ? 1 : 0, o.motionBlur ? 1 : 0, o.depthOfField ? 1 : 0,
+             o.colorTint ? 1 : 0, o.fxReferenceFps,o.videoConfig[0] ? o.videoConfig : "no video.ini");
     gSk8OptionNotes = notes;
     return n;
 }

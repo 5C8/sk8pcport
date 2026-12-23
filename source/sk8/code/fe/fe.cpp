@@ -1751,6 +1751,20 @@ void SetScreenEdgeOffsetPC(int offset)
     {
         moved += AddToAptNumberPC(kEdgeClipsPC[i].path, kEdgeClipsPC[i].sign * delta) ? 1 : 0;
     }
+    // The action overlay (hud_action_overlay.swf: the "ENTER STATION" / "SPOT INFORMATION" prompt and its ink) is
+    // a screen of the HUD layer, opened at boot and kept for the whole game; it places both clips at the left edge
+    // when it opens. Left at the boot offset (a 1280x720 window that goes full screen), the prompt stayed in the 16:9
+    // band and its hidden pose, parked just left of the 16:9 stage, hung on screen in the wider screen's left strip.
+    for (int screen = 0; screen < 32; ++screen)
+    {
+        static const char *const kClips[] = { "actionoverlay", "actionink" };
+        for (unsigned int i = 0; i < sizeof(kClips) / sizeof(kClips[0]); ++i)
+        {
+            char path[96];
+            rw::core::stdc::Snprintf(path, sizeof(path), "_root.gHUD.Screen_%d.%s._x", screen, kClips[i]);
+            moved += AddToAptNumberPC(path, delta) ? 1 : 0;
+        }
+    }
     sk8pc::Logf("[sk8pc] HUD edge offset %d (%d existing edge values moved)\n", offset, moved);
 }
 
