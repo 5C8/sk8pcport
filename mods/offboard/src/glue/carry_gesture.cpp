@@ -25,7 +25,7 @@
 
 #include "anim/animtree/blendposebuffer.h"
 #include "entity/actor.h"
-#include "entity/entity.h"
+#include "entity/Entity.h"
 #include "physics/output/data/physout.h"
 #include "physics/output/data/physout_state.h"
 
