@@ -1,0 +1,115 @@
+name: Build and release sk8pcport 1.0.1
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-1.0.1.yml]
+permissions:
+  contents: read
+env:
+  SOURCE: 30e561105f7dcf636288210f83963c8c1129abc5
+  LLVM: '23.1.0'
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, name: Windows, preset: win32-release}
+          - {os: ubuntu-24.04, name: Linux, preset: linux-i686-release}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Prepare Windows toolchain
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-$env:LLVM/LLVM-$env:LLVM-win64.exe"
+          curl.exe -fL --retry 3 $url -o "$env:RUNNER_TEMP\llvm.exe"
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process "$env:RUNNER_TEMP\llvm.exe" -ArgumentList '/S' -Wait -WindowStyle Hidden
+          "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
+          if (!(Get-Command ninja -ErrorAction Ignore)) { python -m pip install ninja }
+      - name: Prepare Linux toolchain and Ubuntu 22.04 i386 libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          mkdir "$RUNNER_TEMP/llvm"
+          curl -fsSL --retry 3 "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM/LLVM-$LLVM-Linux-X64.tar.xz" | tar -xJ --strip-components=1 -C "$RUNNER_TEMP/llvm"
+          SUITE=jammy bash tools/linux/make_sysroot.sh "$RUNNER_TEMP/sysroot"
+          echo "SK8_LLVM_DIR=$RUNNER_TEMP/llvm" >> "$GITHUB_ENV"
+          echo "SK8_LINUX_SYSROOT=$RUNNER_TEMP/sysroot" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/llvm/bin" >> "$GITHUB_PATH"
+      - name: Compile x86 game, converter and audio library
+        shell: bash
+        run: |
+          clang --version | grep 'version 23\.'
+          cmake --preset ${{ matrix.preset }} -B build
+          cmake --build build --parallel 3 --target sk8pc sk8convert sk8xma
+      - name: Package Linux and check ELF dependencies
+        if: runner.os == 'Linux'
+        run: python3 tools/linux/package_linux.py --strip llvm-objcopy build sk8pcport-Linux-x86.zip
+      - name: Package Windows with verified original runtime and notices
+        if: runner.os == 'Windows'
+        shell: python
+        run: |
+          import hashlib, io, pathlib, urllib.request, zipfile
+          name = 'sk8pcport-Windows-x86.zip'
+          raw = urllib.request.urlopen('https://github.com/5C8/sk8pcport/releases/download/v1.0.0/'+name).read()
+          assert hashlib.sha256(raw).hexdigest() == 'd6fc18c4ba6023887344691bec8e71d9449fbf42c9cb8976b642651a31924b40'
+          with zipfile.ZipFile(io.BytesIO(raw)) as old, zipfile.ZipFile(name,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as out:
+              for path in old.namelist():
+                  data = old.read(path)
+                  if path in ('sk8.exe','sk8convert.exe','sk8xma.dll'):
+                      data = (pathlib.Path('build')/path).read_bytes()
+                      pe = int.from_bytes(data[60:64],'little')
+                      assert data[pe:pe+6] == b'PE\0\0\x4c\x01'
+                  elif path == 'README.txt':
+                      data = data.replace(b'1.0.0',b'1.0.1')
+                  out.writestr(path,data)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: sk8pcport-${{ matrix.name }}-x86.zip
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Check both archives against 1.0.0
+        shell: python
+        run: |
+          import hashlib, io, urllib.request, zipfile
+          for osname in ['Windows','Linux']:
+              name = f'sk8pcport-{osname}-x86.zip'
+              raw = urllib.request.urlopen('https://github.com/5C8/sk8pcport/releases/download/v1.0.0/'+name).read()
+              with zipfile.ZipFile(io.BytesIO(raw)) as old, zipfile.ZipFile(name) as new:
+                  assert sorted(old.namelist()) == sorted(new.namelist())
+                  assert new.testzip() is None
+                  suffix = '.exe' if osname == 'Windows' else ''
+                  for exe in ['sk8','sk8convert']:
+                      data = new.read(exe+suffix)
+                      assert data != old.read(exe+suffix)
+                      if exe=='sk8convert': assert b'sk8tree-2' in data
+                      else: assert all(k in data for k in (b'motion_blur',b'depth_of_field',b'color_tint'))
+      - name: Publish both platforms together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum sk8pcport-{Windows,Linux}-x86.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.1 --target "$SOURCE" --title "sk8pcport 1.0.1" --notes-file docs/releases/1.0.1.md sk8pcport-{Windows,Linux}-x86.zip SHA256SUMS.txt
