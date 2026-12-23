@@ -1,5 +1,6 @@
-name: Publish verified sk8pcport 1.0.1
+name: Rebuild sk8pcport 1.0.1
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: [.github/workflows/release-1.0.1.yml]
@@ -10,46 +11,94 @@ permissions:
   contents: read
 env:
   SOURCE: a1658518a99a4bf410ff8306a04935388a48f741
+  LLVM: '23.1.0'
 jobs:
-  release:
+  notes:
+    if: github.event_name == 'push' && github.event.before == 'bba7ab2ee68b9d69290337126969264051ab000e'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
+      - name: Correct text encoding and verify the published files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit v1.0.1 --notes-file docs/releases/1.0.1.md
+          gh release download v1.0.1 --dir dist
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          sha256sum *.zip
+          gh release view v1.0.1 --json assets,isDraft,isPrerelease,url --jq '[.url,.isDraft,.isPrerelease,.assets[].name]'
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2022, name: Windows, preset: win32-release}
+          - {os: ubuntu-24.04, name: Linux, preset: linux-i686-release}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.SOURCE }}
           persist-credentials: false
-          sparse-checkout: docs/releases
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 51446551670
-          merge-multiple: true
-      - name: Check both archives against 1.0.0
+      - name: Prepare Windows toolchain
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-$env:LLVM/LLVM-$env:LLVM-win64.msi"
+          curl.exe -fL --retry 3 $url -o "$env:RUNNER_TEMP\llvm.msi"
+          if ($LASTEXITCODE) { exit 1 }
+          $installer = Start-Process msiexec.exe -ArgumentList "/i `"$env:RUNNER_TEMP\llvm.msi`" /qn /norestart" -Wait -WindowStyle Hidden -PassThru
+          if ($installer.ExitCode -notin 0,3010) { throw "LLVM installation failed ($($installer.ExitCode))" }
+          "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
+          if (!(Get-Command ninja -ErrorAction Ignore)) { python -m pip install ninja }
+      - name: Prepare Linux toolchain and Ubuntu 22.04 i386 libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          mkdir "$RUNNER_TEMP/llvm"
+          curl -fsSL --retry 3 "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM/LLVM-$LLVM-Linux-X64.tar.xz" | tar -xJ --strip-components=1 -C "$RUNNER_TEMP/llvm"
+          SUITE=jammy bash tools/linux/make_sysroot.sh "$RUNNER_TEMP/sysroot"
+          echo "SK8_LLVM_DIR=$RUNNER_TEMP/llvm" >> "$GITHUB_ENV"
+          echo "SK8_LINUX_SYSROOT=$RUNNER_TEMP/sysroot" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/llvm/bin" >> "$GITHUB_PATH"
+      - name: Compile x86 game, converter and audio library
+        shell: bash
+        run: |
+          clang --version | grep 'version 23\.'
+          cmake --preset ${{ matrix.preset }} -B build
+          cmake --build build --parallel 3 --target sk8pc sk8convert sk8xma
+      - name: Package Linux and check ELF dependencies
+        if: runner.os == 'Linux'
+        run: python3 tools/linux/package_linux.py --strip llvm-objcopy build sk8pcport-Linux-x86.zip
+      - name: Package Windows with verified original runtime and notices
+        if: runner.os == 'Windows'
         shell: python
         run: |
-          import hashlib, io, urllib.request, zipfile
-          for osname in ['Windows','Linux']:
-              name = f'sk8pcport-{osname}-x86.zip'
-              raw = urllib.request.urlopen('https://github.com/5C8/sk8pcport/releases/download/v1.0.0/'+name).read()
-              with zipfile.ZipFile(io.BytesIO(raw)) as old, zipfile.ZipFile(name) as new:
-                  assert sorted(old.namelist()) == sorted(new.namelist())
-                  assert new.testzip() is None
-                  suffix = '.exe' if osname == 'Windows' else ''
-                  for exe in ['sk8','sk8convert']:
-                      data = new.read(exe+suffix)
-                      assert data != old.read(exe+suffix)
-                      if exe=='sk8convert': assert b'sk8tree-2' in data
-                      else: assert all(k in data for k in (b'motion_blur',b'depth_of_field',b'color_tint'))
-      - name: Publish both platforms together
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha256sum sk8pcport-{Windows,Linux}-x86.zip > SHA256SUMS.txt
-          sha256sum -c SHA256SUMS.txt
-          # Only workflow metadata may differ from the source used by the build jobs.
-          changed=$(gh api "repos/$GITHUB_REPOSITORY/compare/$SOURCE...$GITHUB_SHA" --jq '.files[].filename')
-          test "$changed" = ".github/workflows/release-1.0.1.yml"
-          gh release create v1.0.1 --target "$GITHUB_SHA" --title "sk8pcport 1.0.1" --notes-file docs/releases/1.0.1.md sk8pcport-{Windows,Linux}-x86.zip SHA256SUMS.txt
+          import hashlib, io, pathlib, urllib.request, zipfile
+          name = 'sk8pcport-Windows-x86.zip'
+          raw = urllib.request.urlopen('https://github.com/5C8/sk8pcport/releases/download/v1.0.0/'+name).read()
+          assert hashlib.sha256(raw).hexdigest() == 'd6fc18c4ba6023887344691bec8e71d9449fbf42c9cb8976b642651a31924b40'
+          with zipfile.ZipFile(io.BytesIO(raw)) as old, zipfile.ZipFile(name,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as out:
+              for path in old.namelist():
+                  data = old.read(path)
+                  if path in ('sk8.exe','sk8convert.exe','sk8xma.dll'):
+                      data = (pathlib.Path('build')/path).read_bytes()
+                      pe = int.from_bytes(data[60:64],'little')
+                      assert data[pe:pe+6] == b'PE\0\0\x4c\x01'
+                  elif path == 'README.txt':
+                      data = data.replace(b'1.0.0',b'1.0.1')
+                  out.writestr(path,data)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: sk8pcport-${{ matrix.name }}-x86.zip
+          if-no-files-found: error
