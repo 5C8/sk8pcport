@@ -319,6 +319,8 @@ public:
 
     /// Tells the screens the platform (when it changes).
     void SetPlatform(int platformId);
+    /// PC: the platform the screens show (SetPlatform's; -1 before the first).
+    int GetPlatform() const { return mCurrentPlatformId; }
 
     /// \return  Whether the front end renders (console variable kbEnableFERendering).
     bool IsFERendering();

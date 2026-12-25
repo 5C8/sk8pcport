@@ -132,7 +132,7 @@ public:
     bool IsPreloadComplete(tAsyncLoads *Handle);
 
     void CallFunction(eASCall ascall, bool bUseMutex, char *szReturnValue, const char *szThisObject, int nNumParams, ...);
-
+    SK8_ONLINE(void CallMethod(const char *szObject, const char *szMethod, int nNumParams, int nParam);)   // PC: a movie object's method, with no argument or one number
     static void SetAptMatrix(rw::math::vpu::Matrix44 &matrix, AptMatrix *pMatrix);
 
     static xcore::tRGBA ConvertColour(unsigned int result);

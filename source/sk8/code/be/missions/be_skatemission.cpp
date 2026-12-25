@@ -177,6 +177,7 @@ bool SkateMissionBackEnd::AddSkateTrick(int trickIndex, int playerID)
             mbMirrorGesture = bRegularStance ? !airStartedSwitched : airStartedSwitched;
         }
     }
+    SK8_ONLINE(if (Sk8Online::ScriptAirAnswer(playerID, airSpin180Count, airStartedSwitched)) mbMirrorGesture = static_cast<const PlayersBackEnd *>(BackEndManager::GetInterface(BE_MODULE_PLAYERS))->IsPlayerStanceRegular(mActivePlayerIndex) ? !airStartedSwitched : airStartedSwitched;)
 
 
     for (int i = 0; i < kMaxTracked; i++)

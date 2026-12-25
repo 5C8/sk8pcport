@@ -36,7 +36,7 @@ void EventLogCmdTranslator::Initialize()
 */
 AptValue *EventLogCmdTranslator::sMethod_GetNumEntries(AptValue *pThis, int nParams)
 {
-    return AptValueFactory::CreateInteger(TheFrontEndManager::Instance().GetHudManager().GetNumOnlineEvents());
+    return AptValueFactory::CreateInteger(SK8_ONLINE(Sk8Online::ChatLogCount)(TheFrontEndManager::Instance().GetHudManager().GetNumOnlineEvents()));   // PC: the chat prompt
 }
 
 // 0x83807ED0
@@ -56,8 +56,11 @@ AptValue *EventLogCmdTranslator::sMethod_GetLogEntries(AptValue *pThis, int nPar
 
     for (int i = 0; i < size / 2; ++i)
     {
-        detailsArray[i * 2] = AptValueFactory::CreateString(log.GetEvent(i));
-        detailsArray[i * 2 + 1] = AptValueFactory::CreateInteger(log.GetEventState(i));
+        const char *text = log.GetEvent(i);
+        int state = log.GetEventState(i);
+        SK8_ONLINE(Sk8Online::ChatLogEntry(log, i, text, state);)   // PC: the open chat prompt is the log's newest line
+        detailsArray[i * 2] = AptValueFactory::CreateString(text);
+        detailsArray[i * 2 + 1] = AptValueFactory::CreateInteger(state);
     }
 
     return AptValueFactory::CreateArray(size, detailsArray);

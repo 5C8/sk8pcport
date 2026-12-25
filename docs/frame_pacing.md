@@ -22,7 +22,8 @@ controller's job (Sk8::RealTimeController).
   rate change or a gap in frame numbers restarts the line. Restore = the frame containing P; never backwards.
 - **Precise timer** (PCExecutionMan::timerThread): wakes on an exact line of TimerPeriod (absolute deadlines on a
   high-resolution waitable timer). No spin: the timer thread is pinned to hardware thread 5 and a 0.6 ms spin cost
-  the render thread ~25 % fps.
+  the render thread ~25 % fps. In an online game the 60 Hz line is 61.5 Hz instead (the online pace,
+  docs/online/README.md "Pace"); the content clock takes the period from the timer thread and restarts on the change.
 
 Free skate, 2560x1080, uncapped, pushes and turns, 100 s runs (render frame start used as the display time):
 

@@ -669,7 +669,7 @@ unsigned int SerializeTable(lua_State *state, unsigned char *buffer, bool allowU
                     {
                         // A whole number that fits a signed byte is stored as one.
                         float number = lua_tonumber(state, stackIndex);
-                        const signed char smallNumber = (signed char)number;
+                        const signed char smallNumber = (number >= -128.0f && number <= 127.0f) ? (signed char)number : 0;   // PC: range first (outside it the conversion is undefined: clang stored every whole number as its low byte)
                         if (number == smallNumber)
                             headerOut->Packed = 1;
 

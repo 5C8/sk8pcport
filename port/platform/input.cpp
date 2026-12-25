@@ -55,6 +55,10 @@ enum
 
 std::atomic<uint16_t> gLastDownVk{0};   // the key a typed character (InputOnChar) belongs to
 
+// The taker of the keyboard ahead of the game (InputSetKeyboardTaker).
+std::atomic<KeyTaker> gKeyTaker{nullptr};
+std::atomic<CharTaker> gCharTaker{nullptr};
+
 bool ShiftDown() { return gKeys[kVkShift] || gKeys[kVkLShift] || gKeys[kVkRShift]; }
 bool CtrlDown() { return gKeys[kVkControl] || gKeys[kVkLControl] || gKeys[kVkRControl]; }
 bool AltDown() { return gKeys[kVkMenu] || gKeys[kVkLMenu] || gKeys[kVkRMenu]; }
@@ -294,6 +298,96 @@ bool AutoPressButton(const char* name, size_t len, AutoPress* p)
     return false;
 }
 
+// TEST ONLY: SK8_TEST_PRESS_FILE=<path>, a file another program appends lines to while the game runs: each line
+// "<BUTTON>[+hold ms]" (the --autopress names) is pressed when it is read (the file is read every 50 ms, from its
+// end at start), and "TYPE <text>" is typed (SK8_AUTOTYPE's tokens). For walking menus step by step from outside, the frame captures read between the steps.
+char gPressFile[520] = {0};
+long gPressFileRead = 0;
+uint64_t gPressFileChecked = 0;
+// TEST "UNPLUG+<ms>": until when the keyboard user's pad reads as disconnected (InputTestUnplugged).
+std::atomic<uint64_t> gUnpluggedUntil{0};
+
+void PressFileInit()
+{
+    const char* path = getenv("SK8_TEST_PRESS_FILE");
+    if (!path || !*path || strlen(path) >= sizeof(gPressFile))
+        return;
+    strcpy(gPressFile, path);
+    if (FILE* f = fopen(gPressFile, "rb"))
+    {
+        fseek(f, 0, SEEK_END);
+        gPressFileRead = ftell(f);
+        fclose(f);
+    }
+    Logf("[sk8pc] input: TEST presses from %s\n", gPressFile);
+}
+
+void PressFilePoll()
+{
+    if (!gPressFile[0])
+        return;
+    const uint64_t now = NowMs();
+    if (now - gPressFileChecked < 50)
+        return;
+    gPressFileChecked = now;
+    FILE* f = fopen(gPressFile, "rb");
+    if (!f)
+        return;
+    fseek(f, gPressFileRead, SEEK_SET);
+    char line[128];
+    while (fgets(line, sizeof(line), f))
+    {
+        size_t n = strlen(line);
+        if (n == 0 || line[n - 1] != '\n')
+            break;   // a line still being written
+        gPressFileRead += (long)n;
+        while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r' || line[n - 1] == ' '))
+            line[--n] = 0;
+        if (!strncmp(line, "TYPE ", 5))
+        {
+            Logf("[sk8pc] input: TEST %s\n", line);
+            TypeText(line + 5);
+            continue;
+        }
+        const char* plus = strchr(line, '+');
+        // "UNPLUG+<ms>": the keyboard user's pad reads as disconnected that long (a pulled controller).
+        if (plus && (size_t)(plus - line) == 6 && _strnicmp(line, "UNPLUG", 6) == 0)
+        {
+            gUnpluggedUntil.store(now + (uint64_t)(atof(plus + 1) + 0.5));
+            Logf("[sk8pc] input: TEST %s\n", line);
+            continue;
+        }
+        AutoPress p;
+        memset(&p, 0, sizeof(p));
+        if (!AutoPressButton(line, plus ? (size_t)(plus - line) : n, &p))
+        {
+            Logf("[sk8pc] input: TEST press file: unknown button '%s'\n", line);
+            continue;
+        }
+        p.pct = 100;
+        const double hold = plus ? atof(plus + 1) : 150.0;
+        p.startMs = now;
+        p.endMs = now + (uint64_t)(hold + 0.5);
+        // The slot of a press that is over, else a new one.
+        unsigned slot = gAutoPressCount;
+        for (unsigned i = 0; i < gAutoPressCount; ++i)
+        {
+            if (gAutoPress[i].endMs <= now)
+            {
+                slot = i;
+                break;
+            }
+        }
+        if (slot >= kMaxAutoPress)
+            continue;
+        gAutoPress[slot] = p;
+        if (slot == gAutoPressCount)
+            ++gAutoPressCount;
+        Logf("[sk8pc] input: TEST press %s\n", line);
+    }
+    fclose(f);
+}
+
 // A number with '.' or ',' as the decimal mark ("8.5", "8,5", "12"); advances *p. False if none.
 bool ParseAutoPressNumber(const char** p, double* out)
 {
@@ -453,6 +547,7 @@ void VideoScriptFire()
 bool ApplyAutoPress(int* lx, int* ly, int* rx, int* ry, uint8_t* lt, uint8_t* rt, uint16_t* buttons)
 {
     VideoScriptFire();
+    PressFilePoll();
     if (!gAutoPressCount)
         return false;
     const uint64_t now = NowMs();
@@ -490,6 +585,7 @@ void AutoPressInit(const char* list)
 {
     ParseAutoPress(list);
     VideoScriptInit();
+    PressFileInit();
 }
 
 void AutoTypeInit()
@@ -499,7 +595,12 @@ void AutoTypeInit()
 
 bool AutoPressConfigured()
 {
-    return gAutoPressCount != 0 || gVideoStepCount != 0;   // SK8_TEST_VIDEO fires from the same poll
+    return gAutoPressCount != 0 || gVideoStepCount != 0 || gPressFile[0] != 0;   // SK8_TEST_VIDEO and the press file poll here too
+}
+
+bool TestUnplugged(unsigned user)
+{
+    return user == kKeyboardUser && gUnpluggedUntil.load() != 0 && NowMs() < gUnpluggedUntil.load();
 }
 
 bool AutoPressSample(PadState* s)
@@ -537,6 +638,21 @@ void InputOnKey(int virtualKey, bool down, bool repeat)
         return;
     gKeys[virtualKey] = down ? 1 : 0;
 
+    // Paste: Ctrl+V or Shift+Insert (not AltGr+V: AltGr is Ctrl+Alt) types the clipboard's text.
+    const bool paste = down && !repeat && !AltDown() &&
+                       ((virtualKey == 'V' && CtrlDown()) || (virtualKey == kVkInsert && ShiftDown()));
+
+    // A taker ahead of the game (the online chat prompt): a key it takes is not the game's.
+    if (const KeyTaker taker = gKeyTaker.load())
+    {
+        if (taker(virtualKey, down, repeat, CtrlDown() && !AltDown()))
+        {
+            if (paste)
+                PasteClipboard();
+            return;
+        }
+    }
+
     // The keys the game's text entry reads by character (BackEndState_VirtualKeyboard::ReceiveChar, and the
     // debug terminal of keyboard_usb.cpp): Enter = '\n' (Windows' WM_CHAR would say '\r'), Backspace, Esc.
     // Every other key's character comes from InputOnChar, after the key's own keystroke.
@@ -554,9 +670,7 @@ void InputOnKey(int virtualKey, bool down, bool repeat)
     Push((uint16_t)virtualKey, unicode,
          (uint16_t)((down ? XINPUT_KEYSTROKE_KEYDOWN : XINPUT_KEYSTROKE_KEYUP) | (repeat ? XINPUT_KEYSTROKE_REPEAT : 0)));
 
-    // Paste: Ctrl+V or Shift+Insert (not AltGr+V: AltGr is Ctrl+Alt) types the clipboard's text.
-    if (down && !repeat && !AltDown() &&
-        ((virtualKey == 'V' && CtrlDown()) || (virtualKey == kVkInsert && ShiftDown())))
+    if (paste)
         PasteClipboard();
 }
 
@@ -566,6 +680,11 @@ void InputOnChar(uint16_t utf16, bool repeat)
     // so characters outside the Basic Multilingual Plane (surrogate pairs) cannot be typed.
     if (utf16 < 0x20 || utf16 == 0x7F || (utf16 >= 0xD800 && utf16 <= 0xDFFF))
         return;
+    if (const CharTaker taker = gCharTaker.load())
+    {
+        if (taker(utf16, repeat))
+            return;
+    }
     Push(gLastDownVk, utf16,
          (uint16_t)(XINPUT_KEYSTROKE_KEYDOWN | XINPUT_KEYSTROKE_VALIDUNICODE | (repeat ? XINPUT_KEYSTROKE_REPEAT : 0)));
 }
@@ -574,6 +693,12 @@ void InputOnFocus(bool focused)
 {
     if (!focused)
         input::KeysReset();
+}
+
+void InputSetKeyboardTaker(KeyTaker key, CharTaker character)
+{
+    gKeyTaker = key;
+    gCharTaker = character;
 }
 
 } // namespace sk8pc

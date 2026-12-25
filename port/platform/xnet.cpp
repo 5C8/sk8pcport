@@ -21,6 +21,9 @@
 #include <stdio.h>
 
 #include "sk8pc/stub.h"
+#if defined(SK8_ONLINE)
+#include "hub/hub.h"
+#endif
 
 #if defined(_MSC_VER) || defined(__clang__)
     #pragma comment(lib, "ws2_32.lib")
@@ -353,6 +356,11 @@ DWORD WINAPI XNetGetDebugXnAddr(XNADDR* pxna)
 
 DWORD WINAPI XNetGetEthernetLinkStatus(void)
 {
+#if defined(SK8_ONLINE)
+    // Online play (port/online) signs in on the PC's own connection: the cable is in.
+    if (Sk8Online::Enabled())
+        return XNET_ETHERNET_LINK_ACTIVE | XNET_ETHERNET_LINK_100MBPS | XNET_ETHERNET_LINK_FULL_DUPLEX;
+#endif
     if (!ReadNetworkEnabled())
         return 0;
     return XNET_ETHERNET_LINK_ACTIVE | XNET_ETHERNET_LINK_100MBPS | XNET_ETHERNET_LINK_FULL_DUPLEX;

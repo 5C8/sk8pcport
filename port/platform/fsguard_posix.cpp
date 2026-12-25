@@ -319,6 +319,7 @@ void FsGuardInstall(const FsGuardDirs& dirs)
     AddDir(dirs.exeDir, false, false);
     AddDir(dirs.configFile, true, true);
     AddDir(dirs.videoConfigFile, true, true);
+    AddDir(dirs.onlineConfigFile, true, true);
     AddDir(dirs.gameLogDir, true, false);
     AddDir(dirs.configDir, false, false);
     sk8w_path_filter = &Filter;

@@ -327,7 +327,7 @@ private:
     void MyProfile(EventType event);
 
     void HomepageNews(EventType event);
-
+    SK8_ONLINE(void LobbyBrowser(EventType event);)   // PC (port/online/game/browser.cpp): the public games, joined from a list
     void HomepageNewsProfile(EventType event);
 
     void AnnouncementsOpen(EventType event);

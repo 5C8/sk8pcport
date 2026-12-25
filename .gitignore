@@ -1,11 +1,78 @@
-*.lib
+# Build output
 /out/
 /build/
-*.pyc
-__pycache__/
+cmake-build-*/
+CMakeUserPresets.json
+/compile_commands.json
 port/converter/build*/
 port/shaders/out/
 port/*/out/
+port/online/rust/target/
+*.lib
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Profile-guided optimisation
 /pgo/*.profdata
-docs/shader_build_status.md
 /pgo/clang_rt_profile_i386/
+*.profraw
+
+# Generated
+docs/shader_build_status.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Rust
+*.rs.bk
+
+# Editors and tools
+.vs/
+.vscode/
+.idea/
+.cache/
+*.user
+*.suo
+*.code-workspace
+
+# A run of the game from the repository: game data (copyrighted), saves, settings (online-config.json holds a name and
+# a server's address), logs and crash dumps
+/data/
+/saves/
+/logs/
+/dump/
+online-config.json
+online.ini
+startup.ini
+input.ini
+video.ini
+*.log
+*.dmp
+
+# The online server's own files: its word list, settings, moderation key and ban lists
+badwords.txt
+sk1-server-config.json
+sk1-moderation-key.txt
+sk1-*-shadowbans.json*
+sk1-*-bans.json*
+
+# Secrets (SK8_ONLINE_RELEASE_SECRET kept in a file, and the like)
+.env
+.env.*
+*.secret
+
+# OS files
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store

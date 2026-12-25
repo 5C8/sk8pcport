@@ -114,7 +114,9 @@ int ResetCountdownTimer(lua_State *lua)
 int GetCountupTime(lua_State *lua)
 {
     int timerId = Binding::GetInt(lua, 1);
-    Binding::PushFloat(lua, TheSimulation::Get().GetChallengeSys().GetTimerManager().GetCountupTime(timerId));
+    float time = TheSimulation::Get().GetChallengeSys().GetTimerManager().GetCountupTime(timerId);
+    SK8_ONLINE(Sk8Online::ScriptAnswerTimer(Sk8Online::kScriptCountupTime, timerId, time);)
+    Binding::PushFloat(lua, time);
     return 1;
 }
 
@@ -127,7 +129,9 @@ int GetCountupTime(lua_State *lua)
 int GetCountdownTime(lua_State *lua)
 {
     int timerId = Binding::GetInt(lua, 1);
-    Binding::PushFloat(lua, TheSimulation::Get().GetChallengeSys().GetTimerManager().GetCountdownTime(timerId));
+    float time = TheSimulation::Get().GetChallengeSys().GetTimerManager().GetCountdownTime(timerId);
+    SK8_ONLINE(Sk8Online::ScriptAnswerTimer(Sk8Online::kScriptCountdownTime, timerId, time);)
+    Binding::PushFloat(lua, time);
     return 1;
 }
 

@@ -61,6 +61,7 @@ struct FsGuardDirs
     const char* configFile = nullptr; // may be "" / NULL: read + write (input.ini)
     const char* videoConfigFile = nullptr; // may be "" / NULL: read + write (video.ini: the options screens save it)
     const char* modsConfigFile = nullptr;  // may be "" / NULL: read + write (mods.ini: the MODS settings rows save it)
+    const char* onlineConfigFile = nullptr; // may be "" / NULL: read + write (online-config.json: the online name and server)
     const char* gameLogDir = nullptr; // may be "" / NULL: read + write (the game's console log, GetGameLogDir)
 };
 

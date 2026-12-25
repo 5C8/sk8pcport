@@ -83,6 +83,7 @@ void PhysOutModule_Hud::UpdateTrickStats(const Sk8::Score::Scorable &newTrickSco
 #line 81
 void PhysOutModule_Hud::Update(Sk8::SimulationFlags updateMask)
 {
+    SK8_ONLINE(Sk8Online::HudUpdate(updateMask);)   // online: the trick HUD out with the frames; a watched player's in
     SkaterManager &skaterManager = TheSimulation::Get().GetSkaterManager();
     const Actor *localSkater = skaterManager.GetLocal();
 

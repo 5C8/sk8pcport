@@ -850,6 +850,7 @@ void FsGuardInstall(const FsGuardDirs& dirs)
     AddDir(dirs.configFile, true, true);
     AddDir(dirs.videoConfigFile, true, true);
     AddDir(dirs.modsConfigFile, true, true);
+    AddDir(dirs.onlineConfigFile, true, true);
     AddDir(dirs.gameLogDir, true, false);
     AddDir(dirs.configDir, false, false);
     char windows[MAX_PATH];

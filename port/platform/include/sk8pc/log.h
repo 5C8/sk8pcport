@@ -30,6 +30,10 @@ void LogV(const char* format, va_list args);
 // The path of the open log file ("" when there is none).
 const char* LogPath();
 
+// SK8_TRACE_SCRIPTS=1: the challenge scripts' prints (Debug.Print, which their print calls) and each state graph
+// handler run go to the log (retail sets no xcore print manager, so the scripts' own prints are dropped).
+bool ScriptTrace();
+
 // Byte counters of port-side allocations outside the game's allocators (reported by RE_PC_MEMLOG).
 enum MemCounter { kMemXmaFifo = 0, kMemCounterCount };
 void MemCounterAdd(MemCounter counter, long delta);

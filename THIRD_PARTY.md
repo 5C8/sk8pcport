@@ -10,8 +10,10 @@
 | RHI (D3D12 / Vulkan device layer) | `port/rhi` | adapted from rexglue-skate3 (Tom Clay; portions Xenia, Ben Vanik and contributors) | BSD 3-Clause, `port/rhi/THIRD_PARTY/rexglue-skate3-LICENSE.txt` |
 | Controller input system and SDL driver | `port/platform/input_system.cpp`, `input_sdl.cpp` | adapted from rexglue / Xenia | BSD 3-Clause, `port/platform/THIRD_PARTY/LICENSE.rexglue-xenia.txt` |
 | XMA decoder library build files | `port/audio/xma` | this project, around FFmpeg | LGPL-2.1-or-later, `port/audio/THIRD_PARTY/` |
+| Online play's netcode: transport, encryption, replay-frame codec, protocol, client and server | `port/online/rust` | adapted from the Skate 2 PC port's online code (`skate2-net`) | GPL-3.0-only, `port/online/rust/LICENSE` |
 
-The rest of `port/`, `mods/`, `cmake/` and `tools/` is this project's own code.
+The rest of `port/`, `mods/`, `cmake/` and `tools/` is this project's own code. A build with online play (`SK8_ONLINE`,
+on by default) links `sk1net-ffi` from `port/online/rust` into `sk8`.
 
 ## Downloaded at build time (pinned in `cmake/sk8_deps.cmake`)
 

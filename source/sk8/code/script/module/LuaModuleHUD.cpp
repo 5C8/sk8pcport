@@ -1202,6 +1202,7 @@ int SetActivePlayerIndex(lua_State *lua)
     {
         int playerIndex = Binding::GetInt(lua, 1);
         Sk8::BE::MissionBackEndManager::GetActiveMission()->SetActivePlayerIndex(playerIndex);
+        SK8_ONLINE(Sk8Online::ScriptActivePlayer(playerIndex);)   // a Spot Battle turn's player runs the online game
     }
 
     return 0;

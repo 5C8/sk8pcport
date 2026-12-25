@@ -99,3 +99,24 @@ constant counts 1..31.
   `-fno-strict-aliasing`): docs/DECISIONS.md.
 - Not adopted: `-ftrivial-auto-var-init=zero` (would have hidden blockers 7 / 13; needs a perf
   measurement first), `-fno-delete-null-pointer-checks` (the 2 real sites are fixed locally).
+
+## Found in play: the challenge variables' number packing (2026-12-01)
+
+`LuaBindUtil::SerializeTable` (challenge/lua/luabindutil.cpp) stores a number in one byte when it is a whole number
+that fits a signed char: `smallNumber = (signed char)number; if (number == smallNumber) Packed = 1;` with `number` a
+float. Outside -128..127 that conversion is undefined, and clang dropped the range from the test: in the build it was
+`vroundss` + `vucomiss` ("a whole number"), then `vcvttss2si` and the low byte stored. The Xbox compiler's
+conversion (`fctiwz`, the low byte) made the test fail for large numbers, as intended.
+
+The challenge Lua heap is reset when its pool fills (`cLuaStateManager::ResetHeap`), after every activity's variables
+are serialized; they are read back from those bytes. So after a reset every whole number outside -128..127 in a
+challenge's variables came back as its low byte: graph timer ids (9645800 as -24), game ticks, scores. A graph then no
+longer recognised its own turn or round timer when it ran out (its `TimerID ==` tests failed): offline the challenge
+stalled at that turn or round, online the consoles' graphs went apart, one ending the turn or round and
+the other not. Each console resets at its own moments, so it came after a while and at random.
+
+Fix: the range is tested before the conversion (`(number >= -128.0f && number <= 127.0f) ? (signed char)number : 0`).
+The build now compares with 127.0 and -128.0 (two `cmovb` to 0) before the round trip. A test of the original and the
+fixed line built with the game's compile flags: the original stores 9645800, 103389 and 200 as one byte, the fixed
+line none of them (and every whole number within -128..127 still as one). The reset is logged (`[challenge] Lua heap
+reset`, luastatemanager.cpp). The UBSan run above (free skate) did not report it.

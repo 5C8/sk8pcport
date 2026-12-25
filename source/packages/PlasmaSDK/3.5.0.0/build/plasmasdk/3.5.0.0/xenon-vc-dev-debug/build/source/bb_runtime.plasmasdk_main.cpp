@@ -37,7 +37,11 @@
 #include "packages/PlasmaSDK/3.5.0.0/source/gamesummaryservice.cpp"
 #include "packages/PlasmaSDK/3.5.0.0/source/heapstore.cpp"
 #include "packages/PlasmaSDK/3.5.0.0/source/httpfileservice.cpp"
+#if defined(SK8_ONLINE)
+#include "hub/hubsingle_pc.cpp"   // PC twin: online play over the port's server (port/online)
+#else
 #include "packages/PlasmaSDK/3.5.0.0/source/hubsingle.cpp"
+#endif
 #include "packages/PlasmaSDK/3.5.0.0/source/messengerservice.cpp"
 #include "packages/PlasmaSDK/3.5.0.0/source/naming.cpp"
 #include "packages/PlasmaSDK/3.5.0.0/source/owner.cpp"

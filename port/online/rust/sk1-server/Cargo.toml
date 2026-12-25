@@ -1,0 +1,12 @@
+[package]
+name = "sk1-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sk1net = { path = "../sk1net" }
+
+[lints]
+workspace = true

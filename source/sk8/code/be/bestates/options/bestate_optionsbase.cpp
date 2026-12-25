@@ -93,7 +93,7 @@ bool BackEndState_OptionsBase::OnMenuGetItemEnabled(int menuId, int index)
 {
 #if defined(SK8_PC_SETTINGS)
     if (PcRow(index) >= 0)
-        return true;
+        return PcSettings::IsEnabled(static_cast<PcSettings::Page>(PcPage()), PcRow(index));
 #endif
 
     if (mMenuControl == eMenuControl_Settings)
@@ -354,9 +354,10 @@ int BackEndState_OptionsBase::PcPage() const
     }
     switch (mMenuControl)
     {
-    case eMenuControl_Display:  return PcSettings::kPage_DisplayExtra;
-    case eMenuControl_Settings: return PcSettings::kPage_SettingsLinks;
-    default:                    return -1;
+    case eMenuControl_Display:   return PcSettings::kPage_DisplayExtra;
+    case eMenuControl_Settings:  return PcSettings::kPage_SettingsLinks;
+    case eMenuControl_PauseMenu: return PcSettings::kPage_PauseOnline;   // none but an online game's host's
+    default:                     return -1;
     }
 }
 
@@ -396,6 +397,24 @@ void BackEndState_OptionsBase::ChangePcRow(int pcRow, int dir)
         mPcPage = pcRow == 0 ? PcSettings::kPage_Video : pcRow == 1 ? PcSettings::kPage_Controls : PcSettings::kPage_Mods;
         mMenuControl = pcRow == 0 ? eMenuControl_Display : eMenuControl_Settings;
         mMenuIndex = 0;
+    }
+    else if (page == PcSettings::kPage_PauseOnline)
+    {
+#if defined(SK8_ONLINE_ON)
+        // CHALLENGE OPTIONS opens its page with A (drawn with the Settings screen state, as CONTROLLER SETTINGS is);
+        // END CHALLENGE asks in a popup of its own, the menu staying as it is.
+        if (dir != 0 || !PcSettings::IsEnabled(PcSettings::kPage_PauseOnline, pcRow) || !Sk8Online::PauseRowSelect(pcRow))
+        {
+            return;
+        }
+        FE::GlobalFEPlaySound(FE::FE_SOUND_OPTIONS_ON);
+        PcPickerToTop();
+        mPcPage = PcSettings::kPage_ChallengeOptions;
+        mMenuControl = eMenuControl_Settings;
+        mMenuIndex = 0;
+#else
+        return;
+#endif
     }
     else if (PcSettings::IsModsLinkRow(static_cast<PcSettings::Page>(page), pcRow) ||
              PcSettings::IsEffectsLinkRow(static_cast<PcSettings::Page>(page), pcRow))
@@ -442,8 +461,11 @@ bool BackEndState_OptionsBase::PcBack()
     }
     FE::GlobalFEPlaySound(FE::FE_SOUND_OPTIONS_MENU_CANCEL);
     PcPickerToTop();
-    // EFFECTS goes back to DISPLAY SETTINGS, the other PC pages to the Settings menu.
-    mMenuControl = mPcPage == PcSettings::kPage_Effects ? eMenuControl_Display : eMenuControl_Settings;
+    // EFFECTS goes back to DISPLAY SETTINGS, CHALLENGE OPTIONS to the pause menu, the other PC pages to the Settings
+    // menu.
+    mMenuControl = mPcPage == PcSettings::kPage_Effects            ? eMenuControl_Display
+                   : mPcPage == PcSettings::kPage_ChallengeOptions ? eMenuControl_PauseMenu
+                                                                   : eMenuControl_Settings;
     mPcPage = -1;
     mMenuIndex = 0;
     FE::FrontEndManager &fe = SingletonHolder<FE::FrontEndManager, DynamicMemorySingletonTypeTraits<FE::FrontEndManager> >::Get();
@@ -539,7 +561,7 @@ bool BackEndState_OptionsBase::IsToggleOption(int index) const
 {
 #if defined(SK8_PC_SETTINGS)
     if (PcRow(index) >= 0)
-        return PcPage() != PcSettings::kPage_SettingsLinks;
+        return PcPage() != PcSettings::kPage_SettingsLinks && PcPage() != PcSettings::kPage_PauseOnline;
 #endif
 
     if (mMenuControl == eMenuControl_Settings)

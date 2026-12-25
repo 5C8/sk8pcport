@@ -21,6 +21,7 @@ extern "C" {
 }
 
 #if defined(SK8_PC)
+#include "sk8pc/log.h"
 int gSk8PcChallengeScriptErrors = 0;
 #endif
 
@@ -103,6 +104,15 @@ void cMessageHandler::ExecuteScriptedHandler(cLuaMessageDeliveryInfo &deliveryIn
     lua_State *luaState = deliveryInfo.GetLuaState();
 
     // Stack on entry: message table (-3), activity userdata (-2), variable table (-1).
+#if defined(SK8_PC)
+    // PC: SK8_TRACE_SCRIPTS logs each handler run (the state graphs' flow; the handlers' chunks are named h_<key>).
+    if (sk8pc::ScriptTrace())
+    {
+        eastl::string functionName;
+        GenerateFunctionName(functionName, *this);
+        sk8pc::Logf("[script] %s: %s (%s)\n", deliveryInfo.GetActivity()->Name(), Name(), functionName.c_str());
+    }
+#endif
     if (!IgnoreExecuteDump)
     {
         switch (kHandlerVerbosityLevel)
@@ -197,9 +207,12 @@ void cMessageHandler::ExecuteScriptedHandler(cLuaMessageDeliveryInfo &deliveryIn
     // exit handlers). Seen from the debug menu: a party play challenge (mp_*) started with one player stops in
     // assert( nil, "Can't be in party play with only one player" ). The error is logged and counted; the game's
     // challenge system abandons the challenge on its next update (Sk8ChallengeSystem::Update).
-    if (lua_pcall(luaState, 3, 0, 0) != 0)
+    SK8_ONLINE(Sk8Online::ScriptHandlerRuns(deliveryInfo.GetActivity(), true);)
+    const int status = lua_pcall(luaState, 3, 0, 0);
+    SK8_ONLINE(Sk8Online::ScriptHandlerRuns(deliveryInfo.GetActivity(), false);)
+    if (status != 0)
     {
-        XCORE_PRINT("Default", "[challenge] script error in %s: %s\n", Name(),
+        sk8pc::Logf("[challenge] script error in %s: %s\n", Name(),
                     lua_isstring(luaState, -1) ? lua_tostring(luaState, -1) : "(no message)");
         lua_pop(luaState, 1);
         ++gSk8PcChallengeScriptErrors;

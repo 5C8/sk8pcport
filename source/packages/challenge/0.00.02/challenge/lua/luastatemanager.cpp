@@ -173,7 +173,7 @@ void cLuaStateManager::ResetHeap()
 
         MemPoolUsed = HeapSnapshotSize;
         NeedToResetHeap = false;
-
+        XCORE_PRINT("Default", "[challenge] Lua heap reset: the activities' variables were saved and are restored\n");   // PC: logged
 
         if (kLuaStateManagerVerbose)
         {
@@ -643,6 +643,7 @@ int cLuaStateManager::ActivityMetaTable__index(lua_State *luaState)
     XCORE_ASSERT(instance != 0);
 
     instance->LuaActivityAttributes.PushAttributeValue(accessInfo, false);
+    SK8_ONLINE(Sk8Online::ScriptAttribute(activity, fieldName, luaState);)   // PC: online, a Spot Battle's rounds (Infinite Rounds)
     return 1;
 }
 

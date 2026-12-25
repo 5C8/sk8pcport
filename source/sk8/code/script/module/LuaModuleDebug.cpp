@@ -9,6 +9,9 @@
 #include "script/LuaBinding.h"
 #include "xcore/impl/colour.h"
 #include "xcore/impl/print.h"
+#if defined(SK8_PC)
+#include "sk8pc/log.h"
+#endif
 
 namespace Lua {
 namespace ModuleDebug {
@@ -42,6 +45,10 @@ int Print(lua_State *lua)
     const char *text = Binding::GetString(lua, 1);
 #line 39
     XCORE_PRINT("Lua", "%s\n", text);
+#if defined(SK8_PC)
+    if (sk8pc::ScriptTrace())
+        sk8pc::Logf("[script] %s\n", text != NULL ? text : "(nil)");
+#endif
     return 0;
 }
 

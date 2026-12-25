@@ -794,6 +794,7 @@ int GetIfSkaterIsRegularStance(lua_State *lua)
     Sk8::Actor *actor = Sk8::TheSimulation::Get().GetSkaterManager().FindByIndex(skaterIndex);
     if (actor != NULL)
         isRegular = actor->GetNaturalStance() == Sk8::Skater::REGULAR;
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptRegularStance, skaterIndex, isRegular);)
     Binding::PushBool(lua, isRegular);
     return 1;
 }

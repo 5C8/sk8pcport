@@ -165,6 +165,8 @@ public:
         return mOnlineHUDEnabled;
     }
 
+    SK8_ONLINE(bool IsOnlineHudVisible() const { return mOnlineHudVisible; })   // PC: where the lobby chat's prompt shows
+
     int GetHUD(HudManager::eChallengeHud hud) const;
 
     void OpenHUD(HudManager::eChallengeHud hud);

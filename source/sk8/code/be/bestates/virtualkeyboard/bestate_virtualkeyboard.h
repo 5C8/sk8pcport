@@ -28,7 +28,12 @@ public:
         eVKBMask_Xbox360File = 2,
         eVKBMask_PS3File = 3,
         eVKBMask_None = 4,
+#if defined(SK8_ONLINE_ON)
+        eVKBMask_OnlineName = 5,    ///< PC online: an online name (letters of either case, digits, spaces, - _ ')
+        eVKBMask_Max = 6,
+#else
         eVKBMask_Max = 5,
+#endif
     };
 
     /// Direction of a highlight move.
@@ -69,7 +74,7 @@ private:
     unsigned short *mKeys_U[5];
     unsigned short *mKeys_L[5];
     BackEndState_VirtualKeyboard::eVKBMask mMask;
-    BackEndState_VirtualKeyboard::MaskInfo mMaskInfo[5];
+    BackEndState_VirtualKeyboard::MaskInfo mMaskInfo[eVKBMask_Max];
     static unsigned short sRow_Standard_0[];
     static unsigned short sRow_English_1_U[];
     static unsigned short sRow_English_1_L[];

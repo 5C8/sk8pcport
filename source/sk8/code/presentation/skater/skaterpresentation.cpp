@@ -711,6 +711,7 @@ void SkaterPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skat
     const Ghost *ghost = obj_->GetGhost();
     BE::PlayersBackEnd *players = static_cast<BE::PlayersBackEnd *>(BE::BackEndManager::GetInterface(BE::BE_MODULE_PLAYERS));
     const int ghostPlayerID = ghost != NULL ? ghost->GetSimPlayerID() : -1;
+    SK8_ONLINE(Sk8Online::BeginSkaterSubmit(*obj_, mNbBonesQ4, mNbBonesQ3, mNbBonesT);)
 
     bool isSkaterValid[PLAYER_COUNT];
     for (unsigned int i = 0; i < count; ++i)
@@ -735,6 +736,7 @@ void SkaterPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skat
             --validSkaterCount;
         }
     }
+    SK8_ONLINE(validSkaterCount += Sk8Online::RemoteSkaterCount(validSkaterCount);)
 
     provider->SubmitData(&validSkaterCount, sizeof(validSkaterCount), __alignof(unsigned int));
 
@@ -805,6 +807,7 @@ void SkaterPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skat
                 const rw::math::vpu::Matrix44Affine *localPoseBuffer = physical->GetLocalPoseBuffer();
                 data.localHipsT = localPoseBuffer[mHipsBone];
                 data.localSkateboardT = localPoseBuffer[mSkateboardBone];
+                SK8_ONLINE(Sk8Online::SubmitSkaterData(&data);)
 
 
 
@@ -818,6 +821,7 @@ void SkaterPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skat
                 poseOffset += skaterPoseSize;
             }
         }
+        SK8_ONLINE(Sk8Online::SubmitRemoteData(provider, validSkaterCount, submittedCount, poseOffset);)
 
 
 
@@ -848,11 +852,14 @@ void SkaterPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skat
 
 
                 WriteSkater(provider, skaterAnim, physical, workBufferQ, workBufferT, vRatio, vZero, vOne, vMinusOne);
+                SK8_ONLINE(Sk8Online::CaptureLocalPose(actor->GetPlayerID(), workBufferQ, workBufferT);)
             }
         }
+        SK8_ONLINE(Sk8Online::SubmitRemotePoses(provider);)
 
 
     }
+    SK8_ONLINE(Sk8Online::EndSkaterSubmit();)
 }
 
 /**

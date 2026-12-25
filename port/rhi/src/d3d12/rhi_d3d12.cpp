@@ -1030,7 +1030,9 @@ class DeviceD3D12 : public Device {
 
  private:
   static constexpr uint32_t kStagingViews = 16384;
-  static constexpr uint32_t kShaderVisibleViews = 65536;
+  // Every view tuple a frame binds holds slots until it is evicted; busy views (the Death Race streets) bind more
+  // than 65536 in one frame. Tier 1 hardware takes 1,000,000.
+  static constexpr uint32_t kShaderVisibleViews = 262144;
   static constexpr uint32_t kStagingSamplers = 2048;
   static constexpr uint32_t kShaderVisibleSamplers = 2048;  // the D3D12 limit
   // Non-shader-visible heaps are cheap; sized for window drags, where every

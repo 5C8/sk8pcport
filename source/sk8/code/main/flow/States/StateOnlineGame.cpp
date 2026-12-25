@@ -1659,6 +1659,7 @@ bool StateOnlineGame::SetupInitalGameInfo()
 
     gameBackEnd->SetIsNetworkGame(true);
     gameBackEnd->SetGhostSystemEnabled(true);
+    SK8_ONLINE(if (Sk8Online::Enabled()) gameBackEnd->SetGhostSystemEnabled(false);)   // each console simulates its own skater: no ghost
     gameBackEnd->SetWorldStreamingEnabled(true);
 
     gameBackEnd->SetCharacter(Schema::eMarqueeRecipe_tutorial_skater);

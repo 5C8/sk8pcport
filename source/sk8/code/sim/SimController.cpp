@@ -310,6 +310,7 @@ void SimController::Reset()
         switch (mNetType)
         {
         case NT_MP:
+            SK8_ONLINE(if (Sk8Online::Enabled()) { mNetwork.reset(Sk8Online::CreateGameNetwork(gameInfo.syncLevel)); break; })
             mNetwork.reset(new (kMemCategory_Online, "Net::OnlineNetwork", EA::Allocator::MEM_PERM) Net::OnlineNetwork(gameInfo.syncLevel));
             break;
         case NT_SP:

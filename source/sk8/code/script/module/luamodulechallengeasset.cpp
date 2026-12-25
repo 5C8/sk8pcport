@@ -46,7 +46,9 @@ int UnloadChallengeAssets(lua_State *lua)
 int IsChallengeAssetLoadComplete(lua_State *lua)
 {
     ChallengeRuntime::cActivity *activity = Binding::GetUserData<ChallengeRuntime::cActivity>(lua, 1);
-    Binding::PushBool(lua, Sk8::TheSimulation::Get().GetChallengeSys().GetAssetManager().IsAssetLoadComplete(activity));
+    bool loaded = Sk8::TheSimulation::Get().GetChallengeSys().GetAssetManager().IsAssetLoadComplete(activity);
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptAssetLoaded, -1, loaded);)   // online: the running console's
+    Binding::PushBool(lua, loaded);
     return 1;
 }
 

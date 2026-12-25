@@ -300,6 +300,19 @@ void PaceTickPeriod(long long period100ns) {
     g_period.store(int64_t(double(period100ns) * double(Frequency()) / 1e7 + 0.5), std::memory_order_relaxed);
 }
 
+namespace {
+std::atomic<bool> g_onlinePace{false};
+}
+
+void SetOnlinePace(bool on) {
+    if (g_onlinePace.exchange(on, std::memory_order_relaxed) != on)
+        Logf("[pace] %s\n", on ? "online pace: the 60 Hz main loop runs at 61.5 Hz" : "online pace off: the main loop at 60 Hz");
+}
+
+bool OnlinePace() {
+    return g_onlinePace.load(std::memory_order_relaxed);
+}
+
 void PaceFrameStored(unsigned int frame) {
     const int64_t t = Now();
     const uint32_t n = g_arrivalCount.load(std::memory_order_relaxed);

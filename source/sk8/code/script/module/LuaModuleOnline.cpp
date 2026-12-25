@@ -178,6 +178,7 @@ int GetNumOnlineSkaters(lua_State *lua)
         }
     }
 
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptOnlineSkaters, -1, numSkaters);)
     Binding::PushInt(lua, numSkaters);
     return 1;
 }
@@ -216,6 +217,7 @@ int IsPlayerDisconnected(lua_State *lua)
                 ->GetPlayerIsDisconnected(playerIndex);
     }
 
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptPlayerDisconnected, playerIndex, isDisconnected);)
     Binding::PushBool(lua, isDisconnected);
     return 1;
 }

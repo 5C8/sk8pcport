@@ -1258,6 +1258,7 @@ enum ePreviousState
     EPS_PrivateChallengeSelect = 11,
     EPS_FreeSkateSelect = 12,
     EPS_SkateTV = 13,
+    SK8_ONLINE(EPS_LobbyBrowser = 14,)   ///< PC: the lobby browser (port/online/game/browser.cpp)
 };
 
 /// Screens of the smartphone menu.

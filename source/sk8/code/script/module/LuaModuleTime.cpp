@@ -39,7 +39,9 @@ int GetDeltaTime(lua_State *lua)
 // 0x82FAF4D0
 int GetVisualGameTick(lua_State *lua)
 {
-    Binding::PushInt(lua, TheSimulation::Get().GetGameTick());
+    int tick = TheSimulation::Get().GetGameTick();
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptGameTick, -1, tick);)   // online turns: the turn player's tick
+    Binding::PushInt(lua, tick);
     return 1;
 }
 

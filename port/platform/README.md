@@ -46,6 +46,11 @@ open. The pad keeps working on the same screen at the same time.
 Characters outside the Basic Multilingual Plane cannot be typed (the game stores UCS-2). Nothing in Skate 1 calls
 the system keyboard (`XShowKeyboardUI`), so there is no PC stand-in for it. Gameplay does not read the keyboard.
 
+`InputSetKeyboardTaker` (sk8pc/input.h) puts a taker ahead of the game: every key and typed character goes to it first,
+and one it takes never reaches the keystroke queue (a paste it takes types the clipboard into it). The online lobby
+chat's prompt is the one taker (port/online/game/chat.cpp: T opens it in an online game; while it is open it takes
+every key).
+
 TEST: `SK8_AUTOTYPE="<text>@<seconds>;..."` types through the same path (`InputOnKey` / `InputOnChar`), seconds from
 start, entries in time order; tokens `{ENTER}` `{BS}` `{ESC}` `{PASTE}` (Ctrl+V) `{LEFT}` `{RIGHT}` `{HOME}` `{END}`.
 

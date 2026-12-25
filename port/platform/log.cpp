@@ -3,6 +3,7 @@
 #include "sk8pc/paths.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
@@ -236,6 +237,12 @@ bool LogOpen(const char* path, bool mirrorToStdout)
 #endif
     strncpy(gPath, path, sizeof(gPath) - 1);
     return true;
+}
+
+bool ScriptTrace()
+{
+    static const bool on = getenv("SK8_TRACE_SCRIPTS") != NULL;
+    return on;
 }
 
 void LogClose()

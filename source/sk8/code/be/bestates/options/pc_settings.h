@@ -36,9 +36,16 @@ enum Page
     kPage_SettingsLinks = 3,  ///< after the game's Settings rows: the entries that open the pages above (and MODS)
     kPage_Mods = 4,           ///< "MODS": one row per compiled-in mod (mods/sk8mods; the Settings screen state); the
                               ///< MODS link is shown only when a mod is compiled in
-    kPage_Effects = 5         ///< "EFFECTS" (from DISPLAY SETTINGS; the Display screen state): motion blur, depth of
+    kPage_Effects = 5,        ///< "EFFECTS" (from DISPLAY SETTINGS; the Display screen state): motion blur, depth of
                               ///< field, color tint
+    kPage_PauseOnline = 6,    ///< after the pause menu's own rows, an online game's host's: CHALLENGE OPTIONS (lobby
+                              ///< skate; opens the page below) or END CHALLENGE (a Spot Battle in play; asks first)
+    kPage_ChallengeOptions = 7 ///< "CHALLENGE OPTIONS": the room's challenge's options (port/online/game/options.cpp; the
+                              ///< Settings screen state); Back returns to the pause menu
 };
+
+/// Whether a row can be picked (a greyed one cannot: CHALLENGE OPTIONS of a challenge without options).
+bool IsEnabled(Page page, int row);
 
 /// The number of game rows above the Settings links (set by the options screen before it counts its rows). The
 /// menu shows 8 rows: when the game rows and the three links would need more (GAME SETTINGS in career, signed in:

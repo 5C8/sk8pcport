@@ -77,8 +77,9 @@ const void cLuaPostOffice::RouteMessage(cLuaMessageDeliveryInfo &deliveryInfo)
         {
             cActivity *activity = *it;
             XCORE_ASSERT(activity != 0);
+            SK8_ONLINE(if (!Sk8Online::RouteScriptMessage(*activity, deliveryInfo.GetMessage())) continue;)
             deliveryInfo.SetActivityContext(activity);
-            activity->HandleMessage(deliveryInfo);
+            activity->HandleMessage(deliveryInfo); SK8_ONLINE(Sk8Online::ScriptMessageHandled();)
         }
     }
 }

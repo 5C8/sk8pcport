@@ -174,7 +174,7 @@ void StateOnlineSignIn::ConnectToPlasma(EventType event)
         {
             StatePrintHelper(this).Print("Flow: Connecting To Plasma\n");
             DEBUG_SetOnlineStatus("Connecting To Plasma");
-
+            SK8_ONLINE(if (Sk8Online::AskSignInName(mSlientLogin)) break;)   // PC: a name of the player's own first
             TheNetwork::Get().PostEvent(Net::InputEvent_Connect(mSlientLogin));
 
             if (!mSlientLogin)
@@ -220,7 +220,7 @@ void StateOnlineSignIn::ConnectToPlasma(EventType event)
         case Event_Update:
         {
             EA::Thread::ThreadSleep(1);
-
+            SK8_ONLINE(if (WaitForName()) break;)   // PC: the name's keyboard is open, or closed just now
 
             if (mConnected)
             {

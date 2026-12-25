@@ -245,6 +245,7 @@ void CameraManager::SkaterObserverDebug(const char *name, const Sk8::Actor *acto
 void CameraManager::OnSkaterCreated(const Sk8::Actor *actor)
 {
     SkaterObserverDebug("CameraManager::OnSkaterCreated", actor);
+    SK8_ONLINE(if (GetCameraSkater() == NULL && actor != NULL && Sk8Online::CameraSkater(NULL) == actor) OnLocalSkaterChanged(actor);)
 }
 
 /**
@@ -278,6 +279,7 @@ void CameraManager::OnLocalSkaterChanged(const Sk8::Actor *actor)
 
     CreateGameCameraControllers();
 
+    SK8_ONLINE(actor = Sk8Online::CameraSkater(actor);)
     SetLocalSkater(actor);
 }
 
@@ -671,7 +673,7 @@ void CameraManager::GameCameraControllerUpdateFinished()
     {
         UpdateChannels();
 
-        if (mGameCameraControllerList[0]->GetIsCameraReady())
+        if (mGameCameraControllerList[0]->GetIsCameraReady() SK8_ONLINE(|| Sk8Online::CameraFollowsRemote()))
         {
             if (!TheSimulation::Get().IsPresInReplay())
                 Presentation::Get()->GetDataSys().AllowSubmissions();

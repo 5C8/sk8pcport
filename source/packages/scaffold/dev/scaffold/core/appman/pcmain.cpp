@@ -10,7 +10,8 @@
 ///  * the waitable timer is a high-resolution one where Windows has it (10 / 1803+), else a
 ///    normal one with the scheduler at 1 ms (PlatformStartup); the timer thread keeps the
 ///    console's pacing loop unchanged (period minus the 60-frame average error), so the main
-///    loop still runs at the fixed TimerHz (60) the game's simulation assumes;
+///    loop still runs at the fixed TimerHz (60) the game's simulation assumes (in an online game
+///    that 60 Hz fires at 61.5 Hz, the online pace: sk8pc/pace.h);
 ///  * hardware threads (timer thread 5, render thread 2, file system 5) are passed on as hints
 ///    (XSetThreadProcessor / EA::Thread mnProcessor set the ideal processor, never an affinity);
 ///  * the main thread owns the window: Update() dispatches its messages, Wait() waits with
@@ -42,6 +43,8 @@
 
 #include <xtl.h>
 
+#include <stdlib.h>
+
 #ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
 #define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
 #endif
@@ -52,6 +55,23 @@ enum
     kPCNumFrameSamples = 60,            ///< Frames the timer thread averages the frame time over.
     kPCExitWatchdogSeconds = 15         ///< Time a clean shutdown may take after the window closed.
 };
+
+/// TEST ONLY: SK8_TEST_TIMER_HZ=<hz> paces the main loop at that rate where the game asks for 60 (any other rate the game
+/// asks for scaled alike): a console slower or faster than its online peers (docs/online/README.md, "Testing").
+static int TestTimerHz(int timerHz)
+{
+    static const int test = [] {
+        const char *value = getenv("SK8_TEST_TIMER_HZ");
+        const int hz = value != NULL ? atoi(value) : 0;
+        if (hz > 0)
+            sk8pc::Logf("[sk8pc] execution: TEST main loop at %d Hz for 60\n", hz);
+        return hz;
+    }();
+    if (test <= 0 || timerHz <= 0)
+        return timerHz;
+    const int scaled = timerHz * test / 60;
+    return scaled > 0 ? scaled : 1;
+}
 
 /// PC execution manager: a timer thread (waitable timer, measured frame times) wakes the main
 /// loop TimerHz times a second, a render thread runs AppMan::RenderLoop and a load thread runs
@@ -147,7 +167,7 @@ PCExecutionMan::PCExecutionMan()
 
 /**
   \brief Starts the execution manager on the main thread: creates the wait and load events and the
-         waitable timer, starts the load and timer threads, clears the frame statistics and arms
+         waitable timer, clears the frame statistics, starts the load and timer threads and arms
          the timer for the first period.
   \param timerHz  How many times a second the timer thread runs the main loop's timer function.
 */
@@ -174,19 +194,9 @@ void PCExecutionMan::Init(int timerHz)
     }
     XCORE_ASSERT(TimerHandle);
 
-    sk8pc::SetCloseHandler(&PCExecutionMan::OnWindowClose, this);
-
-    {
-        EA::Thread::ThreadParameters loadThreadParms;
-        loadThreadParms.mpName = "load_thread";
-        LoadThread.Begin(loadThread, this, &loadThreadParms);
-    }
-    {
-        EA::Thread::ThreadParameters timerThreadParms;
-        timerThreadParms.mpName = "timer_thread";
-        TimerThread.Begin(timerThread, this, &timerThreadParms);
-    }
-
+    // PC: before the timer thread starts, which paces its first tick by TimerPeriod right away (the console's waits for
+    // the timer armed below): started first, it could read them unset and never wake the main loop.
+    timerHz = TestTimerHz(timerHz);
     TimerHz = timerHz;
     IsTimerEnding = false;
     BufferIndex = 0;
@@ -201,6 +211,20 @@ void PCExecutionMan::Init(int timerHz)
 
     mStopWatch.Start();
     RequestedPeriod = TimerPeriod;
+
+    sk8pc::SetCloseHandler(&PCExecutionMan::OnWindowClose, this);
+
+    {
+        EA::Thread::ThreadParameters loadThreadParms;
+        loadThreadParms.mpName = "load_thread";
+        LoadThread.Begin(loadThread, this, &loadThreadParms);
+    }
+    {
+        EA::Thread::ThreadParameters timerThreadParms;
+        timerThreadParms.mpName = "timer_thread";
+        TimerThread.Begin(timerThread, this, &timerThreadParms);
+    }
+
     SetWaitableTimer(TimerHandle, &TimerDueTime, 0, NULL, NULL, FALSE);
     sk8pc::Logf("[sk8pc] execution: main loop paced at %d Hz\n", timerHz);
 }
@@ -330,6 +354,7 @@ void PCExecutionMan::OnWindowClose(void *context)
 */
 void PCExecutionMan::SetTimerHz(int timerHz)
 {
+    timerHz = TestTimerHz(timerHz);
     TimerHz = timerHz;
     TimerPeriod = kPCTimerUnitsPerSecond / timerHz;
 }
@@ -359,17 +384,21 @@ int PCExecutionMan::timerThread(void *context)
     // so that the frames last TimerPeriod on average.
     for (;;)
     {
-        // PC: the precise timer wakes on an exact line of TimerPeriod (sk8pc/pace.h); the console
+        // PC: the period of this tick: TimerPeriod, or while this console is in an online game, where the game asks
+        // for 60 Hz, the online pace (61.5 Hz, sk8pc/pace.h); every tick still simulates the game's 1/60 s.
+        const __int64 period = (thisPtr->TimerHz == 60 && sk8pc::OnlinePace()) ? sk8pc::kOnlinePacePeriod : thisPtr->TimerPeriod;
+
+        // PC: the precise timer wakes on an exact line of the period (sk8pc/pace.h); the console
         // timer is re-armed relative to the end of its own work, which put the wakes a few ms either
         // side of the line (SK8_PRECISE_TIMER=0).
         const bool precise = sk8pc::PacePreciseTimerEnabled();
         if (precise)
         {
-            sk8pc::PaceTimerWait(thisPtr->TimerPeriod);
+            sk8pc::PaceTimerWait(period);
         }
         else
         {
-            sk8pc::PaceTickPeriod(thisPtr->TimerPeriod);
+            sk8pc::PaceTickPeriod(period);
             DWORD ret = WaitForSingleObject(thisPtr->TimerHandle, INFINITE);
             XCORE_ASSERT_MSG(ret == WAIT_OBJECT_0, "WaitForSingleObject failed\n");
         }
@@ -395,12 +424,12 @@ int PCExecutionMan::timerThread(void *context)
             thisPtr->BufferIndex = 0;
         }
 
-        thisPtr->RequestedPeriod = thisPtr->TimerPeriod - thisPtr->SystematicError;
+        thisPtr->RequestedPeriod = period - thisPtr->SystematicError;
         // A PC can stall far longer than a console (debugger, window drag, paging): never arm
         // the timer with a period that is not positive.
-        if (thisPtr->RequestedPeriod < thisPtr->TimerPeriod / 4)
+        if (thisPtr->RequestedPeriod < period / 4)
         {
-            thisPtr->RequestedPeriod = thisPtr->TimerPeriod / 4;
+            thisPtr->RequestedPeriod = period / 4;
         }
 
         if (thisPtr->IsTimerEnding)
