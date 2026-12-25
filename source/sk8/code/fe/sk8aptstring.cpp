@@ -41,6 +41,7 @@ SkateAptString::SkateAptString(AptAllocateStringParameters *pASP, Sk8::Render::c
 
         unsigned int hash = EA::Localizer::LocalizerManager::StringHash(pASP->szString);
         packedString = EA::Localizer::LocalizerManager::GetPackedString(hash, true);
+        SK8_ONLINE(if (const char *online = Sk8Online::MenuText(pASP->szString, pASP->nColour)) packedString = const_cast<char *>(online);)
     }
     else
     {

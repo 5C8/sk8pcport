@@ -533,6 +533,12 @@ bool IsEffectsLinkRow(Page page, int row)
 
 int GetCount(Page page)
 {
+#if defined(SK8_ONLINE_ON)
+    if (page == kPage_PauseOnline)
+        return Sk8Online::PauseRowCount();
+    if (page == kPage_ChallengeOptions)
+        return Sk8Online::ChallengeOptionCount();
+#endif
     if (page == kPage_SettingsLinks)
         return LinkCount();
     if (page == kPage_Controls && ModsOnControlsPage())
@@ -546,6 +552,12 @@ int GetCount(Page page)
 
 const char *GetText(Page page, int row)
 {
+#if defined(SK8_ONLINE_ON)
+    if (page == kPage_PauseOnline)
+        return Sk8Online::PauseRowText(row);
+    if (page == kPage_ChallengeOptions)
+        return Sk8Online::ChallengeOptionText(row);
+#endif
     if (page == kPage_SettingsLinks)
         return row >= 0 && row < LinkCount() ? kLinks[row] : "#";
     if (page == kPage_Mods)
@@ -557,8 +569,30 @@ const char *GetText(Page page, int row)
     return row >= 0 && row < count ? TextOf(rows[row].display, rows[row].id) : "#";
 }
 
+bool IsEnabled(Page page, int row)
+{
+#if defined(SK8_ONLINE_ON)
+    if (page == kPage_PauseOnline)
+        return Sk8Online::PauseRowEnabled(row);
+#endif
+    (void)page;
+    (void)row;
+    return true;
+}
+
 void Change(Page page, int row, int dir)
 {
+#if defined(SK8_ONLINE_ON)
+    if (page == kPage_ChallengeOptions)
+    {
+        if (row >= 0 && row < Sk8Online::ChallengeOptionCount())
+        {
+            Sk8Online::ChallengeOptionChange(row, dir);
+            FE::GlobalFEPlaySound(dir < 0 ? FE::FE_SOUND_OPTIONS_OFF : FE::FE_SOUND_OPTIONS_ON);
+        }
+        return;
+    }
+#endif
     if (page == kPage_Mods)
     {
         if (sk8mods::RowChange(row, dir))

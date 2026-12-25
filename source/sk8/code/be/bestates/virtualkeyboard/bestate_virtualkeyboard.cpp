@@ -100,6 +100,16 @@ BackEndState_VirtualKeyboard::BackEndState_VirtualKeyboard() : mAcceptCallback(N
     mMaskInfo[i].mbSpace = true;
     mMaskInfo[i].mbCaps = true;
     mMaskInfo[i++].mbSpecial = true;
+#if defined(SK8_ONLINE_ON)
+    // PC online (port/online/game/name.cpp): an online name, in either case (the caps key and a PC keyboard's case work).
+    mMaskInfo[i].mMaskId = eVKBMask_OnlineName;
+    rw::core::stdc::Snprintf(mMaskInfo[i].mChars, sizeof(mMaskInfo[i].mChars), "%s",
+                             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'");
+    mMaskInfo[i].mbDefaultToCaps = false;
+    mMaskInfo[i].mbSpace = true;
+    mMaskInfo[i].mbCaps = true;
+    mMaskInfo[i++].mbSpecial = false;
+#endif
 
     XCORE_ASSERT(i == eVKBMask_Max);
 

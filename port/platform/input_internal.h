@@ -123,6 +123,8 @@ void KeysReset();
 void AutoPressInit(const char* list);
 bool AutoPressConfigured();
 bool AutoPressSample(PadState* state);
+// TEST press file "UNPLUG+<ms>": the user's pad reads as disconnected now (a pulled controller).
+bool TestUnplugged(unsigned user);
 // TEST SK8_AUTOTYPE=<text>@<seconds>;...: keyboard typing (input.cpp), typed when the game polls keystrokes.
 void AutoTypeInit();
 

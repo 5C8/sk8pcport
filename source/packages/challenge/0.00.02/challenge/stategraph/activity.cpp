@@ -25,6 +25,9 @@
 #include "xcore/impl/assert.h"
 #include "xcore/impl/print.h"
 #include <string.h>
+#if defined(SK8_PC)
+#include "sk8pc/log.h"
+#endif
 
 namespace ChallengeRuntime {
 
@@ -319,7 +322,7 @@ void cActivity::EnterStateByName(const char *stateName)
 void cActivity::EnterState(cState *newState)
 #line 236
 {
-
+    SK8_ONLINE(if (newState != NULL && !Sk8Online::ScriptStateAllowed(*this, newState->Name())) return;)   // PC: online, a watcher's own timer changes no state
     if (Running)
     {
 
@@ -390,6 +393,11 @@ void cActivity::EnterState(cState *newState)
             CurrentState = newState;
             if (newState != NULL)
             {
+#if defined(SK8_PC)
+                if (sk8pc::ScriptTrace())
+                    sk8pc::Logf("[script] %s enters %s\n", Name(), newState->Name());
+#endif
+                SK8_ONLINE(Sk8Online::ScriptStateEntered(*this, newState->Name());)
                 RegisterMessageHandlers(newState);
                 HandleLocalMessage(cMsgStateEnter(CurrentState->Name()), cMsgStateEnter_BuildMessageTable);
             }
@@ -618,6 +626,21 @@ void cActivity::Run()
 
 #line 493
     Running = true;
+#if defined(SK8_PC)
+    // PC: SK8_TRACE_SCRIPTS lists the activity's state graph once it runs: each state's handlers (message handler
+    // name and its chunk, h_<collection key>).
+    if (sk8pc::ScriptTrace())
+    {
+        for (tStateToHandlers::iterator it = StateHandlerMapping.begin(); it != StateHandlerMapping.end(); ++it)
+        {
+            for (tMessageHandlerVector::iterator handler = it->second.begin(); handler != it->second.end(); ++handler)
+            {
+                sk8pc::Logf("[script] %s graph: %s: %s (h_%016llX)\n", Name(), it->first->Name(), (*handler)->Name(),
+                            static_cast<unsigned long long>((*handler)->GetBase().GetCollection()));
+            }
+        }
+    }
+#endif
     if (CurrentState == NULL)
     {
         unsigned int stateNameHash = stringhash32("initial");
@@ -753,7 +776,7 @@ int cActivity::ChangeStateFromScript(lua_State *luaState)
 
     unsigned int stateNameHash = stringhash32(stateName);
     XCORE_ASSERT(activity->GetStateByName( stateNameHash ) != 0);
-    new cEventChangeState(activity, stateNameHash);
+    SK8_ONLINE(Sk8Online::ScriptChangeStateAsked(activity, stateNameHash);) new cEventChangeState(activity, stateNameHash);
 
     return 0;
 }

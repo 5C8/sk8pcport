@@ -32,6 +32,7 @@
 #include "generated/eventsys/messages/cmsgspawnplayer.h"
 #include "generated/eventsys/messages/cmsgunspawnplayer.h"
 #include "sim/transitionmanager.h"
+#include "sk8pc/log.h"
 #include <stdlib.h>
 #include <string.h>
 #endif
@@ -240,7 +241,7 @@ void Sk8ChallengeSystem::Update(float dT)
     if (gSk8PcChallengeScriptErrors != sScriptErrorsSeen)
     {
         sScriptErrorsSeen = gSk8PcChallengeScriptErrors;
-        XCORE_PRINT("Default", "[challenge] script error: abandoning the challenge\n");
+        sk8pc::Logf("[challenge] script error: abandoning the challenge\n");
         cMsgAbandonChallenge msg(false);
         GetBroadcaster().SendMsg(msg);
         // A script that stopped before its load screen ended leaves the flow waiting in the loading screen.

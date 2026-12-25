@@ -115,8 +115,9 @@ int IsSkaterInAirOrGrinding(lua_State *lua)
         inAir = physOut->GetAir()->GetIsSkateboardAirborne();
         grinding = Sk8::Score::IsSkaterGrinding(physOut);
     }
-
-    lua_pushboolean(lua, inAir || grinding ? true : false);
+    bool airOrGrinding = inAir || grinding;
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptInAirOrGrinding, Binding::GetInt(lua, 1), airOrGrinding);)
+    lua_pushboolean(lua, airOrGrinding ? true : false);
     return 1;
 }
 
@@ -132,6 +133,7 @@ int IsSkaterInAir(lua_State *lua)
     const Sk8::Physics::PhysOut *physOut = GetPlayerPhysOut(lua);
     if (physOut != NULL)
         inAir = physOut->GetAir()->GetIsSkateboardAirborne();
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptInAir, Binding::GetInt(lua, 1), inAir);)
     lua_pushboolean(lua, inAir);
     return 1;
 }
@@ -148,6 +150,7 @@ int IsInSequence(lua_State *lua)
     const Sk8::Physics::PhysOut *physOut = GetPlayerPhysOut(lua);
     if (physOut != NULL)
         inSequence = Sk8::Score::IsInACurrentSequence(physOut);
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptInSequence, Binding::GetInt(lua, 1), inSequence);)
     lua_pushboolean(lua, inSequence);
     return 1;
 }
@@ -174,6 +177,7 @@ int IsInAirWithValidLaunchTrick(lua_State *lua)
         }
     }
 
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptInAirWithValidLaunchTrick, Binding::GetInt(lua, 1), validLaunch);)
     lua_pushboolean(lua, validLaunch);
     return 1;
 }
@@ -193,7 +197,7 @@ int IsDoingTrickType(lua_State *lua)
         Sk8::Score::ETrickType trickType = Binding::GetEnum<Sk8::Score::ETrickType>(lua, 2);
         doingType = Sk8::Score::IsDoingATrickOfType(physOut, trickType);
     }
-
+    SK8_ONLINE(Sk8Online::ScriptAnswerTrickType(Binding::GetInt(lua, 1), static_cast<int>(Binding::GetEnum<Sk8::Score::ETrickType>(lua, 2)), doingType);)
     lua_pushboolean(lua, doingType);
     return 1;
 }
@@ -210,6 +214,7 @@ int IsDoingTrick(lua_State *lua)
     const Sk8::Physics::PhysOut *physOut = GetPlayerPhysOut(lua);
     if (physOut != NULL)
         doingTrick = Sk8::Score::IsInACurrentTrick(physOut);
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptDoingTrick, Binding::GetInt(lua, 1), doingTrick);)
     lua_pushboolean(lua, doingTrick);
     return 1;
 }
@@ -360,6 +365,7 @@ int GetCompletedAirGrabOccured(lua_State *lua)
         XCORE_ASSERT(GetPhysOutVar(physOut, Scoring2, AirFinished));
         grabbed = physOut->GetScoring2()->GetAirFinishedData().mGrabOccured;
     }
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptAirGrab, Binding::GetInt(lua, 1), grabbed);)
 
     lua_pushboolean(lua, grabbed);
     return 1;
@@ -454,6 +460,7 @@ int MatchedPattern(lua_State *lua)
     const Sk8::Physics::PhysOut *physOut = GetPlayerPhysOut(lua);
     if (physOut != NULL)
         matched = Sk8::Score::HasPatternMatched(physOut, 0);
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptTrickPattern, Binding::GetInt(lua, 1), matched);)
     lua_pushboolean(lua, matched);
     return 1;
 }
@@ -575,6 +582,7 @@ int SetPatternLastSequence(lua_State *lua)
 {
     bool newSequence = false;
     const Sk8::Physics::PhysOut *physOut = GetPlayerPhysOut(lua);
+    SK8_ONLINE(if (Sk8Online::ScriptPatternSequence(Binding::GetInt(lua, 1), physOut, false, newSequence)) { lua_pushboolean(lua, newSequence); return 1; })
     if (physOut != NULL && Sk8::Score::WasSequenceCompleted(physOut))
         newSequence = Sk8::Score::AddCompletedSkateSequence(physOut);
     lua_pushboolean(lua, newSequence);
@@ -592,6 +600,7 @@ int SetPatternLastSequenceType(lua_State *lua)
 {
     bool newSequenceType = false;
     const Sk8::Physics::PhysOut *physOut = GetPlayerPhysOut(lua);
+    SK8_ONLINE(if (Sk8Online::ScriptPatternSequence(Binding::GetInt(lua, 1), physOut, true, newSequenceType)) { lua_pushboolean(lua, newSequenceType); return 1; })
     if (physOut != NULL && Sk8::Score::WasSequenceCompleted(physOut))
         newSequenceType = Sk8::Score::AddCompletedSkateSequenceType(physOut);
     lua_pushboolean(lua, newSequenceType);
@@ -741,6 +750,7 @@ int DidCompletedAirStartSwitched(lua_State *lua)
         startedSwitched = physOut->GetScoring2()->GetAirFinishedData().mStartedSwitched;
     }
 
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptCompletedAirStartSwitched, Binding::GetInt(lua, 1), startedSwitched);)
     lua_pushboolean(lua, startedSwitched);
     return 1;
 }
@@ -764,6 +774,7 @@ int GetCompletedAir180Count(lua_State *lua)
         spin180Count = airData.mPlayerSpin180Count >= 0 ? airData.mPlayerSpin180Count : -airData.mPlayerSpin180Count;
     }
 
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptCompletedAir180Count, Binding::GetInt(lua, 1), spin180Count);)
     lua_pushnumber(lua, spin180Count);
     return 1;
 }
@@ -834,6 +845,7 @@ int GetFEBonesBrokenCount(lua_State *lua)
 int DisableWipeoutReset(lua_State *lua)
 {
     int playerIndex = Binding::GetInt(lua, 1);
+    SK8_ONLINE(if (Sk8::TheSimulation::Get().GetSkaterManager().FindByIndex(playerIndex) == NULL) return 0;)   // a remote player's skater: its own console's
     Sk8::TheSimulation::Get().GetSkaterManager().FindByIndex(playerIndex)->PreventManualRespawn();
     return 0;
 }

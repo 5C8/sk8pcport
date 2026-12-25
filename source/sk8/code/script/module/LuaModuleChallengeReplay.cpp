@@ -277,7 +277,9 @@ int SecurityCameraCheckTransitions(lua_State *lua)
 // 0x82FB36E8
 int GetLastFrameNumberWritten(lua_State *lua)
 {
-    Binding::PushInt(lua, Sk8::TheSimulation::Get().GetDataSysMan().GetLastFrameNumberWritten());
+    int frame = static_cast<int>(Sk8::TheSimulation::Get().GetDataSysMan().GetLastFrameNumberWritten());
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptReplayFrame, -1, frame);)   // online turns: the turn player's
+    Binding::PushInt(lua, frame);
     return 1;
 }
 
@@ -307,7 +309,9 @@ int MinusFrames(lua_State *lua)
 {
     unsigned int startFrame = Binding::GetInt(lua, 1);
     unsigned int numFrames = Binding::GetInt(lua, 1);
-    Binding::PushInt(lua, Sk8::TheSimulation::Get().GetDataSysMan().SkipBackward(startFrame, numFrames));
+    int frame = static_cast<int>(Sk8::TheSimulation::Get().GetDataSysMan().SkipBackward(startFrame, numFrames));
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptReplayFrame, -1, frame);)   // online turns: the turn player's
+    Binding::PushInt(lua, frame);
     return 1;
 }
 

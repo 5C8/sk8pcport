@@ -128,7 +128,9 @@ int SetPosition(lua_State *lua)
 int DoesSkaterExist(lua_State *lua)
 {
     int index = Binding::GetInt(lua, 1);
-    Binding::PushBool(lua, Sk8::TheSimulation::Get().GetSkaterManager().FindByIndex(index) != NULL);
+    bool exists = Sk8::TheSimulation::Get().GetSkaterManager().FindByIndex(index) != NULL SK8_ONLINE(|| Sk8Online::RemoteSkaterShown(index));
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptSkaterExists, index, exists);)
+    Binding::PushBool(lua, exists);
     return 1;
 }
 

@@ -68,6 +68,16 @@ enum
     kNumReelMedia = 5   ///< Media of each browse selection reel (top rated, most downloaded, newest).
 };
 
+/// PC: the Online page's item as the Xbox 360 page numbers it. With the PS3 screens (platform 1, which the PlayStation
+/// button art selects, fe/pc_prompts.cpp) the page lists Play Now, Custom Match, Online Name and Homepage: no ranked
+/// quick match, and Play Now is the unranked one.
+static int OnlineHomeOption(int selectedIndex)
+{
+    if (TheFrontEndManager::Get().GetPlatform() != 1)
+        return selectedIndex;
+    return selectedIndex == 0 ? StateSmartPhone::eOHPO_UNRANKED_QUICK_MATCH : selectedIndex + 1;
+}
+
 /// Sidekick screen (Apt movie) of each eSmartphoneScreens value.
 const char *StateSmartPhone::gSmartphoneScreens[27] = {
     "source/screens/sidekick/music/musicmenu.swf",
@@ -1785,8 +1795,8 @@ void StateSmartPhone::MemcardState(EventType event)
                     nextState = &StateSmartPhone::SkateTV;
                     mAutoSaveComplete = true;
                     break;
+                SK8_ONLINE(case EPS_LobbyBrowser: nextState = &StateSmartPhone::LobbyBrowser; mAutoSaveComplete = true; break;)
                 default:
-
 
                     StatePrintHelper(this).Print("ERROR: WRONG PREVIOUS STATE\n");   // falls through: back to idle
                 case EPS_Idle: nextState = &StateSmartPhone::SmartPhoneIdle;
@@ -2114,6 +2124,7 @@ void StateSmartPhone::SmartPhoneOnline(EventType event)
                     TransitionTo(&StateSmartPhone::SmartPhoneOffline);
                 }
             }
+
             else if (mMessengerOpen)
             {
                 StatePrintHelper(this).Print("Opening Messenger\n");
@@ -2157,7 +2168,7 @@ void StateSmartPhone::SmartPhoneOnline(EventType event)
 
 
 
-                const bool isRanked = mSelectedIndex == eOHPO_QUICK_MATCH;
+                const bool isRanked = OnlineHomeOption(mSelectedIndex) == eOHPO_QUICK_MATCH;
 
 
 
@@ -2176,7 +2187,7 @@ void StateSmartPhone::SmartPhoneOnline(EventType event)
                 mSelectionPending = false;
                 if (mSmartPhoneState == BackEndState_Sidekick::eSidekick_Online)
                 {
-                    switch (mSelectedIndex)
+                    switch (OnlineHomeOption(mSelectedIndex))
                     {
                         case eOHPO_QUICK_MATCH:
                         {
@@ -2233,11 +2244,11 @@ void StateSmartPhone::SmartPhoneOnline(EventType event)
                         }
 
                         case eOHPO_NEWS:
-                            TransitionTo(&StateSmartPhone::HomepageNews);
+                            SK8_ONLINE(if (Sk8Online::Enabled()) { TransitionTo(&StateSmartPhone::LobbyBrowser); break; }) TransitionTo(&StateSmartPhone::HomepageNews);
                             break;
 
                         case eOHPO_COMMUNITY:
-
+                            SK8_ONLINE(if (Sk8Online::EditName()) break;)   // PC: Community is Online Name
 
                             TransitionTo(&StateSmartPhone::CommunityHome);
                             break;
@@ -6470,9 +6481,9 @@ void StateSmartPhone::OnlineGame(EventType event)
                             {
                                 BE::PlayersBackEnd *players = static_cast<BE::PlayersBackEnd *>(BE::BackEndManager::GetInterface(BE::BE_MODULE_PLAYERS));
                                 int numPlayers = players->GetNumPlayers();
-                                if (numPlayers > 1)
+                                if (numPlayers > 1 SK8_ONLINE(|| Sk8Online::HostStartsAlone()))   // PC: the host may start alone
                                 {
-
+                                    SK8_ONLINE(if (!Sk8Online::PhoneStartEvent()))   // PC: a Spot Battle's start has Infinite Rounds
                                     be_sk->OpenStartOnlineChallengePopup();
                                 }
                                 else
@@ -6533,7 +6544,7 @@ void StateSmartPhone::OnlineGame(EventType event)
                     }
                     else
                         XCORE_ASSERT_MSG(false, "Host option selected for non-freeskate, non-unranked game type!\n");
-                }
+                } SK8_ONLINE(else Sk8Online::PhoneEndChallenge();)   // PC: while the host's Spot Battle plays: End Challenge
             }
 
             if (mGoBack)
@@ -7728,7 +7739,7 @@ void StateSmartPhone::OnEvent(const Sk8::Net::OutputEvent &event)
 
         case Net::OE_Error:
         {
-            const Net::OutputEvent_Error error = static_cast<const Net::OutputEvent_Error &>(event);
+            const Net::OutputEvent_Error error = static_cast<const Net::OutputEvent_Error &>(event); SK8_ONLINE(if (Sk8Online::SignInNameRefused()) break;)   // PC: the sign-in asks for another name
             if (error.mErrorType == Net::OE_ERROR_CONNECTION_FAILED || error.mErrorType == Net::OE_ERROR_SIGN_IN_ERROR)
             {
                 sidekick->UpdateMessengerBar(BE::eONLINE_DISCONNECTED);

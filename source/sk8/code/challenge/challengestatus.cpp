@@ -1146,7 +1146,9 @@ void cChallengeStatus::DebugDrawWayPoint(unsigned __int64 assetid, xcore::tRGBA 
 // 0x829BA368
 float cChallengeStatus::GetChallengeTime() const
 {
-    return mTimeManager->GetCountupTime(mMasterTimerID);
+    float time = mTimeManager->GetCountupTime(mMasterTimerID);
+    SK8_ONLINE(Sk8Online::ScriptAnswerTimer(Sk8Online::kScriptCountupTime, mMasterTimerID, time);)   // online: a racer's own clock
+    return time;
 }
 
 /**

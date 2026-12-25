@@ -1066,6 +1066,7 @@ void VDWriter::WriteData(DataSystem::DataProvider *provider, const Sk8::Simulati
 
 
     const Sk8::Actor *pLocalSkater = sim.GetSkaterManager().GetLocal();
+    SK8_ONLINE(pLocalSkater = Sk8Online::CameraSkater(pLocalSkater);)   // online: while watching a player, the own skater stands in
 
 
 
@@ -1103,6 +1104,7 @@ void VDWriter::WriteData(DataSystem::DataProvider *provider, const Sk8::Simulati
             }
         }
     }
+    SK8_ONLINE(Sk8Online::SubmitVisuals(&Out_Header, &Out_BailInfo, &Out_OutOfBoundsInfo);)   // online: a watched player's look
 
 
 

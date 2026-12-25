@@ -761,7 +761,9 @@ void Simulation::PostUpdate(SimulationFlags updateMask)
     {
 #line 773
         PROFILE_SCOPE(ChallengeQueueDispatch);
+        SK8_ONLINE(Sk8Online::BeforeScriptDispatch();)
         GetChallengeSys().GetBroadcaster().Dispatch((updateMask & FLAG_Simulation) != 0);
+        SK8_ONLINE(Sk8Online::AfterScriptDispatch();)
     }
 }
 

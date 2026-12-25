@@ -102,6 +102,7 @@ int UserAttemptTrick(lua_State *lua)
 int ResetSkateTrackers(lua_State *lua)
 {
     Sk8::BE::MissionBackEndManager::GetSkateMission()->ResetSkateTrackers();
+    SK8_ONLINE(Sk8Online::ScriptActivePlayer(0);)
     return 0;
 }
 
@@ -160,6 +161,7 @@ int MatchedPattern(lua_State *lua)
         break;
     }
 
+    SK8_ONLINE(Sk8Online::ScriptAnswerPattern(playerID, challengeType, matched);)
     lua_pushboolean(lua, matched);
     return 1;
 }
@@ -227,6 +229,7 @@ int UpdateCurrentPlayerIndex(lua_State *lua)
 #line 229
     XCORE_ASSERT(currentPlayerID < Sk8::Net::MAX_GAME_PLAYERS && currentPlayerID >= 0);
     Sk8::BE::MissionBackEndManager::GetSkateMission()->SetActivePlayerIndex(currentPlayerID);
+    SK8_ONLINE(Sk8Online::ScriptActivePlayer(currentPlayerID);)
     return 0;
 }
 
@@ -247,6 +250,8 @@ int GetPlayerSpeed(lua_State *lua)
         if (skater->GetPlayerID() == playerID)
             speed = skater->GetPhysOut()->GetSkateboardMotion()->GetDeckSpeed();
     }
+    SK8_ONLINE(Sk8Online::RemoteSkaterSpeed(playerID, &speed);)
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptPlayerSpeed, playerID, speed);)
 
     lua_pushnumber(lua, speed);
     return 1;

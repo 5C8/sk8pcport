@@ -16,6 +16,10 @@
 #include "scaffold/profiling/Profile.h"
 
 #include <string.h>
+#if defined(SK8_ONLINE_ON)
+#include "aptvaluefactory.h"
+void AptCallFunctionOpti(const char *szName, char *szReturnValue, const char *szThisObject, int nNumParams, ...);
+#endif
 
 // The #line directives put each assert and print on the line the binary passes as __LINE__.
 
@@ -517,6 +521,26 @@ void AptIntegration::CallFunction(eASCall ascall, bool bUseMutex, char *szReturn
     AptCallFunctionV(AptVariableIntegration::GetActionScriptCall(ascall), szReturnValue, szThisObject, nNumParams, varargs);
     va_end(varargs);
 }
+
+#if defined(SK8_ONLINE_ON)
+/**
+  \brief PC online (port/online/game/browser.cpp): calls a method of a movie's object. CallFunction's arguments are
+         ActionScript strings, which a script that adds to them joins; this one's is a number.
+  \param szObject    The path of the object.
+  \param szMethod    The method.
+  \param nNumParams  0 or 1.
+  \param nParam      The argument.
+*/
+void AptIntegration::CallMethod(const char *szObject, const char *szMethod, int nNumParams, int nParam)
+{
+    Profile::AutoMutexTemplate<EA::Thread::Mutex> lock(mAptMutex);
+
+    if (nNumParams == 0)
+        AptCallFunctionOpti(szMethod, NULL, szObject, 0);
+    else
+        AptCallFunctionOpti(szMethod, NULL, szObject, 1, AptValueFactory::CreateInteger(nParam));
+}
+#endif
 
 } // namespace FE
 } // namespace Sk8

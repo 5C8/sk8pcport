@@ -46,6 +46,15 @@ public:
     void Reset();
 
     void Init(const char *name, float pointScalar, const Sk8::Physics::PhysOut *physOut, unsigned int startTick, float additionalMinTrickTime);
+#if defined(SK8_ONLINE_ON)
+    // PC online (port/online/game/turns.cpp): a scorable of a trick given by its index alone, as another console's
+    // S.K.A.T.E. sequence reaches this one's mission.
+    void InitFromTrickIndex(unsigned int trickIndex)
+    {
+        Reset();
+        mTrickScoringSettings.LookupTrick(trickIndex);
+    }
+#endif
 
     void AnnounceBeginning();
 

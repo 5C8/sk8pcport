@@ -557,6 +557,7 @@ void AudioPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skate
     }
 
     // The sound regions (emitters, ambience, reverb) the world painter has at the local skater.
+    SK8_ONLINE(Sk8Online::WatchedAudioHips(reinterpret_cast<float *>(&hipsPos));)   // online: a watched player's
     GlobalData globalData;
     globalData.globalStamp = mGlobalStamp;
     const rw::math::vpu::Vector2 xzPos(hipsPos.X(), hipsPos.Z());
@@ -571,6 +572,7 @@ void AudioPresentation::DoSubmit(DataSystem::DataProvider *provider, const Skate
     globalData.gameMode = mode;
     provider->SubmitValue(globalData);
 
+    SK8_ONLINE(count = Sk8Online::AddRemoteAudio(skaterData, count);)
     provider->SubmitValue(count);
     if (count != 0)
         provider->SubmitArray(skaterData, count);
@@ -819,6 +821,7 @@ void CameraPresentation::DoSubmit(DataSystem::DataProvider *provider, const Came
         frame[i] = obj_->GetCameraFrame(i);
         frame[i].SetCameraIndexOverride(obj_->GetCameraIndexOverride());
     }
+    SK8_ONLINE(Sk8Online::SubmitCameraFrames(frame, count);)
 
 #line 1003
     XCORE_ASSERT(count <= MAX_CAMERAS);

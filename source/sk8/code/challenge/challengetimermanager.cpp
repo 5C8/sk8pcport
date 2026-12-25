@@ -47,6 +47,7 @@ cChallengeTimerManager::~cChallengeTimerManager()
 // 0x829CFC40
 void cChallengeTimerManager::Update()
 {
+    SK8_ONLINE(Sk8Online::ScriptTimersUpdate();)   // online: how far the game's timers go this tick
     for (tTimerVector::iterator iter = countdownTimerVector.begin(); iter != countdownTimerVector.end(); ++iter)
     {
         if (iter->GetRemovalFlag())
@@ -64,7 +65,10 @@ void cChallengeTimerManager::Update()
         }
         else
         {
-            iter->DecrementTimerTicks();
+            int steps = 1;
+            SK8_ONLINE(steps = Sk8Online::ScriptTimerSteps(iter->GetTimerId());)   // online: a watcher's copy goes on the turn player's clock
+            for (int step = 0; step < steps; ++step)
+                iter->DecrementTimerTicks();
 
             if (iter->GetTimerType() == HUD_COUNTDOWN && BE::MissionBackEndManager::GetActiveMissionType() != eChallengeTypes_Unknown)
             {
@@ -90,7 +94,10 @@ void cChallengeTimerManager::Update()
         }
         else
         {
-            iter->IncrementTimerTicks();
+            int steps = 1;
+            SK8_ONLINE(steps = Sk8Online::ScriptTimerSteps(iter->GetTimerId());)   // online: a watcher's copy goes on the turn player's clock
+            for (int step = 0; step < steps; ++step)
+                iter->IncrementTimerTicks();
         }
     }
 }
@@ -104,10 +111,13 @@ void cChallengeTimerManager::Update()
 int cChallengeTimerManager::AddCountdownTimer(float time)
 {
     ChallengeTimer timer;
-    timer.SetTimerId(++mTimerIdCounter);
+    int timerId = ++mTimerIdCounter;
+    SK8_ONLINE(timerId = Sk8Online::ScriptTimerId(timerId);)
+    timer.SetTimerId(timerId);
     timer.SetTimer(time);
+    SK8_ONLINE(Sk8Online::ScriptTimerStarts(timerId, timer.GetTimerTicks());)
     countdownTimerVector.push_back(timer);
-    return mTimerIdCounter;
+    return timerId;
 }
 
 /**
@@ -120,10 +130,13 @@ int cChallengeTimerManager::AddHUDCountdownTimer(float time)
 {
     ChallengeTimer timer;
     timer.SetTimerType(HUD_COUNTDOWN);
-    timer.SetTimerId(++mTimerIdCounter);
+    int timerId = ++mTimerIdCounter;
+    SK8_ONLINE(timerId = Sk8Online::ScriptTimerId(timerId);)
+    timer.SetTimerId(timerId);
     timer.SetTimer(time);
+    SK8_ONLINE(Sk8Online::ScriptTimerStarts(timerId, timer.GetTimerTicks());)
     countdownTimerVector.push_back(timer);
-    return mTimerIdCounter;
+    return timerId;
 }
 
 /**
@@ -134,9 +147,11 @@ int cChallengeTimerManager::AddHUDCountdownTimer(float time)
 int cChallengeTimerManager::AddCountupTimer()
 {
     ChallengeTimer timer;
-    timer.SetTimerId(++mTimerIdCounter);
+    int timerId = ++mTimerIdCounter;
+    SK8_ONLINE(timerId = Sk8Online::ScriptTimerId(timerId);)
+    timer.SetTimerId(timerId);
     countupTimerVector.push_back(timer);
-    return mTimerIdCounter;
+    return timerId;
 }
 
 /**
@@ -146,6 +161,7 @@ int cChallengeTimerManager::AddCountupTimer()
 // 0x829B9CF8
 void cChallengeTimerManager::RemoveCountdownTimer(int timerId)
 {
+    SK8_ONLINE(Sk8Online::ScriptTimerRemoved(timerId);)
     for (tTimerVector::iterator iter = countdownTimerVector.begin(); iter != countdownTimerVector.end(); ++iter)
     {
         if (iter->GetTimerId() == timerId)
@@ -187,6 +203,7 @@ void cChallengeTimerManager::ResetCountdownTimer(int timerId, float time)
         {
             iter->SetRemovalFlag(false);
             iter->SetTimer(time);
+            SK8_ONLINE(Sk8Online::ScriptTimerStarts(timerId, iter->GetTimerTicks());)
             return;
         }
     }

@@ -174,6 +174,10 @@ bool PlatformStartup(int argc, char** argv, int* gameArgc, char*** gameArgv)
     if (o.configDir[0])
         snprintf(modsConfig, sizeof(modsConfig), "%s\\mods.ini", o.configDir);
     gd.modsConfigFile = modsConfig;
+    char onlineConfig[kMaxPath] = {};   // online play's settings (online-config.json next to input.ini: the online name, the server)
+    if (o.configDir[0])
+        snprintf(onlineConfig, sizeof(onlineConfig), "%s\\online-config.json", o.configDir);
+    gd.onlineConfigFile = onlineConfig;
     gd.gameLogDir = GetGameLogDir();
     FsGuardInstall(gd);
 

@@ -346,7 +346,7 @@ bool InputGetPad(unsigned user, PadState* state)
     PadState merged;
     memset(&merged, 0, sizeof(merged));
     bool connected = false;
-    for (unsigned i = 0; i < gDriverCount; ++i)
+    for (unsigned i = 0; i < gDriverCount && !TestUnplugged(user); ++i)
     {
         PadState s;
         memset(&s, 0, sizeof(s));

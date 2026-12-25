@@ -80,6 +80,14 @@ void InputOnKey(int virtualKey, bool down, bool repeat);
 void InputOnChar(uint16_t utf16, bool repeat);
 void InputOnFocus(bool focused);   // losing the focus releases every key
 
+// A taker of the keyboard ahead of the game (the online chat prompt, port/online/game/chat.cpp): every key and typed
+// character goes to it first, and one it takes (true) the game does not get; a paste it takes types the clipboard
+// into it. `ctrl`: Ctrl is held without Alt (AltGr types characters). Called where the keys arrive (the window thread;
+// TEST autotype: the game's). NULL: none.
+typedef bool (*KeyTaker)(int virtualKey, bool down, bool repeat, bool ctrl);
+typedef bool (*CharTaker)(uint16_t utf16, bool repeat);
+void InputSetKeyboardTaker(KeyTaker key, CharTaker character);
+
 // Settings changed at run time (the game's options screens): `key` / `value` as in input.ini, written into it (the
 // rest of the file is kept). live: also applied to this run (rumble_strength); otherwise only saved (backend: the
 // drivers are chosen at start). false: unknown key or bad value. Main thread.

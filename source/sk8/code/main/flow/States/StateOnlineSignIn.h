@@ -76,7 +76,7 @@ public:
 
 private:
     void ConnectToPlasma(EventType event);
-
+    SK8_ONLINE(bool WaitForName();)   // PC (port/online/game/name.cpp): the sign-in's name, asked before it connects
     void CreateAccount(EventType event);
 
     void ConnectedToPlasma(EventType event);

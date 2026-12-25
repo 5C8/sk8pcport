@@ -22,7 +22,9 @@ typedef SingletonHolder<Sk8::Simulation, ThreadProtectedSingletonTraits<DynamicM
 int GetRandomNumber(lua_State *lua)
 {
     int max = Binding::GetInt(lua, 1);
-    Binding::PushInt(lua, TheSimulation::Get().GetChallengeSys().GetChallengeStatus().GetRandomNumber(max));
+    int number = TheSimulation::Get().GetChallengeSys().GetChallengeStatus().GetRandomNumber(max);
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptRandom, -1, number);)   // online turns: the turn player's draw
+    Binding::PushInt(lua, number);
     return 1;
 }
 
@@ -36,7 +38,9 @@ int GetRandomNumberRange(lua_State *lua)
 {
     int min = Binding::GetInt(lua, 1);
     int max = Binding::GetInt(lua, 2);
-    Binding::PushInt(lua, TheSimulation::Get().GetChallengeSys().GetChallengeStatus().GetRandomNumberRange(min, max));
+    int number = TheSimulation::Get().GetChallengeSys().GetChallengeStatus().GetRandomNumberRange(min, max);
+    SK8_ONLINE(Sk8Online::ScriptAnswer(Sk8Online::kScriptRandom, -1, number);)   // online turns: the turn player's draw
+    Binding::PushInt(lua, number);
     return 1;
 }
 

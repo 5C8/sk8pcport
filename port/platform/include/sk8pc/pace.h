@@ -27,6 +27,13 @@ void PaceTimerWait(long long period100ns);
 // Timer thread with the console timer (SK8_PRECISE_TIMER=0): publishes the tick period only.
 void PaceTickPeriod(long long period100ns);
 
+// The online pace (docs/online/README.md, "Pace"): while this console is in an online game, the main loop's 60 Hz fires
+// at 61.5 Hz instead (kOnlinePacePeriod), the Skate 2 port's Online Speed; every tick still simulates 1/60 s. The
+// online hub sets it each frame (main thread), the timer thread reads it.
+const long long kOnlinePacePeriod = 20000000 / 123;   // 100 ns units: 61.5 Hz
+void SetOnlinePace(bool on);
+bool OnlinePace();
+
 // Sim thread: the data system stored frame `frame` (DataSysMan::SubmitFrame).
 void PaceFrameStored(unsigned int frame);
 

@@ -289,7 +289,7 @@ const char *OwnTheSpotMissionBackEnd::GetRaceHUDLapField()
     if (MissionBackEndManager::IsOnlineMission() || MissionBackEndManager::IsPartyPlayMission())
     {
         unsigned int loc_id = kOwnTheSpotLocIdRoundOfRounds;
-        EA::Localizer::LocalizerManager::FormatString(mScratchBuffer, loc_id, cs.GetCurrentRound(), cs.GetNumRounds());
+        EA::Localizer::LocalizerManager::FormatString(mScratchBuffer, loc_id, cs.GetCurrentRound(), cs.GetNumRounds()); SK8_ONLINE(if (const char *endless = Sk8Online::EndlessRoundText(cs.GetCurrentRound())) return endless;)
 
         // Skips the first character of the formatted text.
         return mScratchBuffer + 1;

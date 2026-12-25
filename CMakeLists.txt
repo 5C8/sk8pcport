@@ -293,6 +293,9 @@ endif()
 # The mods framework and the compiled-in mods (mods/README.md): sk8mods in sk8_platform, one OBJECT library per
 # mod folder, the hook macros force-included into the game libraries.
 include(mods/mods.cmake)
+# Online play (docs/online/README.md): the PC's Plasma service hub, the online game network and the Rust client,
+# linked into sk8pc through SK8_ONLINE_TARGETS.
+include(port/online/online.cmake)
 
 # sk8pc: the game executable sk8.exe (entry: main() in scaffold's pcmain.cpp; port/sk8pc adds WinMain).
 # Links every game library; not part of "all" while the tree does not link yet -- see
@@ -304,6 +307,7 @@ set_target_properties(sk8pc PROPERTIES OUTPUT_NAME sk8)
 sk8_configure_target(sk8pc)
 target_link_libraries(sk8pc PRIVATE ${SK8_LIBRARIES} sk8_platform)
 target_link_libraries(sk8pc PRIVATE ${SK8_MOD_TARGETS})
+target_link_libraries(sk8pc PRIVATE ${SK8_ONLINE_TARGETS})
 if(WIN32)
   # The executable's icon (the game's Xbox 360 title image, port/sk8pc/res/sk8pc.ico, tools/extract_xex_icon.py) and
   # version information (product name "Skate": Task Manager, Explorer).

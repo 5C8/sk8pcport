@@ -895,7 +895,7 @@ bool BackEndState_Options::OnMenuGetItemEnabled(int menuId, int index)
 {
 #if defined(SK8_PC_SETTINGS)
     if (PcRow(index) >= 0)
-        return true;
+        return PcSettings::IsEnabled(static_cast<PcSettings::Page>(PcPage()), PcRow(index));
 #endif
     if (mMenuControl == eMenuControl_PauseMenu && mOptionMenus[mOptionMenuMode][index] == eOptionMenuItem_Replay)
     {
