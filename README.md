@@ -40,7 +40,8 @@ Third-party code and its licences are listed in [THIRD_PARTY.md](THIRD_PARTY.md)
 
   Both mods use animations, graphs and sounds from Skate 3, so they need your own copy of Skate 3 for Xbox 360 (retail,
   May 2010). Without it they stay off and the game plays as stock Skate.
-- Online play is off.
+- Online multiplayer on Windows and Linux. Open **Online** from the main menu and sign in. Use **Lobby Browser**
+  to join a public game or **Custom Match** to host one. Press **T** in a game to chat.
 
 ## Playing
 
@@ -142,7 +143,7 @@ The mods live in `mods/` and hook into the game through marked one-line hooks.
 
 ## Known limitations
 
-- Online features are off.
+- Online play requires matching client and server versions.
 - The PlayStation button prompt style keeps the Xbox wording in a few tutorial texts (the button art follows the
   style); the table of PlayStation texts is made from game files and is not part of this repository.
 - The mods only accept the retail Skate 3 for Xbox 360 (May 2010) with unmodified data files.
